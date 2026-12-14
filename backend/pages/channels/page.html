@@ -1,17 +1,102 @@
 <section class="panel extra" id="channels">
-          <div class="label">GMAIL AND WHATSAPP</div>
-          <div class="card-grid">
-            <article class="integ">
-              <div class="label">GMAIL</div>
-              <h2 id="gmail-state">Not connected</h2>
-              <p class="hint">Gmail OAuth is not connected. Mail appears here only when you log it, or when Android notification access sends it.</p>
-              <button id="gmail-connect" type="button">Connect Gmail</button>
+          <div class="page-breadcrumb" style="margin-bottom: 14px;">
+            <div>
+              <h1 class="page-title">Gmail &amp; WhatsApp Setup</h1>
+              <p class="hint" style="margin: 0;">Live CRM channel connection health and recent customer dispatches across email and WhatsApp</p>
+            </div>
+            <div class="breadcrumb-trail" style="gap: 8px;">
+              <span>Settings</span>
+              <span>/</span>
+              <strong>Channels</strong>
+              <button type="button" id="channels-refresh-btn" class="secondary-btn" style="padding: 5px 10px; font-size: 12px;">Check Connections</button>
+            </div>
+          </div>
+
+          <details class="page-guide-box" open>
+            <summary>
+              <span>How Channel Connections Work</span>
+              <span class="page-guide-pill">Guide</span>
+            </summary>
+            <div class="page-guide-body">
+              <p>Email and WhatsApp accounts are managed centrally in your CRM Integrations Hub so CRM and Wesal.ai stay synced and never send duplicate replies to customers.</p>
+            </div>
+          </details>
+
+          <div class="org-kpi-strip is-3col" id="channels-kpi-strip">
+            <article class="kpi-card card-green">
+              <div class="kpi-header"><span class="kpi-title">Connected Channels</span></div>
+              <div class="kpi-value" id="ch-kpi-connected">0 / 2</div>
+              <div class="kpi-footer"><span>Active in company CRM</span></div>
             </article>
-            <article class="integ">
-              <div class="label">WHATSAPP</div>
-              <h2 id="whatsapp-state">Not connected</h2>
-              <p class="hint">WhatsApp Business API is not connected. Chats appear here only when they are logged or read from your own Android notifications. A business-started WhatsApp reply also needs Meta's messaging window and an approved template. That is not connected.</p>
-              <button id="whatsapp-connect" type="button">Connect WhatsApp</button>
+            <article class="kpi-card card-blue">
+              <div class="kpi-header"><span class="kpi-title">CRM Dispatches</span></div>
+              <div class="kpi-value" id="ch-kpi-messages">0</div>
+              <div class="kpi-footer"><span>Recent synced messages</span></div>
             </article>
+            <article class="kpi-card card-cyan">
+              <div class="kpi-header"><span class="kpi-title">Sync Mode</span></div>
+              <div class="kpi-value" id="ch-kpi-sync" style="font-size: 20px;">Checking</div>
+              <div class="kpi-footer"><span>Organization isolation active</span></div>
+            </article>
+          </div>
+
+          <div class="channel-live-grid">
+            <article class="integ">
+              <div class="crm-card-head">
+                <h3 class="crm-card-title">Gmail / Company Email</h3>
+                <span class="pill hold" id="gmail-state">Checking...</span>
+              </div>
+              <p class="hint">Connect your official company email inside CRM Settings so Wesal.ai can help prepare email drafts for your approval.</p>
+              <div class="channel-endpoint-box" id="gmail-meta-box">
+                <div class="channel-meta-line"><span>Configured Account</span><strong id="gmail-meta-account">Checking CRM...</strong></div>
+                <div class="channel-meta-line"><span>Approval Guardrail</span><strong>Human review enabled</strong></div>
+              </div>
+              <div class="actions" style="margin-top: 14px;">
+                <button class="save" id="gmail-connect" type="button">Open Email Setup in CRM</button>
+              </div>
+            </article>
+
+            <article class="integ">
+              <div class="crm-card-head">
+                <h3 class="crm-card-title">WhatsApp Business</h3>
+                <span class="pill hold" id="whatsapp-state">Checking...</span>
+              </div>
+              <p class="hint">Connect your official WhatsApp Business number inside CRM Integrations Hub so customer messages appear cleanly in your Inbox.</p>
+              <div class="channel-endpoint-box" id="whatsapp-meta-box">
+                <div class="channel-meta-line"><span>Business Number</span><strong id="whatsapp-meta-number">Checking CRM...</strong></div>
+                <div class="channel-meta-line"><span>Duplicate Guard</span><strong>Verified before send</strong></div>
+              </div>
+              <div class="actions" style="margin-top: 14px;">
+                <button class="save" id="whatsapp-connect" type="button">Open WhatsApp Setup in CRM</button>
+              </div>
+            </article>
+          </div>
+
+          <div class="crm-card" id="channels-dispatch-card">
+            <div class="crm-card-header">
+              <div>
+                <h2 class="crm-card-title">Recent Outbound &amp; CRM Messages</h2>
+                <p class="hint" style="margin: 2px 0 0 0;">Latest messages sent or logged by your organization across Email and WhatsApp</p>
+              </div>
+              <a href="/admin/inbox" data-nav="inbox" class="secondary-btn myday-btn-sm">Open AI Inbox &rarr;</a>
+            </div>
+            <div class="crm-card-body">
+              <div class="ws-table-wrap">
+                <table class="ws-table">
+                  <thead>
+                    <tr>
+                      <th>Channel</th>
+                      <th>Recipient / Lead</th>
+                      <th>Subject / Preview</th>
+                      <th>Status</th>
+                      <th>Sent / Updated</th>
+                    </tr>
+                  </thead>
+                  <tbody id="channels-dispatch-body">
+                    <tr><td colspan="5" class="hint">Loading recent channel activity...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </div>
         </section>

@@ -1,0 +1,690 @@
+        <!-- DAILY BHAGAVAD GITA & CONSULTING VIDEO STUDIO -->
+        <section class="panel extra" id="videos">
+          <!-- Native CRM Page Breadcrumb Header -->
+          <div class="page-breadcrumb" style="margin-bottom: 12px;">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <h1 class="page-title">Daily Bhagavad Gita &amp; Consulting Videos</h1>
+                <span class="crm-pill is-success" id="vid-auto-pill" style="font-size:11px;"><i class="far fa-clock"></i> Morning Auto-Script ON</span>
+              </div>
+              <p class="hint" style="margin:2px 0 0 0;">Write a 30&ndash;60s Bhagavad Gita or Consulting script + IG/YouTube/LinkedIn captions, record cleanly, and track daily posting.</p>
+            </div>
+            <div class="breadcrumb-trail">
+              <span>Daily Workspace</span>
+              <span>/</span>
+              <strong>Daily Gita Videos</strong>
+            </div>
+          </div>
+
+          <!-- CRM Executive Hero Banner -->
+          <div class="dash-hero pitch-hero-banner" style="margin-bottom: 14px;">
+            <div class="dash-hero-main">
+              <div class="hero-badge-date">
+                <span class="hero-badge-dot"></span>
+                <span>Daily Brand Authority Studio &middot; <strong id="vid-hero-today">Today</strong></span>
+              </div>
+              <h1>30&ndash;60 Sec Daily Gita Wisdom (or Consulting) for Founders</h1>
+              <p class="hint">Build unstoppable trust with Indian business owners! AI generates a fresh shloka &mdash; <strong>Verse &rarr; Meaning &rarr; Business Lesson &rarr; One Action</strong> &mdash; plus ready captions for Instagram, YouTube &amp; LinkedIn. Swap to a <strong>Consulting Video</strong> on any day in 1 click.</p>
+              <div class="pitch-hero-pills">
+                <span class="pitch-hero-chip"><i class="fas fa-om"></i> Zero-Repeat Shloka Bank</span>
+                <span class="pitch-hero-chip"><i class="fas fa-exchange-alt"></i> 1-Click Consulting Swap</span>
+                <span class="pitch-hero-chip"><i class="fas fa-video"></i> Teleprompter &amp; Camera</span>
+                <span class="pitch-hero-chip"><i class="fas fa-share-alt"></i> IG &middot; YouTube &middot; LinkedIn Tracker</span>
+              </div>
+            </div>
+            <div class="dash-hero-right">
+              <div class="dash-mode-box pitch-hero-status-box">
+                <div class="label">Today's Fresh Shloka</div>
+                <strong id="vid-hero-next-shloka" class="value" style="font-size:14px;">Loading next verse...</strong>
+                <div class="hint" style="margin-top:4px;"><span id="vid-hero-sched">Morning Auto-Script: 7:30 AM IST</span></div>
+              </div>
+              <button type="button" id="vid-quick-gen-btn" class="hero-btn hero-btn-primary"><i class="fas fa-magic"></i> Create Today's Script</button>
+            </div>
+          </div>
+
+          <!-- Plain-Language Easy Guide -->
+          <details class="page-guide-box" open style="margin-bottom: 14px;">
+            <summary>
+              <span><i class="fas fa-compass" style="color:#0284C7;margin-right:6px;"></i>How Daily Video Studio Works (Simple 3-Step Routine)</span>
+              <span class="page-guide-pill">Easy Guide</span>
+            </summary>
+            <div class="page-guide-body">
+              <p><strong>No scripting headaches:</strong> Just 5 minutes every morning keeps your Instagram Reels, YouTube Shorts, and LinkedIn active.</p>
+              <div class="page-guide-steps">
+                <span class="page-guide-step"><strong>Step 1 &mdash; Pick Today's Mode:</strong> Keep <em>Bhagavad Gita Wisdom</em> for daily spiritual-business leadership, OR switch to <em>Consulting Video</em> whenever you want to explain a client tip or offer.</span>
+                <span class="page-guide-step"><strong>Step 2 &mdash; Read, Rehearse &amp; Record:</strong> Check the green 30&ndash;60s pace badge, hear Sanskrit pronunciation in AI Voice, record right here with our camera teleprompter, or tap <em>Send to Phone WhatsApp</em> for mobile recording / CapCut / Canva.</span>
+                <span class="page-guide-step"><strong>Step 3 &mdash; Post &amp; Tick Tracker:</strong> Copy the ready IG / YouTube / LinkedIn caption, publish your reel/short, and tick the platform badges in your <em>Daily Video Tracker</em> below to grow your streak!</span>
+              </div>
+            </div>
+          </details>
+
+          <!-- Top 4 Executive KPI Cards -->
+          <div class="org-kpi-strip fu-compact-kpis" style="margin-bottom: 14px;">
+            <article class="kpi-card card-amber">
+              <div class="kpi-header">
+                <span class="kpi-title">Daily Posting Streak</span>
+                <span class="kpi-icon-box"><i class="fas fa-fire"></i></span>
+              </div>
+              <div class="kpi-value" id="vid-kpi-streak">0 Days</div>
+              <div class="kpi-footer"><span id="vid-kpi-today-state">Today's video status</span></div>
+            </article>
+            <article class="kpi-card card-green">
+              <div class="kpi-header">
+                <span class="kpi-title">Posted This Week</span>
+                <span class="kpi-icon-box"><i class="fas fa-check-circle"></i></span>
+              </div>
+              <div class="kpi-value" id="vid-kpi-week">0 / 7</div>
+              <div class="kpi-footer"><span id="vid-kpi-total-posted">0 total videos posted</span></div>
+            </article>
+            <article class="kpi-card card-blue">
+              <div class="kpi-header">
+                <span class="kpi-title">Gita vs Consulting</span>
+                <span class="kpi-icon-box"><i class="fas fa-balance-scale"></i></span>
+              </div>
+              <div class="kpi-value" id="vid-kpi-mix">0 / 0</div>
+              <div class="kpi-footer"><span>Gita Wisdom / Business Consulting swap</span></div>
+            </article>
+            <article class="kpi-card card-purple">
+              <div class="kpi-header">
+                <span class="kpi-title">Platform Reach (IG &middot; YT &middot; LI)</span>
+                <span class="kpi-icon-box"><i class="fas fa-share-alt"></i></span>
+              </div>
+              <div class="kpi-value" id="vid-kpi-platforms" style="font-size:18px;">0 &middot; 0 &middot; 0</div>
+              <div class="kpi-footer"><span>Instagram &middot; YouTube Shorts &middot; LinkedIn</span></div>
+            </article>
+          </div>
+
+          <!-- 2-COLUMN STUDIO GRID -->
+          <div class="pitch-studio-grid">
+            <!-- LEFT CARD: STEP 1 — MODE & SCRIPT GENERATOR -->
+            <div class="pitch-card">
+              <div class="pitch-card-head">
+                <div>
+                  <span class="pitch-step-kicker">STEP 1 &middot; CHOOSE TODAY'S VIDEO</span>
+                  <h2 class="crm-card-title" style="margin:2px 0 0 0;">Script &amp; Social Caption Builder</h2>
+                  <p class="hint" style="margin:2px 0 0;">Use daily Gita Wisdom or replace today with a Business Consulting tip anytime.</p>
+                </div>
+              </div>
+
+              <div class="crm-lead-form-guide" style="margin:0;">
+                <i class="fas fa-exchange-alt" style="color:#0284C7;"></i>
+                <span><strong>Consulting Replace Rule:</strong> Any day you record a client tip or business advice video, just flip the mode below to <strong>Consulting Video</strong> &mdash; it seamlessly counts toward your streak!</span>
+              </div>
+
+              <form id="vid-gen-form" class="pitch-form">
+                <!-- Mode Switcher -->
+                <div class="ap-field">
+                  <label class="crm-field-label">Today's Content Mode</label>
+                  <div class="fu-view-switcher" id="vid-mode-switcher" style="width:100%;">
+                    <button type="button" class="fu-view-tab is-active" data-vid-mode="gita" style="flex:1;justify-content:center;">
+                      <i class="fas fa-book-open"></i> Bhagavad Gita Wisdom
+                    </button>
+                    <button type="button" class="fu-view-tab" data-vid-mode="consulting" style="flex:1;justify-content:center;">
+                      <i class="fas fa-briefcase"></i> Replace with Consulting Video
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Gita Shloka Focus (AI Picks Across All 700 Shlokas) -->
+                <div id="vid-gita-box" class="ap-field">
+                  <label class="crm-field-label" for="vid-shloka-select">Bhagavad Gita Focus (AI Picks Across All 700 Shlokas)</label>
+                  <select id="vid-shloka-select">
+                    <option value="auto">AI Auto-Select Fresh Shloka (All 18 Chapters · Never Repeats)</option>
+                  </select>
+                  <small class="hint">AI picks a brand-new shloka daily across all 18 chapters while skipping every verse already in your tracker.</small>
+                </div>
+
+                <!-- Consulting Quick Chips (Visible in Consulting Mode) -->
+                <div id="vid-consulting-box" class="ap-field" hidden>
+                  <label class="crm-field-label">Quick Indian Business Consulting Ideas (Tap to Fill)</label>
+                  <div id="vid-consulting-chips" class="pitch-chip-row"></div>
+                </div>
+
+                <div class="ap-field">
+                  <label class="crm-field-label" for="vid-custom-topic">Custom Business Angle or Topic <span class="hint">(Optional)</span></label>
+                  <textarea id="vid-custom-topic" rows="2" maxlength="280" placeholder="e.g. Connect this lesson to B2B payment discipline, client trust, or our product delivery..."></textarea>
+                  <small class="hint">Leave blank for automatic tailoring to your CRM company (<strong id="vid-org-label">your business</strong>).</small>
+                </div>
+
+                <div class="crm-inline-grid is-3col">
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="vid-tone">Language &amp; Tone</label>
+                    <select id="vid-tone">
+                      <option value="warm_hinglish" selected>Friendly Hinglish (India Best)</option>
+                      <option value="crisp_english">Crisp Business English</option>
+                      <option value="hindi">Clear Hindi (Devanagari)</option>
+                      <option value="founder_story">Founder Storyteller</option>
+                    </select>
+                  </div>
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="vid-duration">Video Length</label>
+                    <select id="vid-duration">
+                      <option value="30">30 Seconds (~75 words)</option>
+                      <option value="45" selected>45 Seconds (~110 words)</option>
+                      <option value="60">60 Seconds (~150 words)</option>
+                    </select>
+                  </div>
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="vid-date-ist">Schedule Date</label>
+                    <input id="vid-date-ist" type="date" />
+                  </div>
+                </div>
+
+                <div class="pitch-gen-actions" style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button type="submit" id="vid-generate-btn" class="primary-btn ap-btn-uniform" style="flex:1;height:42px;font-size:14px;">
+                    <i class="fas fa-magic"></i> Generate 30&ndash;60s Script &amp; Captions
+                  </button>
+                </div>
+                <div id="vid-replace-banner" class="crm-lead-form-guide" hidden style="margin-top:4px;background:#FEF3C7;border-color:#F59E0B;">
+                  <i class="fas fa-sync-alt" style="color:#B45309;"></i>
+                  <span>Replacing loaded entry cleanly (<strong id="vid-replace-title">current video</strong>). <button type="button" id="vid-cancel-replace-btn" class="secondary-btn ap-btn-sm" style="margin-left:6px;padding:2px 8px;">Create as New Instead</button></span>
+                </div>
+
+                <!-- Live SSE Generation Progress -->
+                <div id="vid-live-progress" class="email-sync-progress-card is-syncing" hidden style="margin-top:4px;margin-bottom:0;" aria-live="polite">
+                  <div class="email-sync-head">
+                    <div class="email-sync-title-wrap">
+                      <span class="email-sync-dot"></span>
+                      <span id="vid-prog-title">Preparing today's video script...</span>
+                      <span class="email-sync-mode-badge" id="vid-prog-pct">18%</span>
+                    </div>
+                  </div>
+                  <div class="email-sync-track"><div class="email-sync-fill" id="vid-prog-fill" style="width:18%;"></div></div>
+                  <div class="email-sync-foot">
+                    <span class="email-sync-detail" id="vid-prog-detail">Checking company context &amp; past video archive...</span>
+                    <div class="email-sync-steps" id="vid-prog-steps">
+                      <span class="email-sync-step is-active" data-vid-step="context">1. Context</span>
+                      <span class="email-sync-step" data-vid-step="topic">2. Shloka / Topic</span>
+                      <span class="email-sync-step" data-vid-step="ai_write">3. Script + Captions</span>
+                      <span class="email-sync-step" data-vid-step="done">4. Tracked</span>
+                    </div>
+                  </div>
+                </div>
+              </form>
+            </div>
+
+            <!-- RIGHT CARD: STEP 2 & 3 — 4-PART TELEPROMPTER, CAMERA & CAPTIONS -->
+            <div class="pitch-card pitch-stage-card">
+              <div class="pitch-card-head">
+                <div>
+                  <span class="pitch-step-kicker">STEPS 2 &amp; 3 &middot; RECORD &amp; CAPTION</span>
+                  <h2 class="crm-card-title" style="margin:2px 0 0 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <span>Live Teleprompter &amp; Camera Studio</span>
+                    <span id="vid-stage-ref-badge" class="crm-pill is-info" hidden>BG 2.47</span>
+                    <span id="vid-stage-status-badge" class="crm-pill" hidden>Drafted</span>
+                  </h2>
+                  <p class="hint" id="vid-stage-sub" style="margin:2px 0 0;">Review Verse, Meaning, Lesson &amp; Action below &mdash; record directly or send to WhatsApp for mobile upload.</p>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <button type="button" id="vid-focus-btn" class="secondary-btn ap-btn-sm" title="Open large dark teleprompter screen for easy reading while filming"><i class="fas fa-tv"></i> Stage Focus</button>
+                  <button type="button" id="vid-cam-toggle-btn" class="secondary-btn ap-btn-sm" title="Record video right inside browser using webcam while reading script"><i class="fas fa-video"></i> Camera Studio</button>
+                </div>
+              </div>
+
+              <!-- 4-Part Structure Breakdown (Compact Accordion) -->
+              <details class="vid-breakdown-details" open>
+                <summary>
+                  <span><i class="fas fa-list-ol" style="color:#0284C7;margin-right:6px;"></i>4-Part Structure (Verse &rarr; Meaning &rarr; Business Lesson &rarr; One Action)</span>
+                  <span class="hint" style="font-weight:500;">Auto-filled &amp; editable</span>
+                </summary>
+                <div class="vid-breakdown-grid">
+                  <div class="vid-part-box">
+                    <label class="crm-field-label" for="vid-part-verse">1. Verse / Opening Hook</label>
+                    <input id="vid-part-verse" maxlength="400" placeholder="Sanskrit shloka + pronunciation (or consulting hook)" />
+                  </div>
+                  <div class="vid-part-box">
+                    <label class="crm-field-label" for="vid-part-meaning">2. Simple Meaning</label>
+                    <input id="vid-part-meaning" maxlength="500" placeholder="1-line crystal clear meaning" />
+                  </div>
+                  <div class="vid-part-box">
+                    <label class="crm-field-label" for="vid-part-lesson">3. Business Lesson</label>
+                    <textarea id="vid-part-lesson" rows="2" maxlength="700" placeholder="Practical lesson for business owners &amp; sales teams"></textarea>
+                  </div>
+                  <div class="vid-part-box">
+                    <label class="crm-field-label" for="vid-part-action">4. One Action Today</label>
+                    <input id="vid-part-action" maxlength="400" placeholder="Single concrete step viewers take today" />
+                  </div>
+                </div>
+              </details>
+
+              <!-- Spoken Teleprompter Metrics Bar -->
+              <div class="pitch-metrics-bar">
+                <div class="pitch-metric-item">
+                  <strong id="vid-word-count">0</strong>
+                  <span>Words</span>
+                </div>
+                <div class="pitch-metric-item">
+                  <strong id="vid-est-sec">0s</strong>
+                  <span>Est. Video</span>
+                </div>
+                <span id="vid-fit-pill" class="crm-pill">Ready to Draft</span>
+                <button type="button" id="vid-copy-script-btn" class="secondary-btn ap-btn-sm" style="margin-left:auto;" disabled><i class="far fa-copy"></i> Copy Script</button>
+              </div>
+
+              <textarea id="vid-script-editor" class="pitch-teleprompter" rows="5" maxlength="1800" placeholder="Your 30&ndash;60 second spoken camera script appears here automatically. Read slowly &amp; warmly while recording!"></textarea>
+
+              <!-- Automated HD MP4 Video Generator (Temporarily Blurred · Coming Soon) -->
+              <div id="vid-mp4-coming-soon-wrap" class="vid-mp4-cs-wrap">
+                <div id="vid-mp4-cs-overlay" class="vid-mp4-cs-overlay" role="region" aria-label="HD Video Generator Coming Soon">
+                  <div class="vid-mp4-cs-card">
+                    <span class="vid-cs-badge" style="margin-bottom:8px;"><i class="fas fa-sparkles"></i> COMING SOON</span>
+                    <h3>Auto-Generate HD Video (.mp4)</h3>
+                    <p>One-click automated Reels/Shorts MP4 generation is coming soon while we optimize AI credits. Your daily script, captions, teleprompter, camera recorder, WhatsApp send &amp; tracker remain active!</p>
+                  </div>
+                </div>
+
+                <div id="vid-mp4-blurred" class="vid-blurred-content" aria-hidden="true" inert>
+                  <div id="vid-mp4-studio" class="vid-mp4-studio-box">
+                    <div class="vid-mp4-head">
+                      <div>
+                        <strong><i class="fas fa-film" style="color:#4F46E5;"></i> Auto-Generate HD Video (.mp4) &mdash; Ready to Upload</strong>
+                        <div class="hint" style="margin-top:2px;">Turn 4 scenes + Wesal AI Voice + Brand Footer into a ready-to-post Reels/Shorts/LinkedIn <code>.mp4</code>.</div>
+                      </div>
+                      <span id="vid-mp4-meta-badge" class="crm-pill is-slate" hidden>Ready</span>
+                    </div>
+                    <div class="vid-mp4-controls">
+                      <select id="vid-mp4-format" class="ws-select-sm ap-filter-select" aria-label="Video aspect ratio">
+                        <option value="portrait" selected>9:16 Vertical (Reels &amp; Shorts · 1080&times;1920)</option>
+                        <option value="square">1:1 Square (LinkedIn &amp; Feed · 1080&times;1080)</option>
+                      </select>
+                      <select id="vid-mp4-theme" class="ws-select-sm ap-filter-select" aria-label="Visual theme">
+                        <option value="auto" selected>Auto Theme (Gita Gold / Consulting Blue)</option>
+                        <option value="saffron_royal">Saffron &amp; Royal Navy (Gita Classic)</option>
+                        <option value="corporate_blue">Wesal Executive Navy (Consulting)</option>
+                        <option value="emerald_calm">Calm Lotus Emerald</option>
+                      </select>
+                      <button type="button" id="vid-mp4-render-btn" class="primary-btn ap-btn-sm" disabled>
+                        <i class="fas fa-film"></i> Generate HD Video (.mp4)
+                      </button>
+                      <button type="button" id="vid-mp4-download-btn" class="secondary-btn ap-btn-sm" hidden>
+                        <i class="fas fa-download"></i> Download .mp4
+                      </button>
+                    </div>
+
+                    <div id="vid-mp4-voice-notice" class="crm-lead-form-guide" hidden style="margin-top:8px;margin-bottom:0;"></div>
+
+                    <!-- MP4 Render SSE Progress -->
+                    <div id="vid-mp4-progress" class="email-sync-progress-card is-syncing" hidden style="margin-top:8px;margin-bottom:0;" aria-live="polite">
+                      <div class="email-sync-head">
+                        <div class="email-sync-title-wrap">
+                          <span class="email-sync-dot"></span>
+                          <span id="vid-mp4-prog-title">Rendering HD MP4 video...</span>
+                          <span class="email-sync-mode-badge" id="vid-mp4-prog-pct">18%</span>
+                        </div>
+                      </div>
+                      <div class="email-sync-track"><div class="email-sync-fill" id="vid-mp4-prog-fill" style="width:18%;"></div></div>
+                      <div class="email-sync-foot">
+                        <span class="email-sync-detail" id="vid-mp4-prog-detail">Designing 4 branded HD story scenes...</span>
+                      </div>
+                    </div>
+
+                    <div id="vid-mp4-player-wrap" class="vid-mp4-player-wrap" hidden>
+                      <video id="vid-mp4-player" controls playsinline></video>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Optional In-Browser Camera Teleprompter Recorder -->
+              <div id="vid-camera-panel" class="vid-camera-panel" hidden>
+                <div class="vid-cam-head">
+                  <strong><i class="fas fa-camera" style="color:#0284C7;"></i> Built-in Teleprompter Camera Recorder</strong>
+                  <span id="vid-cam-timer" class="crm-pill is-slate">00:00</span>
+                </div>
+                <p class="hint" id="vid-cam-hint" style="margin:4px 0 8px;">Grant camera + mic access when prompted, read the script above, then download your MP4/WebM file for CapCut/Canva or direct Reels/Shorts upload.</p>
+                <div class="vid-cam-stage">
+                  <video id="vid-cam-preview" autoplay muted playsinline></video>
+                  <video id="vid-cam-playback" controls playsinline hidden></video>
+                </div>
+                <div id="vid-cam-error" class="crm-lead-form-guide" hidden style="background:#FEE2E2;border-color:#EF4444;color:#991B1B;margin-top:8px;"></div>
+                <div class="vid-cam-actions">
+                  <button type="button" id="vid-cam-rec-btn" class="primary-btn ap-btn-sm"><i class="fas fa-circle" style="color:#FCA5A5;"></i> Start Recording</button>
+                  <button type="button" id="vid-cam-stop-btn" class="secondary-btn ap-btn-sm" hidden><i class="fas fa-stop"></i> Stop Recording</button>
+                  <a id="vid-cam-download-link" class="primary-btn ap-btn-sm" hidden download="wesal-daily-video.webm"><i class="fas fa-download"></i> Download Video</a>
+                  <button type="button" id="vid-cam-close-btn" class="secondary-btn ap-btn-sm" style="margin-left:auto;">Close Camera</button>
+                </div>
+              </div>
+
+              <!-- Rehearsal Timer & Human Neural Voice Preview -->
+              <div class="pitch-rehearsal-bar">
+                <div class="pitch-timer-box">
+                  <div class="pitch-timer-top">
+                    <div>
+                      <span class="pitch-timer-clock" id="vid-timer-display">45.0s</span>
+                      <div class="pitch-mini-guide">Practice pace before hitting Record</div>
+                    </div>
+                    <div style="display:flex;gap:6px;">
+                      <button type="button" id="vid-timer-btn" class="primary-btn ap-btn-sm"><i class="fas fa-play"></i> Practice Timer</button>
+                      <button type="button" id="vid-timer-reset" class="secondary-btn ap-btn-sm" title="Reset Countdown"><i class="fas fa-redo"></i></button>
+                    </div>
+                  </div>
+                  <div class="pitch-timer-track"><div id="vid-timer-fill" class="pitch-timer-fill" style="width:100%;"></div></div>
+                </div>
+
+                <div class="pitch-voice-box">
+                  <img id="vid-voice-avatar" src="/assets/img/voices/coral.png" alt="AI Voice Coach" class="pitch-voice-avatar" />
+                  <div class="pitch-voice-controls">
+                    <div class="pitch-voice-meta-row">
+                      <span class="pitch-voice-label">AI Pronunciation Coach</span>
+                      <small id="vid-voice-hint" class="hint">Hear Sanskrit &amp; script pacing aloud</small>
+                    </div>
+                    <div class="pitch-voice-row">
+                      <select id="vid-voice-select" class="ws-select-sm ap-filter-select" aria-label="Choose AI voice">
+                        <option value="coral">Coral &middot; Warm Clear Mentor</option>
+                        <option value="alloy">Alloy &middot; Crisp Confident</option>
+                        <option value="sage">Sage &middot; Calm Executive</option>
+                        <option value="verse">Verse &middot; Energetic Storyteller</option>
+                        <option value="shimmer">Shimmer &middot; Friendly Female</option>
+                      </select>
+                      <button type="button" id="vid-speak-btn" class="secondary-btn ap-btn-sm" disabled><i class="fas fa-volume-up"></i> Listen</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Ready Social Captions Tabs (IG / YT / LinkedIn) -->
+              <div class="vid-captions-box">
+                <div class="vid-cap-head">
+                  <div class="fu-view-switcher" id="vid-cap-tabs" role="tablist">
+                    <button type="button" class="fu-view-tab is-active" data-cap-plat="instagram"><i class="fab fa-instagram" style="color:#E1306C;"></i> Instagram Reels</button>
+                    <button type="button" class="fu-view-tab" data-cap-plat="youtube"><i class="fab fa-youtube" style="color:#DC2626;"></i> YouTube Shorts</button>
+                    <button type="button" class="fu-view-tab" data-cap-plat="linkedin"><i class="fab fa-linkedin" style="color:#0A66C2;"></i> LinkedIn</button>
+                  </div>
+                  <button type="button" id="vid-copy-cap-btn" class="secondary-btn ap-btn-sm" disabled><i class="far fa-copy"></i> Copy Caption</button>
+                </div>
+                <textarea id="vid-caption-editor" rows="4" maxlength="2000" placeholder="Platform-ready caption + hashtags will appear here..."></textarea>
+              </div>
+
+              <div class="pitch-stage-footer">
+                <button type="button" id="vid-save-edits-btn" class="secondary-btn ap-btn-sm" disabled><i class="fas fa-save"></i> Save Script &amp; Caption Edits</button>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;">
+                  <button type="button" id="vid-share-em-btn" class="secondary-btn ap-btn-sm" disabled><i class="far fa-envelope" style="color:#DC2626;"></i> Send to Email</button>
+                  <button type="button" id="vid-share-wa-btn" class="fu-wa-send-btn" style="padding:7px 14px;font-size:12.5px;" disabled><i class="fab fa-whatsapp"></i> Send Script to My WhatsApp</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- FULL-WIDTH: DAILY VIDEO TRACKER (CRM ENTERPRISE SHEET + PLATFORM CHECKBOXES + SCROLL + PAGINATION) -->
+          <div class="pitch-card" style="margin-top: 16px;">
+            <div class="crm-toolbar-card fu-toolbar-card" style="padding:12px 14px;box-shadow:none;background:#F8FAFC;">
+              <div class="fu-toolbar-top">
+                <div>
+                  <h2 class="crm-card-title" style="margin:0;">Daily Video Tracker (Instagram &middot; YouTube &middot; LinkedIn)</h2>
+                  <p class="hint" style="margin:2px 0 0;">Click platform pills (IG/YT/LI) when published, swap workflow stage, expand any Script Preview, or load it back into the teleprompter.</p>
+                </div>
+                <div class="vid-trk-actions">
+                  <button type="button" id="vid-xlsx-btn" class="secondary-btn ap-btn-sm" title="Download Daily Video Tracker as Excel (.xlsx)"><i class="fas fa-file-excel"></i> Export (.xlsx)</button>
+                  <button type="button" id="vid-settings-btn" class="secondary-btn ap-btn-sm" title="Set morning script schedule and auto-WhatsApp/Email delivery"><i class="fas fa-cog"></i> Morning Settings</button>
+                  <button type="button" id="vid-log-manual-btn" class="primary-btn ap-btn-sm"><i class="fas fa-plus"></i> Log Video</button>
+                </div>
+              </div>
+              <div class="vid-trk-filter-row">
+                <div class="vid-trk-filter-pills" id="vid-trk-pills" role="group" aria-label="Quick video filters">
+                  <button type="button" class="vid-filter-pill is-active" data-filter="all">All Videos</button>
+                  <button type="button" class="vid-filter-pill" data-filter="posted">Posted</button>
+                  <button type="button" class="vid-filter-pill" data-filter="pending">Pending</button>
+                  <button type="button" class="vid-filter-pill" data-filter="gita">Bhagavad Gita</button>
+                  <button type="button" class="vid-filter-pill" data-filter="consulting">Consulting</button>
+                </div>
+                <div class="fu-toolbar-right-controls">
+                  <select id="vid-trk-filter" class="ws-select-sm ap-filter-select" aria-label="Filter tracker entries">
+                    <option value="all">All Videos</option>
+                    <option value="posted">Posted Only</option>
+                    <option value="pending">Drafted / Recorded / Edited</option>
+                    <option value="gita">Bhagavad Gita Only</option>
+                    <option value="consulting">Consulting Videos Only</option>
+                  </select>
+                  <input id="vid-trk-search" class="search fu-toolbar-search" type="search" placeholder="Search shloka, script, topic, date..." />
+                </div>
+              </div>
+            </div>
+
+            <div class="crm-lead-form-guide" style="margin:0;">
+              <i class="fas fa-check-double" style="color:#059669;"></i>
+              <span><strong>How to update daily:</strong> After posting your reel/short, just tap <strong>IG</strong>, <strong>YT</strong>, or <strong>LI</strong> on that row (it turns green &amp; updates your streak automatically!). Need to replace a Gita day with Consulting? Click the <i class="fas fa-exchange-alt"></i> icon.</span>
+            </div>
+
+            <div class="crm-ent-scroll">
+              <table class="crm-ent-table vid-tracker-table" id="vid-tracker-table">
+                <thead>
+                  <tr>
+                    <th>Date &amp; Ref</th>
+                    <th>Video Title &amp; One Action</th>
+                    <th>Type &amp; Pace</th>
+                    <th>Script Preview</th>
+                    <th>Workflow Stage</th>
+                    <th>Platforms Posted</th>
+                    <th style="text-align:right;">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="vid-tracker-tbody">
+                  <tr><td colspan="7" class="hint" style="padding:24px;text-align:center;">No daily videos yet. Click <strong>Create Today's Script</strong> above to start your streak!</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div id="vid-tracker-pagination" class="alog-pagination" hidden></div>
+          </div>
+
+          <!-- MODAL 1: STAGE FOCUS TELEPROMPTER -->
+          <div id="vid-focus-modal" class="work-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="vid-focus-title">
+            <div class="work-modal pitch-focus-modal" style="max-width:780px;">
+              <div class="work-modal-head" style="background:#0F172A;border-bottom:1px solid #334155;">
+                <div>
+                  <h3 id="vid-focus-title" class="crm-card-title" style="margin:0;color:#F8FAFC;">Teleprompter Focus Stage</h3>
+                  <p class="hint" style="margin:2px 0 0;color:#94A3B8;">Mount your phone/camera right above your screen and speak at a calm, warm pace.</p>
+                </div>
+                <button type="button" id="vid-focus-close" class="secondary-btn ap-btn-sm">Close</button>
+              </div>
+              <div class="work-modal-body" style="background:#0B1120;color:#F8FAFC;padding:24px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px;flex-wrap:wrap;">
+                  <span id="vid-focus-clock" style="font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;color:#38BDF8;">45.0s</span>
+                  <div style="display:flex;gap:8px;">
+                    <button type="button" id="vid-focus-start-btn" class="primary-btn ap-btn-sm"><i class="fas fa-play"></i> Start Timer</button>
+                    <button type="button" id="vid-focus-reset-btn" class="secondary-btn ap-btn-sm"><i class="fas fa-redo"></i> Reset</button>
+                  </div>
+                </div>
+                <div id="vid-focus-text" style="font-size:24px;line-height:1.68;font-weight:600;color:#F1F5F9;max-height:56vh;overflow-y:auto;padding-right:8px;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- MODAL 2: MANUAL VIDEO LOG / PLATFORM LINKS EDITOR -->
+          <div id="vid-entry-modal" class="work-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="vid-entry-modal-title">
+            <div class="work-modal" style="max-width:580px;">
+              <div class="work-modal-head">
+                <div>
+                  <h3 id="vid-entry-modal-title" class="crm-card-title" style="margin:0;">Log Daily / Consulting Video</h3>
+                  <p class="hint" style="margin:2px 0 0;">Record a custom video or save published Instagram, YouTube &amp; LinkedIn links.</p>
+                </div>
+                <button type="button" id="vid-entry-close" class="secondary-btn ap-btn-sm">Close</button>
+              </div>
+              <form id="vid-entry-form" class="work-modal-body ap-modal-form thin-scroll" style="max-height:80vh;overflow-y:auto;">
+                <input type="hidden" id="vid-em-id" value="" />
+                <div class="crm-inline-grid is-2col">
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="vid-em-date">Date (IST)</label>
+                    <input id="vid-em-date" type="date" required />
+                  </div>
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="vid-em-mode">Video Type</label>
+                    <select id="vid-em-mode">
+                      <option value="consulting">Consulting Video (Custom Business Topic)</option>
+                      <option value="gita">Bhagavad Gita Video</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="ap-field">
+                  <label class="crm-field-label" for="vid-em-title">Video Title / Topic <span class="crm-field-req">*</span></label>
+                  <input id="vid-em-title" required maxlength="140" placeholder="e.g. Why cutting price hurts quality in Indian manufacturing" />
+                </div>
+                <div class="crm-inline-grid is-2col">
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="vid-em-status">Stage / Status</label>
+                    <select id="vid-em-status">
+                      <option value="drafted">Drafted</option>
+                      <option value="recorded">Recorded</option>
+                      <option value="edited">Edited (CapCut/Canva)</option>
+                      <option value="posted">Posted</option>
+                      <option value="skipped">Skipped</option>
+                    </select>
+                  </div>
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="vid-em-action">One Action Summary (Optional)</label>
+                    <input id="vid-em-action" maxlength="400" placeholder="e.g. Call 5 warm quotes without dropping margin" />
+                  </div>
+                </div>
+                <div class="sla-policy-section" style="padding:10px;border:1px solid #E2E8F0;border-radius:8px;background:#F8FAFC;">
+                  <div class="sla-section-title" style="margin-bottom:8px;">Platform Status &amp; Post Links (Optional URLs)</div>
+                  <div style="display:grid;gap:8px;">
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                      <label style="display:flex;align-items:center;gap:6px;min-width:130px;font-weight:600;font-size:13px;"><input id="vid-em-ig" type="checkbox" /> Instagram Posted</label>
+                      <input id="vid-em-ig-url" type="url" placeholder="https://instagram.com/reel/..." style="flex:1;min-width:200px;" />
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                      <label style="display:flex;align-items:center;gap:6px;min-width:130px;font-weight:600;font-size:13px;"><input id="vid-em-yt" type="checkbox" /> YouTube Shorts</label>
+                      <input id="vid-em-yt-url" type="url" placeholder="https://youtube.com/shorts/..." style="flex:1;min-width:200px;" />
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                      <label style="display:flex;align-items:center;gap:6px;min-width:130px;font-weight:600;font-size:13px;"><input id="vid-em-li" type="checkbox" /> LinkedIn Video</label>
+                      <input id="vid-em-li-url" type="url" placeholder="https://linkedin.com/posts/..." style="flex:1;min-width:200px;" />
+                    </div>
+                  </div>
+                </div>
+                <div class="ap-field">
+                  <label class="crm-field-label" for="vid-em-notes">Notes (e.g. Shot on phone, edited in CapCut)</label>
+                  <textarea id="vid-em-notes" rows="2" maxlength="500"></textarea>
+                </div>
+                <div class="work-modal-foot">
+                  <button type="button" id="vid-em-cancel" class="secondary-btn ap-btn-sm">Cancel</button>
+                  <button type="submit" id="vid-em-save" class="primary-btn ap-btn-sm"><i class="fas fa-check"></i> Save Video Log</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- MODAL 3: SHARE SCRIPT TO WHATSAPP OR EMAIL -->
+          <div id="vid-share-modal" class="work-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="vid-share-title">
+            <div class="work-modal" style="max-width:560px;">
+              <div class="work-modal-head">
+                <div>
+                  <h3 id="vid-share-title" class="crm-card-title" style="margin:0;">Send Today's Script to Phone</h3>
+                  <p class="hint" style="margin:2px 0 0;">Record on your mobile phone or CapCut/Canva with the script &amp; captions ready in your WhatsApp or Email.</p>
+                </div>
+                <button type="button" id="vid-sh-close" class="secondary-btn ap-btn-sm">Close</button>
+              </div>
+              <form id="vid-share-form" class="work-modal-body ap-modal-form thin-scroll" style="max-height:80vh;overflow-y:auto;">
+                <input type="hidden" id="vid-sh-channel" value="whatsapp" />
+                <input type="hidden" id="vid-sh-id" value="" />
+                <div class="crm-inline-grid is-2col">
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="vid-sh-name">Recipient Name</label>
+                    <input id="vid-sh-name" required maxlength="100" value="Business Owner" />
+                  </div>
+                  <div class="ap-field">
+                    <label class="crm-field-label" id="vid-sh-rec-label" for="vid-sh-recipient">WhatsApp Number <span class="crm-field-req">*</span></label>
+                    <input id="vid-sh-recipient" required maxlength="160" placeholder="+91 98250 11223" />
+                  </div>
+                </div>
+                <div class="ap-field" id="vid-sh-subj-wrap" hidden>
+                  <label class="crm-field-label" for="vid-sh-subject">Email Subject</label>
+                  <input id="vid-sh-subject" maxlength="200" />
+                </div>
+                <div class="ap-field">
+                  <label class="crm-field-label" for="vid-sh-body">Message Preview (Editable)</label>
+                  <textarea id="vid-sh-body" rows="8" maxlength="3500" required></textarea>
+                </div>
+                <div id="vid-sh-progress" class="email-sync-progress-card is-syncing" hidden style="margin:0;">
+                  <div class="email-sync-head">
+                    <div class="email-sync-title-wrap">
+                      <span class="email-sync-dot"></span>
+                      <span id="vid-sh-prog-title">Sending script...</span>
+                      <span class="email-sync-mode-badge" id="vid-sh-prog-pct">20%</span>
+                    </div>
+                  </div>
+                  <div class="email-sync-track"><div class="email-sync-fill" id="vid-sh-prog-fill" style="width:20%;"></div></div>
+                </div>
+                <div class="work-modal-foot">
+                  <button type="button" id="vid-sh-cancel" class="secondary-btn ap-btn-sm">Cancel</button>
+                  <button type="submit" id="vid-sh-send-btn" class="fu-wa-send-btn"><i class="fab fa-whatsapp"></i> Confirm &amp; Send</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- MODAL 4: MORNING AUTOMATION SETTINGS -->
+          <div id="vid-settings-modal" class="work-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="vid-set-title">
+            <div class="work-modal" style="max-width:540px;">
+              <div class="work-modal-head">
+                <div>
+                  <h3 id="vid-set-title" class="crm-card-title" style="margin:0;">Morning Daily Script Settings</h3>
+                  <p class="hint" style="margin:2px 0 0;">Automatically generate today's Gita script every morning &amp; optionally send to your WhatsApp/Email.</p>
+                </div>
+                <button type="button" id="vid-set-close" class="secondary-btn ap-btn-sm">Close</button>
+              </div>
+              <form id="vid-settings-form" class="work-modal-body ap-modal-form thin-scroll" style="max-height:80vh;overflow-y:auto;">
+                <label style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px;">
+                  <input id="vid-set-auto" type="checkbox" checked /> Enable 24x7 Morning Auto-Draft (India Time · IST)
+                </label>
+                <div class="crm-inline-grid is-2col">
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="vid-set-hour">Morning Hour (IST)</label>
+                    <select id="vid-set-hour">
+                      <option value="6">6:00 AM IST</option>
+                      <option value="7" selected>7:00 AM IST</option>
+                      <option value="8">8:00 AM IST</option>
+                      <option value="9">9:00 AM IST</option>
+                      <option value="10">10:00 AM IST</option>
+                    </select>
+                  </div>
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="vid-set-min">Minutes</label>
+                    <select id="vid-set-min">
+                      <option value="0">:00</option>
+                      <option value="15">:15</option>
+                      <option value="30" selected>:30</option>
+                      <option value="45">:45</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="crm-inline-grid is-2col">
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="vid-set-tone">Default Script Tone</label>
+                    <select id="vid-set-tone">
+                      <option value="warm_hinglish">Friendly Hinglish</option>
+                      <option value="crisp_english">Crisp English</option>
+                      <option value="hindi">Clear Hindi</option>
+                      <option value="founder_story">Founder Storyteller</option>
+                    </select>
+                  </div>
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="vid-set-dur">Default Length</label>
+                    <select id="vid-set-dur">
+                      <option value="30">30 Seconds</option>
+                      <option value="45" selected>45 Seconds</option>
+                      <option value="60">60 Seconds</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="ap-field">
+                  <label class="crm-field-label" for="vid-set-name">Speaker / Owner Name</label>
+                  <input id="vid-set-name" maxlength="100" placeholder="e.g. Rajesh Patel" />
+                </div>
+                <div class="sla-policy-section" style="padding:10px;border:1px solid #E2E8F0;border-radius:8px;background:#F8FAFC;">
+                  <label style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px;margin-bottom:6px;">
+                    <input id="vid-set-wa-auto" type="checkbox" /> Auto-Send Morning Script on WhatsApp
+                  </label>
+                  <input id="vid-set-wa-phone" placeholder="WhatsApp number e.g. +91 98250 11223" style="margin-bottom:10px;" />
+                  <label style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px;margin-bottom:6px;">
+                    <input id="vid-set-em-auto" type="checkbox" /> Auto-Send Morning Script on Email
+                  </label>
+                  <input id="vid-set-em-addr" type="email" placeholder="Owner email e.g. founder@company.com" />
+                </div>
+                <div class="work-modal-foot">
+                  <button type="button" id="vid-set-cancel" class="secondary-btn ap-btn-sm">Cancel</button>
+                  <button type="submit" id="vid-set-save" class="primary-btn ap-btn-sm"><i class="fas fa-check"></i> Save Morning Settings</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>

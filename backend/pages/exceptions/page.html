@@ -1,0 +1,96 @@
+<section class="panel extra" id="exceptions">
+  <div class="page-breadcrumb" style="margin-bottom: 14px;">
+    <div>
+      <h1 class="page-title">Step Recovery &amp; Issue Queue</h1>
+      <p class="hint" style="margin: 0;">Check timed-out CRM steps safely before retrying, so finished work is never repeated.</p>
+    </div>
+    <div class="breadcrumb-trail">
+      <span>Process Agent</span>
+      <span>/</span>
+      <strong>Exceptions (<span id="exc-open-badge">0</span>)</strong>
+    </div>
+  </div>
+
+  <div class="dash-cards" style="margin-bottom: 14px;">
+    <article class="kpi-card card-amber">
+      <div class="kpi-header"><span class="kpi-title">Open Issues</span></div>
+      <div class="kpi-value" id="exc-kpi-open">0</div>
+      <div class="kpi-footer"><span>Needs check or action</span></div>
+    </article>
+    <article class="kpi-card card-blue">
+      <div class="kpi-header"><span class="kpi-title">Timed Out / Unclear</span></div>
+      <div class="kpi-value" id="exc-kpi-unknown">0</div>
+      <div class="kpi-footer"><span>Check CRM first</span></div>
+    </article>
+    <article class="kpi-card card-purple">
+      <div class="kpi-header"><span class="kpi-title">Missing Details / Access</span></div>
+      <div class="kpi-value" id="exc-kpi-val">0</div>
+      <div class="kpi-footer"><span>Fix details before retrying</span></div>
+    </article>
+    <article class="kpi-card card-green">
+      <div class="kpi-header"><span class="kpi-title">Checked &amp; Fixed</span></div>
+      <div class="kpi-value" id="exc-kpi-done">0</div>
+      <div class="kpi-footer"><span>Zero duplicate writes</span></div>
+    </article>
+  </div>
+
+  <details class="page-guide-box" open>
+    <summary>
+      <span>How Safe Step Recovery Works</span>
+      <span class="page-guide-pill">Guide</span>
+    </summary>
+    <div class="page-guide-body">
+      <p>Whenever a CRM save or customer reply times out, click <strong>Check CRM Status</strong> first so Wesal.ai confirms what CRM already saved before retrying. Finished steps (such as an issued Proforma Invoice) are always kept safe.</p>
+    </div>
+  </details>
+
+  <div class="crm-card">
+    <div class="crm-card-header">
+      <div>
+        <h2 class="crm-card-title">Held &amp; Recoverable Steps</h2>
+        <p class="hint" style="margin: 2px 0 0 0;">Filter by issue type (Timeout, Details, Permission, Temporary) or search by case or reference number.</p>
+      </div>
+      <button type="button" id="exc-refresh-btn" class="secondary-btn">Refresh Queue</button>
+    </div>
+    <div class="crm-card-body">
+        <div class="sla-controls-bar" style="margin-bottom: 12px;">
+          <div class="cases-filter-pills" id="exc-cat-pills">
+            <button type="button" class="is-active" data-exc-cat="all">All</button>
+            <button type="button" data-exc-cat="unknown_outcome">Timeout (Check CRM)</button>
+            <button type="button" data-exc-cat="temporary">Temporary</button>
+            <button type="button" data-exc-cat="validation">Missing Details</button>
+            <button type="button" data-exc-cat="permission">Permission</button>
+            <button type="button" data-exc-cat="conflict">Conflict</button>
+          </div>
+          <div class="sla-filter-right">
+            <select id="exc-status-filter" class="ws-select-sm" aria-label="Filter by issue status">
+              <option value="open">Open Only</option>
+              <option value="reconciled">Verified in CRM</option>
+              <option value="resolved">Fixed / Closed</option>
+              <option value="all">All Statuses</option>
+            </select>
+            <input id="exc-search" type="search" class="desk-search-input sla-search-input" placeholder="Search case, reference #, or reason..." />
+          </div>
+        </div>
+
+      <div class="crm-table-wrap">
+        <table class="crm-table">
+          <thead>
+            <tr>
+              <th>Step &amp; Case</th>
+              <th>Issue Type</th>
+              <th>Reference &amp; Tries</th>
+              <th>Already Saved in CRM</th>
+              <th>Status</th>
+              <th>Next Actions</th>
+            </tr>
+          </thead>
+          <tbody id="exc-table-tbody">
+            <tr><td colspan="6" class="empty">No open exceptions — all workflow steps are healthy.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div id="exc-pagination" class="alog-pagination" hidden></div>
+    </div>
+  </div>
+</section>

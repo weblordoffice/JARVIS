@@ -1,41 +1,66 @@
 <section class="panel commands" id="commands">
-          <div class="label">QUICK COMMANDS</div>
-          <div class="chips">
-            <button class="chip" type="button" data-text="Aaj ke sare business messages batao">Briefing</button>
-            <button class="chip" type="button" data-text="Mere approved contacts ki list kholo">Contacts</button>
-            <button class="chip" type="button" data-text="Pehle meri approval">Approval</button>
-            <button class="chip" type="button" data-text="Aaj ke liye sabhi automatic replies band kar do">Auto off</button>
-          </div>
-          <div class="label" style="margin-top: 12px">REPLY CONTROL</div>
-          <div class="stack" style="margin-top: 8px">
-            <select id="reply-mode">
-              <option value="approval">Approval first</option>
-              <option value="auto">Auto · approved only</option>
-              <option value="both">Both</option>
-            </select>
-            <div class="row">
-              <button class="save" id="save-mode" type="button">Save</button>
-              <button class="clear" id="emergency" type="button">Emergency stop</button>
+          <div class="page-breadcrumb" style="margin-bottom: 14px;">
+            <div>
+              <h1 class="page-title">Security &amp; Emergency Stop</h1>
+              <p class="hint" style="margin: 0;">Master safety switch to pause automated replies or CRM changes anytime</p>
+            </div>
+            <div class="breadcrumb-trail">
+              <span>Safety</span>
+              <span>/</span>
+              <strong>Emergency Stop</strong>
             </div>
           </div>
-          <details>
-            <summary>Assistant settings</summary>
-            <form id="settings-form">
-              <label class="field"><span class="label">Name</span><input id="name" name="name" required maxlength="40" /></label>
-              <label class="field"><span class="label">Model</span><input id="model" name="model" required maxlength="80" /></label>
-              <label class="field"><span class="label">System prompt</span><textarea id="prompt" name="system_prompt" required maxlength="2000"></textarea></label>
-              <p class="hint" id="mode-hint"></p>
-              <button class="save" type="submit">Save</button>
-            </form>
+
+          <details class="page-guide-box" open>
+            <summary>
+              <span>When to Use Emergency Stop</span>
+              <span class="page-guide-pill">Guide</span>
+            </summary>
+            <div class="page-guide-body">
+              <p>If you ever want Wesal.ai to immediately pause sending replies or applying CRM changes, click <strong>Emergency Stop</strong> below. You can turn it back off whenever you are ready.</p>
+            </div>
           </details>
-          <p class="hint">Sensitive messages need extra approval. Unknown people get no reply.</p>
+
+          <div class="crm-card-head">
+            <h3 class="crm-card-title">One-Click Safety Controls</h3>
+            <span class="label">Instant Action</span>
+          </div>
+          <div class="chips">
+            <button class="chip" type="button" data-text="Pehle meri approval">Use Approval-First Mode</button>
+            <button class="chip" type="button" data-text="Aaj ke liye sabhi automatic replies band kar do">Pause Automatic Replies</button>
+            <button class="chip" type="button" data-text="Emergency stop">Turn On Emergency Stop</button>
+          </div>
+
+          <div class="crm-card-head" style="margin-top: 18px;">
+            <h3 class="crm-card-title">Reply Policy &amp; Master Switch</h3>
+            <span class="label">Safety Control</span>
+          </div>
+          <div class="stack" style="max-width: 520px;">
+            <select id="reply-mode">
+              <option value="approval">Approval First (Recommended)</option>
+              <option value="auto">Auto &middot; Approved Contacts Only</option>
+              <option value="both">Hybrid (VIP Auto + Manual Review)</option>
+            </select>
+            <div class="row">
+              <button class="save" id="save-mode" type="button">Save Policy</button>
+              <button class="clear" id="emergency" type="button">Emergency Stop</button>
+            </div>
+          </div>
+
+          <p class="hint" style="margin-top: 12px;">Pricing, quotations, and unknown senders always require your confirmation before anything is sent.</p>
+
           <div id="security-extra">
-            <div class="label">THIS SESSION</div>
-            <p id="session-line">Sign in to see this account.</p>
-            <p class="hint">Older login history is not stored. Only this browser session is known.</p>
-            <div class="label">API</div>
-            <p class="hint">The phone and this page call the same local API. There is no separate API key.</p>
-            <div class="label">ACCESS</div>
-            <p class="hint">One owner account on this computer. Password is stored only as a hash.</p>
+            <div class="card-grid" style="margin-top: 10px;">
+              <article class="integ">
+                <div class="label">Active Session</div>
+                <p id="session-line" style="font-weight: 700; color: var(--ws-text-main); margin: 8px 0 4px;">Sign in to view active session.</p>
+                <p class="hint">Your login stays strictly scoped to your own organization.</p>
+              </article>
+              <article class="integ">
+                <div class="label">Workspace Protection</div>
+                <h2 style="font-size: 15px;">Company-Isolated Access</h2>
+                <p class="hint">CRM permissions and confirmation cards protect every record update. Emergency Stop halts all automated executions immediately.</p>
+              </article>
+            </div>
           </div>
         </section>

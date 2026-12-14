@@ -1,0 +1,751 @@
+<section class="panel extra" id="appointments">
+          <div class="page-breadcrumb ap-header-bar">
+            <div class="ap-header-title-wrap">
+              <div class="ap-header-title-row">
+                <h1 class="page-title">Appointments &amp; 1-2-1s</h1>
+                <span class="crm-pill is-warning" id="ap-today-badge">0 Today</span>
+                <span class="crm-pill is-slate" id="ap-tz-badge">Asia/Kolkata</span>
+              </div>
+              <p class="hint ap-header-sub">Share one booking link with customers — every confirmed 1-2-1 or demo automatically appears in this tracker and links to your CRM Leads.</p>
+            </div>
+            <div class="ap-header-actions">
+              <button type="button" id="ap-mom-new-btn" class="primary-btn ap-btn-uniform" title="Upload transcript, paste notes, or record voice summary to generate 5-part MoM"><i class="fas fa-file-signature"></i> + Minutes of Meeting</button>
+              <button type="button" id="ap-new-btn" class="secondary-btn ap-btn-uniform"><i class="fas fa-plus"></i> Add Booking</button>
+              <button type="button" id="ap-reminders-btn" class="secondary-btn ap-btn-uniform"><i class="far fa-bell"></i> Reminders <span class="crm-pill is-success" id="ap-rem-status-pill" style="font-size:10px;padding:1px 6px;margin-left:2px;">24x7 ON</span></button>
+              <button type="button" id="ap-settings-btn" class="secondary-btn ap-btn-uniform"><i class="fas fa-cog"></i> Booking Setup</button>
+              <button type="button" id="ap-sync-btn" class="secondary-btn ap-btn-uniform"><i class="fas fa-sync-alt"></i> Sync</button>
+              <button type="button" id="ap-export-btn" class="secondary-btn ap-btn-uniform"><i class="fas fa-file-excel"></i> Download Excel (.xlsx)</button>
+            </div>
+          </div>
+
+          <details class="page-guide-box" open>
+            <summary>
+              <span>How It Works (3 Easy Steps)</span>
+              <span class="page-guide-pill">Simple Guide</span>
+            </summary>
+            <div class="page-guide-body">
+              <p><strong>No setup needed to begin:</strong> If you haven't connected Google Calendar yet, your built-in Wesal Booking Link works instantly with your company Office Hours &amp; Holidays. Once you connect Google Calendar, Wesal automatically checks live busy slots, creates Google Meet links, or uses your Google Appointment Schedule link if pasted in <strong>Booking Setup</strong>.</p>
+              <div class="page-guide-steps">
+                <span class="page-guide-step"><strong>Step 1 — Share Link:</strong> Click <em>Share via WhatsApp / Email</em> — AI recommends your most Important leads at the top.</span>
+                <span class="page-guide-step"><strong>Step 2 — Smart Slot Selection:</strong> Customer picks an open slot (live Google Calendar busy times are blocked automatically).</span>
+                <span class="page-guide-step"><strong>Step 3 — Auto Meet &amp; CRM Sync:</strong> Google Meet link is created automatically, WhatsApp/Email confirmation goes out, and Email replies auto-sync here.</span>
+              </div>
+            </div>
+          </details>
+
+          <!-- Clean Aligned Booking Link Share Strip -->
+          <div class="ap-link-card">
+            <div class="ap-link-card-head">
+              <div>
+                <div class="ap-link-title-row">
+                  <span class="ap-link-icon"><i class="far fa-calendar-check"></i></span>
+                  <strong>Your Customer Booking Link</strong>
+                  <span class="crm-pill is-info" id="ap-provider-badge">Built-in Wesal Link</span>
+                  <a id="ap-gcal-status-btn" class="crm-pill is-slate" href="#" target="_blank" rel="noopener" style="text-decoration:none;"><i class="far fa-calendar-alt"></i> Google Calendar: Not Connected</a>
+                </div>
+                <p class="hint" id="ap-link-mode-hint" style="margin:2px 0 0;">Send this link so customers can self-book a 1-2-1 call on your open slots.</p>
+              </div>
+              <span class="ap-sync-chip" id="ap-sync-status"><i class="fas fa-check-circle"></i> Ready for bookings</span>
+            </div>
+
+            <div class="ap-link-controls-row">
+              <input id="ap-active-link-input" class="ap-link-input" type="text" readonly value="/book/team" aria-label="Active Booking Link" />
+              <button type="button" id="ap-copy-link-btn" class="secondary-btn ap-btn-uniform"><i class="far fa-copy"></i> Copy Link</button>
+              <a id="ap-open-link-btn" class="secondary-btn ap-btn-uniform" href="#" target="_blank" rel="noopener"><i class="fas fa-external-link-alt"></i> Preview Page</a>
+              <button type="button" id="ap-share-wa-btn" class="fu-wa-send-btn ap-share-cta"><i class="fab fa-whatsapp"></i> Share via WhatsApp / Email</button>
+            </div>
+            <div id="ap-link-guide" class="ap-link-situational-guide" hidden></div>
+          </div>
+
+          <div class="org-kpi-strip fu-compact-kpis">
+            <article class="kpi-card card-blue">
+              <div class="kpi-header">
+                <span class="kpi-title">Today's Meetings</span>
+                <span class="kpi-icon-box"><i class="far fa-calendar-alt"></i></span>
+              </div>
+              <div class="kpi-value" id="ap-kpi-today">0</div>
+              <div class="kpi-footer"><span>Confirmed calls scheduled today</span></div>
+            </article>
+            <article class="kpi-card card-amber">
+              <div class="kpi-header">
+                <span class="kpi-title">Next 7 Days</span>
+                <span class="kpi-icon-box"><i class="far fa-clock"></i></span>
+              </div>
+              <div class="kpi-value" id="ap-kpi-week">0</div>
+              <div class="kpi-footer"><span>Upcoming 1-2-1s &amp; demos</span></div>
+            </article>
+            <article class="kpi-card card-purple">
+              <div class="kpi-header">
+                <span class="kpi-title">1-2-1 Bookings</span>
+                <span class="kpi-icon-box"><i class="fas fa-user-friends"></i></span>
+              </div>
+              <div class="kpi-value" id="ap-kpi-1on1">0</div>
+              <div class="kpi-footer"><span>Active 1-on-1 client meetings</span></div>
+            </article>
+            <article class="kpi-card card-green">
+              <div class="kpi-header">
+                <span class="kpi-title">Completed</span>
+                <span class="kpi-icon-box"><i class="fas fa-check-circle"></i></span>
+              </div>
+              <div class="kpi-value" id="ap-kpi-done">0</div>
+              <div class="kpi-footer"><span>Finished &amp; synced to CRM</span></div>
+            </article>
+          </div>
+
+          <div class="crm-toolbar-card fu-toolbar-card">
+            <div class="fu-toolbar-top">
+              <div class="fu-view-switcher" id="ap-view-switcher" role="tablist" aria-label="Choose appointments view">
+                <button type="button" class="fu-view-tab is-active" data-ap-view="sheet" role="tab" aria-selected="true">
+                  <i class="fas fa-table"></i> Tracker Sheet
+                </button>
+                <button type="button" class="fu-view-tab" data-ap-view="agenda" role="tab" aria-selected="false">
+                  <i class="fas fa-stream"></i> Day Agenda
+                </button>
+              </div>
+
+              <div class="fu-toolbar-right-controls">
+                <select id="ap-type-filter" class="ws-select-sm ap-filter-select" aria-label="Filter by meeting type">
+                  <option value="all">All Meeting Types</option>
+                  <option value="1-2-1">1-2-1 Only</option>
+                  <option value="demo">Product Demos</option>
+                  <option value="quotation_review">Quotation Review</option>
+                  <option value="discovery">Discovery Calls</option>
+                </select>
+                <input id="ap-search" class="search fu-toolbar-search" type="search" placeholder="Search name, ref #, phone, email..." />
+              </div>
+            </div>
+
+            <div id="ap-status-filters" class="fu-filter-pills-row">
+              <span class="crm-toolbar-label">Show:</span>
+              <button type="button" data-ap-filter="upcoming" class="crm-stage-pill on">Upcoming (<span data-ap-count="upcoming">0</span>)</button>
+              <button type="button" data-ap-filter="today" class="crm-stage-pill">Today (<span data-ap-count="today">0</span>)</button>
+              <button type="button" data-ap-filter="one_on_one" class="crm-stage-pill">1-2-1s (<span data-ap-count="1on1">0</span>)</button>
+              <button type="button" data-ap-filter="completed" class="crm-stage-pill">Completed (<span data-ap-count="completed">0</span>)</button>
+              <button type="button" data-ap-filter="cancelled" class="crm-stage-pill">Cancelled / No-Show (<span data-ap-count="cancelled">0</span>)</button>
+              <button type="button" data-ap-filter="all" class="crm-stage-pill">All Bookings (<span data-ap-count="all">0</span>)</button>
+            </div>
+          </div>
+
+          <!-- VIEW 1: TRACKER SHEET -->
+          <div id="ap-view-sheet" class="fu-sheet-shell">
+            <div class="fu-sheet-topbar">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="fu-sheet-dot"></span>
+                <strong style="font-size:13px;color:#0F172A;">Live Appointments &amp; 1-2-1 Tracker</strong>
+                <span id="ap-sheet-badge" class="crm-pill is-slate">Synced</span>
+              </div>
+              <span class="hint" style="margin:0;font-size:12px;">24x7 <strong>Online Meet Reminders</strong> notify customers automatically via WhatsApp &amp; Email before meetings.</span>
+            </div>
+
+            <div class="fu-sheet-viewport">
+              <table class="fu-grid-table ap-grid-table" id="ap-sheet-table">
+                <thead>
+                  <tr>
+                    <th class="ap-col-ref">Ref #</th>
+                    <th class="ap-col-attendee">Customer / Company</th>
+                    <th class="ap-col-mom">Minutes (MoM)</th>
+                    <th class="ap-col-when">Date &amp; Time</th>
+                    <th class="ap-col-lead">CRM Lead</th>
+                    <th class="ap-col-reminders">Reminders Sent</th>
+                    <th class="ap-col-status">Status</th>
+                    <th class="ap-col-type">Purpose</th>
+                    <th class="ap-col-source">Booked Via</th>
+                    <th class="ap-col-contact">Phone &amp; Email</th>
+                    <th class="ap-col-action">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="ap-sheet-body">
+                  <tr><td colspan="11" class="hint" style="padding:26px;text-align:center;">Loading appointments &amp; 1-2-1 tracker...</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="fu-sheet-footer">
+              <span id="ap-sheet-summary" class="hint" style="margin:0;">0 appointments</span>
+            </div>
+          </div>
+
+          <!-- VIEW 2: DAY AGENDA -->
+          <div id="ap-view-agenda" class="ap-agenda-wrap" hidden>
+            <div id="ap-agenda-list" class="ap-agenda-grid"></div>
+          </div>
+
+          <!-- ADD / EDIT BOOKING MODAL -->
+          <div id="ap-booking-modal" class="work-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="ap-modal-title">
+            <div class="work-modal" style="max-width: 560px;">
+              <div class="work-modal-head">
+                <div>
+                  <h3 id="ap-modal-title" class="crm-card-title" style="margin:0;">Schedule 1-2-1 Appointment</h3>
+                  <p class="hint" id="ap-modal-sub" style="margin:2px 0 0;">Adds booking straight to your tracker and links matching CRM Leads.</p>
+                </div>
+                <button type="button" id="ap-modal-close" class="secondary-btn ap-btn-sm">Close</button>
+              </div>
+              <form id="ap-booking-form" class="work-modal-body ap-modal-form">
+                <input type="hidden" id="ap-edit-id" value="" />
+                <div class="ap-field">
+                  <label class="crm-field-label" for="ap-f-title">Meeting Title <span class="crm-field-req">*</span></label>
+                  <input id="ap-f-title" required maxlength="160" placeholder="e.g., 1-2-1 Quotation Discussion" />
+                </div>
+                <div class="crm-inline-grid is-2col">
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="ap-f-name">Customer Name <span class="crm-field-req">*</span></label>
+                    <input id="ap-f-name" required maxlength="120" placeholder="e.g., Vikram Desai" />
+                  </div>
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="ap-f-company">Company</label>
+                    <input id="ap-f-company" maxlength="120" placeholder="e.g., Apex Steel Pvt Ltd" />
+                  </div>
+                </div>
+                <div class="crm-inline-grid is-2col">
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="ap-f-phone">WhatsApp Mobile</label>
+                    <input id="ap-f-phone" maxlength="40" placeholder="+91 98250 11223" />
+                  </div>
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="ap-f-email">Email Address</label>
+                    <input id="ap-f-email" type="email" maxlength="160" placeholder="client@company.com" />
+                  </div>
+                </div>
+                <div class="crm-inline-grid is-2col">
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="ap-f-when">Date &amp; Time <span class="crm-field-req">*</span></label>
+                    <input id="ap-f-when" type="datetime-local" required />
+                  </div>
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="ap-f-tz">Client Timezone</label>
+                    <select id="ap-f-tz">
+                      <option value="">Same as Company Timezone</option>
+                      <option value="Europe/London">UK / London (GMT/BST)</option>
+                      <option value="Asia/Dubai">UAE / Dubai (GST)</option>
+                      <option value="America/New_York">USA East (New York)</option>
+                      <option value="America/Los_Angeles">USA West (Los Angeles)</option>
+                      <option value="America/Chicago">USA Central (Chicago)</option>
+                      <option value="America/Toronto">Canada (Toronto)</option>
+                      <option value="Europe/Berlin">Europe (Berlin / Paris)</option>
+                      <option value="Asia/Singapore">Singapore (SGT)</option>
+                      <option value="Australia/Sydney">Australia (Sydney)</option>
+                      <option value="Asia/Tokyo">Japan (Tokyo)</option>
+                      <option value="Asia/Kolkata">India (IST · Asia/Kolkata)</option>
+                      <option value="UTC">UTC</option>
+                    </select>
+                  </div>
+                </div>
+                <div id="ap-f-tz-preview" class="ap-modal-tz-preview" hidden></div>
+                <div class="ap-field">
+                  <label class="crm-field-label" for="ap-f-type">Meeting Purpose</label>
+                  <select id="ap-f-type">
+                    <option value="1-2-1">1-2-1 Meeting</option>
+                    <option value="demo">Product Demo</option>
+                    <option value="quotation_review">Quotation Review</option>
+                    <option value="discovery">Discovery Call</option>
+                  </select>
+                </div>
+                <div class="crm-inline-grid is-2col" id="ap-f-status-row" hidden>
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="ap-f-status">Booking Status</label>
+                    <select id="ap-f-status">
+                      <option value="confirmed">Confirmed</option>
+                      <option value="rescheduled">Rescheduled</option>
+                      <option value="completed">Completed</option>
+                      <option value="no_show">No-Show</option>
+                      <option value="cancelled">Cancelled</option>
+                    </select>
+                  </div>
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="ap-f-url">Meeting Link (Optional)</label>
+                    <input id="ap-f-url" type="url" maxlength="400" placeholder="https://meet.google.com/..." />
+                  </div>
+                </div>
+                <div class="ap-field" id="ap-f-url-standalone">
+                  <label class="crm-field-label" for="ap-f-url-create">Google Meet / Zoom Link (Optional)</label>
+                  <input id="ap-f-url-create" type="url" maxlength="400" placeholder="https://meet.google.com/abc-defg-hij" />
+                </div>
+                <div class="ap-field">
+                  <label class="crm-field-label" for="ap-f-note">Notes / Agenda</label>
+                  <textarea id="ap-f-note" rows="2" maxlength="800" placeholder="Key discussion points..."></textarea>
+                </div>
+                <div class="ap-field" id="ap-f-notify-row" hidden>
+                  <label class="crm-field-label" for="ap-f-notify">Notify Customer About Schedule Change</label>
+                  <select id="ap-f-notify">
+                    <option value="auto" selected>Auto (Send via Connected Channels: WhatsApp + Email)</option>
+                    <option value="whatsapp">WhatsApp Only</option>
+                    <option value="email">Email / Gmail Only</option>
+                    <option value="none">Save Only (Don't Send Update)</option>
+                  </select>
+                </div>
+                <div class="ap-modal-footer">
+                  <button type="button" id="ap-modal-cancel" class="secondary-btn ap-btn-uniform">Cancel</button>
+                  <button type="submit" id="ap-modal-save" class="primary-btn ap-btn-uniform">Save Appointment</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- BOOKING LINK SHARE PREVIEW MODAL (WHATSAPP / GMAIL COMBINED) -->
+          <div id="ap-share-preview-modal" class="work-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="ap-share-title">
+            <div class="work-modal" style="max-width: 780px;">
+              <div class="work-modal-head ap-share-head-combined" id="ap-share-modal-head">
+                <div>
+                  <h3 id="ap-share-title" class="crm-card-title" style="margin:0;color:#FFFFFF;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <span class="ap-head-ch-icons" id="ap-share-head-icons"><i class="fab fa-whatsapp" style="color:#4ADE80;"></i><i class="far fa-envelope" style="color:#FCA5A5;"></i></span>
+                    <span id="ap-share-title-text">Preview Booking Invite Before Sending</span>
+                  </h3>
+                  <p class="hint" id="ap-share-subtitle" style="margin:3px 0 0;color:#E2E8F0;">AI brings your most important leads to the top — pick a customer, choose WhatsApp or Gmail, and send.</p>
+                </div>
+                <button type="button" id="ap-share-close" class="secondary-btn ap-btn-sm">Close</button>
+              </div>
+              <div class="work-modal-body ap-modal-form thin-scroll" style="max-height:82vh;overflow-y:auto;">
+                <div class="ap-lead-picker" id="ap-share-lead-wrap">
+                  <div class="ap-lead-picker-head">
+                    <div>
+                      <strong class="ap-lead-picker-title"><i class="fas fa-sparkles" style="color:#D97706;"></i> Smart CRM Lead Picker</strong>
+                      <span class="hint" id="ap-share-lead-stats" style="margin:0 0 0 8px;">Loading CRM leads...</span>
+                    </div>
+                    <span class="crm-pill is-danger" id="ap-share-imp-pill" hidden>0 Important</span>
+                  </div>
+                  <div class="ap-lead-picker-controls" id="ap-share-lead-pick">
+                    <input id="ap-share-lead-search" type="search" class="ap-lead-picker-search" placeholder="Search customer name, company, email, phone, or LD-code..." autocomplete="off" />
+                    <div class="ap-lead-filters" id="ap-share-lead-filters" role="tablist" aria-label="Filter recommended leads">
+                      <button type="button" class="ap-lead-filter-pill is-active" data-ap-lead-filter="all">All</button>
+                      <button type="button" class="ap-lead-filter-pill" data-ap-lead-filter="important">&#9733; Important</button>
+                      <button type="button" class="ap-lead-filter-pill" data-ap-lead-filter="ready">Needs 1-2-1</button>
+                      <button type="button" class="ap-lead-filter-pill" data-ap-lead-filter="email">Has Email</button>
+                      <button type="button" class="ap-lead-filter-pill" data-ap-lead-filter="whatsapp">Has WhatsApp</button>
+                    </div>
+                  </div>
+                  <div id="ap-share-lead-list" class="ap-lead-list thin-scroll"></div>
+                  <div class="ap-lead-pager" id="ap-share-lead-pager" hidden>
+                    <button type="button" class="secondary-btn ap-btn-sm" id="ap-lead-prev">&larr; Prev</button>
+                    <span class="hint" id="ap-lead-page-info" style="margin:0;">Page 1 of 1</span>
+                    <button type="button" class="secondary-btn ap-btn-sm" id="ap-lead-next">Next &rarr;</button>
+                  </div>
+                </div>
+                <div class="crm-inline-grid is-2col">
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="ap-share-channel">Send Via Channel</label>
+                    <div class="ap-ch-pills" id="ap-share-ch-pills" role="tablist" aria-label="Choose WhatsApp or Email">
+                      <button type="button" class="ap-ch-pill is-wa is-active" data-ap-ch="whatsapp"><i class="fab fa-whatsapp"></i> WhatsApp</button>
+                      <button type="button" class="ap-ch-pill is-em" data-ap-ch="email"><i class="far fa-envelope"></i> Gmail / Email</button>
+                    </div>
+                    <select id="ap-share-channel" hidden>
+                      <option value="whatsapp">WhatsApp Business (CRM)</option>
+                      <option value="email">Company Email / Gmail (CRM)</option>
+                    </select>
+                  </div>
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="ap-share-name">Customer Name</label>
+                    <input id="ap-share-name" maxlength="120" placeholder="Customer Name" />
+                  </div>
+                </div>
+                <div class="ap-field">
+                  <label class="crm-field-label" for="ap-share-recipient" id="ap-share-rec-lbl">WhatsApp Number <span class="crm-field-req">*</span></label>
+                  <input id="ap-share-recipient" maxlength="160" placeholder="+91 98250 11223 or client@company.com" />
+                </div>
+                <div class="fu-wa-chat-canvas ap-preview-canvas is-theme-whatsapp" id="ap-share-preview-canvas">
+                  <div class="fu-wa-chat-label" id="ap-share-preview-label"><i class="fab fa-whatsapp"></i> Exact WhatsApp Message Preview</div>
+                  <div class="ap-email-subject-row" id="ap-share-email-subject-row" hidden>
+                    <span><strong>Subject:</strong> 1-2-1 Booking Link</span>
+                  </div>
+                  <div class="fu-wa-bubble-preview" id="ap-share-bubble"></div>
+                </div>
+                <div class="ap-field">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+                    <label class="crm-field-label" for="ap-share-body" style="margin:0;">Customize Message Text</label>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      <span class="crm-pill is-info" id="ap-share-ai-badge" hidden style="font-size:10.5px;">AI Reminder</span>
+                      <button type="button" id="ap-share-regen-btn" class="secondary-btn ap-btn-sm" hidden title="Ask AI to rewrite reminder"><i class="fas fa-magic"></i> Regenerate AI Reminder</button>
+                    </div>
+                  </div>
+                  <textarea id="ap-share-body" class="crm-draft-expand-textarea" style="min-height:105px;font-size:13.5px;" rows="4" maxlength="2000"></textarea>
+                </div>
+                <div class="ap-modal-footer is-split">
+                  <button type="button" id="ap-share-cancel" class="secondary-btn ap-btn-uniform">Cancel</button>
+                  <button type="button" id="ap-share-confirm-btn" class="fu-wa-send-btn is-lg is-theme-whatsapp"><i class="fab fa-whatsapp"></i> Confirm &amp; Send on WhatsApp</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- BOOKING LINK & CALENDAR SETTINGS MODAL -->
+          <div id="ap-settings-modal" class="work-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="ap-settings-title">
+            <div class="work-modal" style="max-width: 620px;">
+              <div class="work-modal-head">
+                <div>
+                  <h3 id="ap-settings-title" class="crm-card-title" style="margin:0;">Booking Link &amp; Calendar Setup</h3>
+                  <p class="hint" style="margin:2px 0 0;">Choose which booking link to share — no external account required unless you prefer Calendly or Google Calendar.</p>
+                </div>
+                <button type="button" id="ap-set-close" class="secondary-btn ap-btn-sm">Close</button>
+              </div>
+              <div class="work-modal-body ap-modal-form">
+                <div class="crm-inline-grid is-2col">
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="ap-set-provider">Which Booking Link Do You Want to Use?</label>
+                    <select id="ap-set-provider">
+                      <option value="wesal">Built-in Wesal Link (Ready Now · Zero Setup)</option>
+                      <option value="calendly">Calendly Link</option>
+                      <option value="google_calendar">Google Calendar Appointment Link</option>
+                    </select>
+                  </div>
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="ap-set-slug">Your Booking Page Name</label>
+                    <input id="ap-set-slug" maxlength="48" placeholder="your-company-name" />
+                  </div>
+                </div>
+                <div class="crm-inline-grid is-2col">
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="ap-set-duration">Meeting Length</label>
+                    <select id="ap-set-duration">
+                      <option value="15">15 Minutes</option>
+                      <option value="30" selected>30 Minutes</option>
+                      <option value="45">45 Minutes</option>
+                      <option value="60">60 Minutes</option>
+                    </select>
+                  </div>
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="ap-set-buffer">Break Between Calls (Mins)</label>
+                    <input id="ap-set-buffer" type="number" min="0" max="60" value="10" />
+                  </div>
+                </div>
+
+                <!-- Contextual Section: Calendly -->
+                <div id="ap-set-box-calendly" class="ap-set-subbox">
+                  <strong>Calendly Link &amp; Auto-Sync</strong>
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="ap-set-cal-url">Public Calendly Booking URL</label>
+                    <input id="ap-set-cal-url" placeholder="https://calendly.com/your-team/30min" maxlength="400" />
+                  </div>
+                  <details class="ap-adv-details">
+                    <summary>Optional: Auto-Import Bookings from Calendly</summary>
+                    <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
+                      <input id="ap-set-cal-pat" type="password" placeholder="Calendly Personal Access Token (optional)" maxlength="500" />
+                      <div class="hint" style="margin:0;">Auto-Receive Bookings URL: <code id="ap-set-wh-url" style="font-size:11px;word-break:break-all;">—</code></div>
+                    </div>
+                  </details>
+                </div>
+
+                <!-- Contextual Section: Google Calendar -->
+                <div id="ap-set-box-gcal" class="ap-set-subbox">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                      <strong>Google Calendar &amp; Auto Meet</strong>
+                      <span class="crm-pill is-slate" id="ap-set-gcal-status-pill" style="font-size:10.5px;">Not Connected</span>
+                    </div>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                      <a class="secondary-btn ap-btn-sm" href="https://calendar.google.com/calendar/u/0/r/appointmentschedules" target="_blank" rel="noopener"><i class="far fa-calendar-plus"></i> Google Schedules</a>
+                      <a id="ap-set-gcal-connect-a" class="secondary-btn ap-btn-sm" href="#" target="_blank" rel="noopener"><i class="fas fa-plug"></i> Connect in CRM</a>
+                    </div>
+                  </div>
+                  <p class="hint" id="ap-set-gcal-guide-p" style="margin:0 0 8px;line-height:1.45;">
+                    <strong>Two Easy Ways:</strong><br/>
+                    1. <strong>Smart Sync (Zero Extra Setup):</strong> Once Google Calendar is connected in CRM, your Wesal Booking Link automatically hides busy slots &amp; creates Google Meet links.<br/>
+                    2. <strong>Use Google Calendar's Own Slot Page:</strong> Click <em>Google Schedules</em> above &rarr; create/open an Appointment Schedule &rarr; copy its <code>https://calendar.app.google/...</code> link &rarr; paste below &amp; click Save.
+                  </p>
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="ap-set-gcal-url">Google Calendar Appointment Schedule Link (Optional)</label>
+                    <input id="ap-set-gcal-url" placeholder="https://calendar.app.google/..." maxlength="400" />
+                  </div>
+                  <details class="ap-adv-details">
+                    <summary>Optional: Auto-Import Events via Secret iCal Link (.ics)</summary>
+                    <div style="margin-top:8px;">
+                      <input id="ap-set-gcal-ics" type="password" placeholder="Paste Google Calendar Secret Address in iCal format (.ics)" maxlength="400" />
+                    </div>
+                  </details>
+                </div>
+
+                <div class="ap-set-toggles">
+                  <label class="ref-toggle-row"><input type="checkbox" id="ap-set-auto-log" checked /> <span>Save a <strong>Meeting Activity</strong> note automatically on matched CRM Leads</span></label>
+                  <label class="ref-toggle-row"><input type="checkbox" id="ap-set-auto-lead" /> <span>Create a new <strong>CRM Lead</strong> automatically when an unknown customer books</span></label>
+                  <label class="ref-toggle-row"><input type="checkbox" id="ap-set-auto-stage" /> <span>Move matched CRM Lead status to <strong>Meeting</strong> automatically</span></label>
+                </div>
+
+                <div class="ap-modal-footer">
+                  <button type="button" id="ap-set-cancel" class="secondary-btn ap-btn-uniform">Cancel</button>
+                  <button type="button" id="ap-set-save" class="primary-btn ap-btn-uniform">Save Booking Settings</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 24x7 ONLINE MEET REMINDERS AUTOMATION MODAL -->
+          <div id="ap-reminders-modal" class="work-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="ap-rem-modal-title">
+            <div class="work-modal" style="max-width: 660px;">
+              <div class="work-modal-head">
+                <div>
+                  <h3 id="ap-rem-modal-title" class="crm-card-title" style="margin:0;display:flex;align-items:center;gap:8px;">
+                    <i class="far fa-bell" style="color:#4F46E5;"></i>
+                    <span>Automated Online Meet Reminders (24x7)</span>
+                  </h3>
+                  <p class="hint" style="margin:2px 0 0;">Automatically sends AI-crafted WhatsApp &amp; Email reminders before every confirmed 1-2-1 or demo — even when your browser is closed.</p>
+                </div>
+                <button type="button" id="ap-rem-close" class="secondary-btn ap-btn-sm">Close</button>
+              </div>
+              <div class="work-modal-body ap-modal-form thin-scroll" style="max-height:80vh;overflow-y:auto;">
+                <div id="ap-rem-engine-banner" class="crm-lead-form-guide" style="margin:0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                  <div>
+                    <strong>24x7 Scheduler Engine:</strong>
+                    <span id="ap-rem-sweep-info">Active by default · Checking upcoming bookings continuously.</span>
+                  </div>
+                  <button type="button" id="ap-rem-run-now" class="secondary-btn ap-btn-sm"><i class="fas fa-bolt"></i> Run Check Now</button>
+                </div>
+
+                <label class="ref-toggle-row" style="padding:10px 12px;border:1px solid #E2E8F0;border-radius:10px;background:#F8FAFC;">
+                  <input type="checkbox" id="ap-rem-enabled" checked />
+                  <span><strong>Enable 24x7 Automated Meet Reminders</strong> (no manual reminding required)</span>
+                </label>
+
+                <div class="ap-set-subbox">
+                  <strong>1. When to Send Before Meeting</strong>
+                  <p class="hint" style="margin:2px 0 8px;">Select automatic lead-time reminders sent prior to each scheduled meeting:</p>
+                  <div class="ap-rem-check-grid">
+                    <label class="ref-toggle-row"><input type="checkbox" class="js-ap-rem-offset" value="1440" checked /> <span><strong>24 hours before</strong> (Recommended)</span></label>
+                    <label class="ref-toggle-row"><input type="checkbox" class="js-ap-rem-offset" value="360" /> <span>6 hours before</span></label>
+                    <label class="ref-toggle-row"><input type="checkbox" class="js-ap-rem-offset" value="60" checked /> <span><strong>1 hour before</strong> (Recommended)</span></label>
+                    <label class="ref-toggle-row"><input type="checkbox" class="js-ap-rem-offset" value="15" /> <span>15 minutes before</span></label>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap;">
+                    <label for="ap-rem-custom-mins" class="hint" style="margin:0;">Optional custom offset (mins before):</label>
+                    <input id="ap-rem-custom-mins" type="number" min="5" max="10080" placeholder="e.g. 30 or 120" style="width:130px;" />
+                  </div>
+                </div>
+
+                <div class="ap-set-subbox">
+                  <strong>2. Delivery Channels (Auto-Dispatched Together)</strong>
+                  <div class="ap-rem-check-grid" style="margin-top:6px;">
+                    <label class="ref-toggle-row"><input type="checkbox" id="ap-rem-ch-whatsapp" checked /> <span><i class="fab fa-whatsapp" style="color:#16A34A;"></i> <strong>WhatsApp</strong> (sent when customer phone &amp; WA connected)</span></label>
+                    <label class="ref-toggle-row"><input type="checkbox" id="ap-rem-ch-email" checked /> <span><i class="far fa-envelope" style="color:#DC2626;"></i> <strong>Email / Gmail</strong> (sent when customer email &amp; Gmail connected)</span></label>
+                  </div>
+                </div>
+
+                <div class="ap-set-subbox">
+                  <strong>3. AI Personalization &amp; International Timezones</strong>
+                  <div class="ap-set-toggles" style="margin-top:6px;">
+                    <label class="ref-toggle-row"><input type="checkbox" id="ap-rem-ai-enabled" checked /> <span>Use <strong>AI-Generated Reminders</strong> tailored per customer &amp; meeting purpose</span></label>
+                    <label class="ref-toggle-row"><input type="checkbox" id="ap-rem-dual-tz" checked /> <span><strong>Show Both International Timezones</strong> (e.g. <em>Your time: 7 PM UK / Our time: 12:30 AM IST</em>)</span></label>
+                    <label class="ref-toggle-row"><input type="checkbox" id="ap-rem-meet-link" checked /> <span><strong>Always Include Google Meet Join Link</strong> automatically when present</span></label>
+                  </div>
+                  <div class="ap-field" style="margin-top:8px;">
+                    <label class="crm-field-label" for="ap-rem-tone">Reminder Voice &amp; Tone</label>
+                    <select id="ap-rem-tone">
+                      <option value="warm_professional">Warm &amp; Professional (Recommended)</option>
+                      <option value="friendly_hinglish">Friendly Indian-English / Hinglish</option>
+                      <option value="executive_brief">Short &amp; Executive</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="ap-modal-footer">
+                  <button type="button" id="ap-rem-cancel" class="secondary-btn ap-btn-uniform">Cancel</button>
+                  <button type="button" id="ap-rem-save" class="primary-btn ap-btn-uniform">Save Reminder Rules</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- MINUTES OF MEETING (MoM) MODAL — ZERO-COST FILE / NOTES / VOICE -->
+          <div id="ap-mom-modal" class="work-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="ap-mom-modal-title">
+            <div class="work-modal" style="max-width: 820px;">
+              <div class="work-modal-head ap-share-head-combined">
+                <div>
+                  <h3 id="ap-mom-modal-title" class="crm-card-title" style="margin:0;color:#FFFFFF;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <i class="fas fa-file-signature" style="color:#60A5FA;"></i>
+                    <span>Minutes of Meeting (AI Formatter)</span>
+                  </h3>
+                  <p class="hint" id="ap-mom-modal-sub" style="margin:3px 0 0;color:#CBD5E1;">Upload transcript/audio, paste rough notes, or record a quick voice note — AI formats into Discussion, Give, Ask, Action Items &amp; Next Date and syncs straight to CRM.</p>
+                </div>
+                <button type="button" id="ap-mom-close" class="secondary-btn ap-btn-sm" style="background:rgba(255,255,255,0.14);color:#FFFFFF;border-color:rgba(255,255,255,0.28);">Close</button>
+              </div>
+              <div id="ap-mom-modal-scroll" class="work-modal-body ap-modal-form thin-scroll" style="max-height:84vh;overflow-y:auto;">
+                <input type="hidden" id="ap-mom-id" value="" />
+                <input type="hidden" id="ap-mom-appt-id" value="" />
+                <input type="hidden" id="ap-mom-lead-id" value="" />
+
+                <div id="ap-mom-ctx-banner" class="ap-mom-sync-banner" hidden></div>
+
+                <div id="ap-mom-standalone-fields" class="ap-set-subbox">
+                  <div class="ap-mom-card-head" style="margin-bottom:4px;">
+                    <strong>Meeting &amp; Customer Details</strong>
+                    <div id="ap-mom-saved-wrap" hidden style="display:flex;align-items:center;gap:6px;">
+                      <label for="ap-mom-saved-select" class="hint" style="margin:0;">Saved MoMs:</label>
+                      <select id="ap-mom-saved-select" style="height:30px;font-size:12px;max-width:240px;"></select>
+                    </div>
+                  </div>
+                  <div class="crm-inline-grid is-2col" style="margin-top:8px;">
+                    <div class="ap-field">
+                      <label class="crm-field-label" for="ap-mom-title-in">Meeting Subject</label>
+                      <input id="ap-mom-title-in" maxlength="160" placeholder="e.g. Quotation Discussion with Rajesh" />
+                    </div>
+                    <div class="ap-field">
+                      <label class="crm-field-label" for="ap-mom-name-in">Customer Name</label>
+                      <input id="ap-mom-name-in" maxlength="120" placeholder="e.g. Rajesh Patel" />
+                    </div>
+                    <div class="ap-field">
+                      <label class="crm-field-label" for="ap-mom-phone-in">WhatsApp Number</label>
+                      <input id="ap-mom-phone-in" maxlength="40" placeholder="+91 98250 11223" />
+                    </div>
+                    <div class="ap-field">
+                      <label class="crm-field-label" for="ap-mom-email-in">Email Address</label>
+                      <input id="ap-mom-email-in" type="email" maxlength="160" placeholder="client@company.com" />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Step 1: Zero-Cost Input Capture -->
+                <div class="ap-set-subbox">
+                  <div class="ap-mom-card-head">
+                    <strong>1. Upload Transcript, Paste Notes, or Record Voice Summary</strong>
+                    <div class="ap-mom-tabs" id="ap-mom-input-tabs" role="tablist">
+                      <button type="button" class="ap-mom-tab is-active" data-mom-tab="upload"><i class="fas fa-upload"></i> Upload File / Audio</button>
+                      <button type="button" class="ap-mom-tab" data-mom-tab="paste"><i class="far fa-clipboard"></i> Paste Notes</button>
+                      <button type="button" class="ap-mom-tab" data-mom-tab="voice"><i class="fas fa-microphone"></i> Record Voice</button>
+                    </div>
+                  </div>
+
+                  <div id="ap-mom-pane-upload" class="ap-mom-pane">
+                    <label for="ap-mom-file" id="ap-mom-dropzone" class="ap-mom-dropzone">
+                      <input id="ap-mom-file" type="file" accept=".vtt,.srt,.txt,.md,.csv,.pdf,.docx,.mp3,.wav,.m4a,.webm,.ogg,.mp4" hidden />
+                      <i class="fas fa-cloud-upload-alt" style="font-size:22px;color:#2563EB;"></i>
+                      <div><strong>Click or drop meeting file here</strong> (Max 10 MB)</div>
+                      <span class="hint" style="margin:0;">Supports Google Meet/Zoom <code>.vtt</code> / <code>.srt</code>, Notes <code>.txt</code> / <code>.pdf</code> / <code>.docx</code>, or Audio <code>.mp3</code> / <code>.wav</code> / <code>.m4a</code></span>
+                      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                        <span id="ap-mom-file-lbl" class="crm-pill is-info" hidden>No file chosen</span>
+                        <button type="button" id="ap-mom-clear-file" class="secondary-btn ap-btn-sm" hidden style="padding:2px 8px;font-size:11px;">Clear File</button>
+                      </div>
+                    </label>
+                  </div>
+
+                  <div id="ap-mom-pane-voice" class="ap-mom-pane" hidden>
+                    <div class="ap-mom-rec-box">
+                      <button type="button" id="ap-mom-rec-btn" class="primary-btn ap-btn-uniform"><i class="fas fa-microphone"></i> Start Recording Voice Note</button>
+                      <span id="ap-mom-rec-status" class="hint" style="margin:0;">Speak a quick 30-sec Hinglish/English recap after your call — Whisper converts it to text automatically.</span>
+                    </div>
+                  </div>
+
+                  <div class="ap-field" style="margin-top:8px;">
+                    <label class="crm-field-label" for="ap-mom-raw">Additional / Pasted Meeting Notes (English or Hinglish)</label>
+                    <textarea id="ap-mom-raw" rows="4" maxlength="30000" placeholder="Paste Zoom/Meet/Otter transcript or rough notes here... e.g. Customer needs 15HP compressor quote by Friday, asked for demo, next call 2026-12-18..."></textarea>
+                  </div>
+
+                  <div class="ap-mom-gen-bar">
+                    <div class="ap-mom-toggles">
+                      <label class="ref-toggle-row" style="margin:0;"><input type="checkbox" id="ap-mom-auto-lead" checked /> <span>Auto-create CRM Lead if customer isn't a Lead yet</span></label>
+                      <label class="ref-toggle-row" style="margin:0;"><input type="checkbox" id="ap-mom-auto-tasks" /> <span>Also create CRM Tasks for Action Items</span></label>
+                    </div>
+                    <button type="button" id="ap-mom-gen-btn" class="primary-btn ap-btn-uniform"><i class="fas fa-magic"></i> Generate AI MoM &amp; Sync CRM</button>
+                  </div>
+
+                  <!-- Live Generation Progress Banner (real SSE progress) -->
+                  <div id="ap-mom-live-progress" class="email-sync-progress-card is-syncing" hidden style="margin-top:10px;margin-bottom:0;" aria-live="polite">
+                    <div class="email-sync-head">
+                      <div class="email-sync-title-wrap">
+                        <span class="email-sync-dot"></span>
+                        <span id="ap-mom-prog-title">Generating AI Minutes of Meeting...</span>
+                        <span class="email-sync-mode-badge" id="ap-mom-prog-pct">18%</span>
+                      </div>
+                    </div>
+                    <div class="email-sync-track"><div class="email-sync-fill" id="ap-mom-prog-fill" style="width:18%;"></div></div>
+                    <div class="email-sync-foot">
+                      <span class="email-sync-detail" id="ap-mom-prog-detail">Reading transcript and notes...</span>
+                      <div class="email-sync-steps" id="ap-mom-prog-steps">
+                        <span class="email-sync-step is-active" data-mom-step="extract">1. Read Input</span>
+                        <span class="email-sync-step" data-mom-step="format">2. AI 5-Part MoM</span>
+                        <span class="email-sync-step" data-mom-step="lead_crm">3. CRM Sync</span>
+                        <span class="email-sync-step" data-mom-step="done">4. Ready</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Step 2: Structured 5-Part Output & Edit -->
+                <div id="ap-mom-result-wrap" hidden>
+                  <div id="ap-mom-sync-pill-row" class="ap-mom-sync-banner"></div>
+
+                  <div class="ap-mom-5grid">
+                    <div class="ap-mom-section-card is-blue">
+                      <label class="crm-field-label" for="ap-mom-discussion"><i class="fas fa-comments" style="color:#2563EB;"></i> 1. Discussion</label>
+                      <textarea id="ap-mom-discussion" rows="4" maxlength="2500"></textarea>
+                    </div>
+                    <div class="crm-inline-grid is-2col ap-mom-equal-grid">
+                      <div class="ap-mom-section-card is-emerald">
+                        <label class="crm-field-label" for="ap-mom-give"><i class="fas fa-gift" style="color:#059669;"></i> 2. Give (Our Commitments)</label>
+                        <textarea id="ap-mom-give" rows="3" maxlength="1500"></textarea>
+                      </div>
+                      <div class="ap-mom-section-card is-amber">
+                        <label class="crm-field-label" for="ap-mom-ask"><i class="fas fa-hand-holding-heart" style="color:#D97706;"></i> 3. Ask (Client Needs / Next Ask)</label>
+                        <textarea id="ap-mom-ask" rows="3" maxlength="1500"></textarea>
+                      </div>
+                    </div>
+                    <div class="ap-mom-section-card is-indigo">
+                      <div class="ap-mom-card-head">
+                        <label class="crm-field-label" for="ap-mom-actions-txt" style="margin:0;"><i class="fas fa-tasks" style="color:#4F46E5;"></i> 4. Action Items <span class="hint" style="margin:0;">(Task | Owner | YYYY-MM-DD)</span></label>
+                        <button type="button" id="ap-mom-push-tasks-btn" class="secondary-btn ap-btn-sm"><i class="fas fa-tasks"></i> Push to CRM Tasks</button>
+                      </div>
+                      <textarea id="ap-mom-actions-txt" rows="3" maxlength="2500"></textarea>
+                    </div>
+                    <div class="ap-mom-section-card is-sky">
+                      <div class="crm-inline-grid is-2col" style="align-items:end;">
+                        <div class="ap-field">
+                          <label class="crm-field-label" for="ap-mom-next-date"><i class="far fa-calendar-alt" style="color:#0284C7;"></i> 5. Next Date (YYYY-MM-DD)</label>
+                          <input id="ap-mom-next-date" type="date" style="height:38px;" />
+                        </div>
+                        <div class="ap-field">
+                          <label class="crm-field-label" for="ap-mom-next-label">Next Step / Date Label</label>
+                          <div style="display:flex;gap:8px;align-items:center;">
+                            <input id="ap-mom-next-label" maxlength="120" placeholder="e.g. 18 Dec 2026 · Proposal Review" style="flex:1;height:38px;" />
+                            <button type="button" id="ap-mom-book-next-btn" class="secondary-btn ap-btn-sm ap-mom-book-btn" title="Pre-fill + Add Booking with this Next Date"><i class="far fa-calendar-plus"></i> Book Next</button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Step 3: Send Preview & Dispatch -->
+                  <div class="ap-set-subbox" style="margin-top:12px;">
+                    <div class="ap-mom-send-header">
+                      <div>
+                        <strong>Send Formatted MoM to Customer</strong>
+                        <p class="hint" style="margin:2px 0 0;">Verify phone/email &amp; drafts — edit anything before sending.</p>
+                      </div>
+                      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <button type="button" id="ap-mom-regen-msg-btn" class="secondary-btn ap-btn-sm" title="Rebuild WhatsApp & Email messages from your edited MoM fields above"><i class="fas fa-sync-alt"></i> Refresh Preview from Edits</button>
+                      </div>
+                    </div>
+                    <div class="crm-inline-grid is-2col" style="margin-bottom:10px;">
+                      <div class="ap-field">
+                        <label class="crm-field-label" for="ap-mom-send-phone"><i class="fab fa-whatsapp" style="color:#16A34A;"></i> Recipient WhatsApp Number</label>
+                        <input id="ap-mom-send-phone" maxlength="40" placeholder="+91 98250 11223" />
+                      </div>
+                      <div class="ap-field">
+                        <label class="crm-field-label" for="ap-mom-send-email"><i class="far fa-envelope" style="color:#DC2626;"></i> Recipient Email Address</label>
+                        <input id="ap-mom-send-email" type="email" maxlength="160" placeholder="client@company.com" />
+                      </div>
+                    </div>
+                    <div style="margin-bottom:10px;">
+                      <div class="ap-mom-send-pills" id="ap-mom-send-ch-pills" role="tablist" aria-label="Choose MoM delivery channel">
+                        <button type="button" class="ap-ch-pill is-active" data-mom-ch="both"><i class="fas fa-paper-plane"></i> Both (WA + Email)</button>
+                        <button type="button" class="ap-ch-pill is-wa" data-mom-ch="whatsapp"><i class="fab fa-whatsapp"></i> WhatsApp Only</button>
+                        <button type="button" class="ap-ch-pill is-em" data-mom-ch="email"><i class="far fa-envelope"></i> Email Only</button>
+                      </div>
+                      <input type="hidden" id="ap-mom-send-ch" value="both" />
+                    </div>
+                    <div class="ap-mom-msg-grid">
+                      <div class="ap-mom-ch-card is-wa" id="ap-mom-card-wa">
+                        <div class="ap-mom-ch-title"><i class="fab fa-whatsapp"></i> WhatsApp Message (Editable)</div>
+                        <textarea id="ap-mom-wa-preview" rows="6" maxlength="2000"></textarea>
+                      </div>
+                      <div class="ap-mom-ch-card is-em" id="ap-mom-card-em">
+                        <div class="ap-mom-ch-title"><i class="far fa-envelope"></i> Gmail / Email (Editable)</div>
+                        <input id="ap-mom-em-subj" maxlength="200" placeholder="Email Subject..." class="ap-mom-subj-input" />
+                        <textarea id="ap-mom-em-preview" rows="5" maxlength="4000"></textarea>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="ap-modal-footer is-split" style="margin-top:12px;">
+                    <button type="button" id="ap-mom-save-btn" class="secondary-btn ap-btn-uniform"><i class="far fa-save"></i> Save Edits &amp; Sync CRM</button>
+                    <button type="button" id="ap-mom-send-btn" class="fu-wa-send-btn is-lg is-theme-whatsapp"><i class="fas fa-paper-plane"></i> Confirm &amp; Send MoM to Customer</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>

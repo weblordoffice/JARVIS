@@ -1,48 +1,184 @@
 <section class="panel timeline" id="timeline">
-          <div class="label">MEMORY AND DESK LOG</div>
-          <div class="list stack" id="list"></div>
-          <div id="audit" class="stack"></div>
-          <button class="clear" id="clear" type="button">Clear log</button>
-          <button class="clear" id="clear-memory" type="button">Delete saved drafts</button>
-        </section>
-<section class="panel commands" id="commands">
-          <div class="label">QUICK COMMANDS</div>
-          <div class="chips">
-            <button class="chip" type="button" data-text="Aaj ke sare business messages batao">Briefing</button>
-            <button class="chip" type="button" data-text="Mere approved contacts ki list kholo">Contacts</button>
-            <button class="chip" type="button" data-text="Pehle meri approval">Approval</button>
-            <button class="chip" type="button" data-text="Aaj ke liye sabhi automatic replies band kar do">Auto off</button>
-          </div>
-          <div class="label" style="margin-top: 12px">REPLY CONTROL</div>
-          <div class="stack" style="margin-top: 8px">
-            <select id="reply-mode">
-              <option value="approval">Approval first</option>
-              <option value="auto">Auto · approved only</option>
-              <option value="both">Both</option>
-            </select>
-            <div class="row">
-              <button class="save" id="save-mode" type="button">Save</button>
-              <button class="clear" id="emergency" type="button">Emergency stop</button>
+          <!-- Compact Single-Row Command Desk Header + Inline Collapsible Guide -->
+          <div class="desk-header-strip">
+            <div class="desk-header-left">
+              <h1 class="desk-compact-title">Command Desk</h1>
+              <span class="crm-pill is-blue desk-sub-pill">CRM Copilot</span>
+              <details class="page-guide-box desk-guide-inline" id="desk-guide-box" open>
+                <summary>
+                  <span>How it Works</span>
+                  <span class="page-guide-pill">Guide</span>
+                  <button type="button" id="desk-guide-close" class="desk-guide-close-btn" title="Close this guide" aria-label="Close How it Works guide">&times; Close</button>
+                </summary>
+                <div class="page-guide-body">
+                  <p>Use <strong>Conversation</strong> to ask questions in English or Hinglish. Switch to <strong>Capabilities</strong> to run CRM tools, or <strong>Activity Log</strong> to search past prompts.</p>
+                  <div class="page-guide-steps">
+                    <span class="page-guide-step"><strong>Safe Updates:</strong> Any CRM create/edit always asks confirmation first.</span>
+                    <span class="page-guide-step"><strong>Tip:</strong> Hide the right Quick Actions panel anytime for full-width chat.</span>
+                  </div>
+                </div>
+              </details>
+            </div>
+            <div class="desk-toolbar-actions">
+              <button type="button" id="desk-guide-open-btn" class="secondary-btn desk-btn-compact" hidden title="Show How it Works guide">
+                <i class="far fa-question-circle"></i> Guide
+              </button>
+              <button type="button" id="desk-voice-launch" class="btn-voice-live desk-btn-compact">
+                <span class="mini-siri-orb" aria-hidden="true"></span>
+                <span>Live Voice</span>
+              </button>
+              <button type="button" id="desk-toggle-actions" class="secondary-btn desk-btn-compact" aria-expanded="true">Hide Actions</button>
+              <button class="clear desk-btn-compact" id="desk-clear-copilot" type="button" style="display: none;">Clear Chat</button>
+              <button class="clear desk-btn-compact" id="clear-memory" type="button" style="display: none;">Clear Drafts</button>
+              <button class="clear desk-btn-compact" id="clear" type="button" style="display: none;">Clear Log</button>
             </div>
           </div>
-          <details>
-            <summary>Assistant settings</summary>
-            <form id="settings-form">
-              <label class="field"><span class="label">Name</span><input id="name" name="name" required maxlength="40" /></label>
-              <label class="field"><span class="label">Model</span><input id="model" name="model" required maxlength="80" /></label>
-              <label class="field"><span class="label">System prompt</span><textarea id="prompt" name="system_prompt" required maxlength="2000"></textarea></label>
-              <p class="hint" id="mode-hint"></p>
-              <button class="save" type="submit">Save</button>
-            </form>
-          </details>
-          <p class="hint">Sensitive messages need extra approval. Unknown people get no reply.</p>
-          <div id="security-extra">
-            <div class="label">THIS SESSION</div>
-            <p id="session-line">Sign in to see this account.</p>
-            <p class="hint">Older login history is not stored. Only this browser session is known.</p>
-            <div class="label">API</div>
-            <p class="hint">The phone and this page call the same local API. There is no separate API key.</p>
-            <div class="label">ACCESS</div>
-            <p class="hint">One owner account on this computer. Password is stored only as a hash.</p>
+
+          <!-- Single-Line View Tabs + Inline Chat Search -->
+          <div class="desk-toolbar">
+            <div class="desk-view-tabs" role="tablist" aria-label="Desk Views">
+              <button type="button" class="desk-tab-btn is-active" data-desk-tab="chat" id="desk-tab-chat">Conversation</button>
+              <button type="button" class="desk-tab-btn" data-desk-tab="tools" id="desk-tab-tools" hidden>Capabilities</button>
+              <button type="button" class="desk-tab-btn" data-desk-tab="drafts" id="desk-tab-drafts">Saved Drafts</button>
+              <button type="button" class="desk-tab-btn" data-desk-tab="log" id="desk-tab-log">Activity Log</button>
+            </div>
+            <div class="desk-chat-toolbar" id="desk-chat-toolbar">
+              <input id="desk-chat-search" type="search" class="desk-search-input desk-chat-search-sm" placeholder="Search chat, quotes, leads..." />
+              <span class="crm-pill is-slate" id="desk-chat-count"></span>
+              <button type="button" class="secondary-btn desk-btn-compact" id="desk-chat-load-more" hidden>Earlier</button>
+              <button type="button" class="secondary-btn desk-btn-compact" id="desk-chat-jump-bottom" hidden>Latest &darr;</button>
+            </div>
           </div>
+
+          <!-- Tab 1: Expansive Conversation Canvas -->
+          <div class="desk-tab-pane is-active" id="desk-pane-chat">
+            <div id="desk-copilot-section" style="display: none;">
+              <div id="desk-copilot-thread" class="wesal-copilot-feed"></div>
+            </div>
+            <div id="desk-standalone-feed" style="display: none;">
+              <div class="list stack" id="list-standalone-hint">
+                <div class="empty">Ask a question below or pick an action from the right panel to begin.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 2: CRM Capabilities Catalog -->
+          <div class="desk-tab-pane" id="desk-pane-tools" hidden>
+            <div class="desk-tools-header">
+              <div>
+                <h3 class="crm-card-title" style="margin: 0;">Workspace Capabilities</h3>
+                <p class="hint" style="margin: 2px 0 0 0;">Click any available action below to run it immediately in Conversation</p>
+              </div>
+              <input id="desk-tools-filter" type="search" class="desk-search-input" placeholder="Search capabilities (e.g. leads, quotes, orders)..." />
+            </div>
+            <div id="desk-tools-cats" class="chips" style="margin-top: 8px;"></div>
+            <div id="desk-tools-grid" class="wesal-tools-grid">
+              <div class="empty">Loading workspace capabilities...</div>
+            </div>
+          </div>
+
+          <!-- Tab 3: Saved Drafts -->
+          <div class="desk-tab-pane" id="desk-pane-drafts" hidden>
+            <div class="alog-toolbar" id="drafts-toolbar" style="margin-bottom:10px;">
+              <strong style="font-size:13px;color:#0f172a;">Saved Reply Memory</strong>
+              <input id="drafts-search" type="search" class="desk-search-input" placeholder="Search sender, channel, or draft text..." />
+            </div>
+            <div id="audit" class="stack"></div>
+            <div class="alog-pagination" id="drafts-pagination" hidden></div>
+          </div>
+
+          <!-- Tab 4: Activity Log -->
+          <div class="desk-tab-pane" id="desk-pane-log" hidden>
+            <div class="alog-toolbar" id="alog-toolbar">
+              <div class="alog-filter-pills" id="alog-filter-pills">
+                <button type="button" class="alog-filter-btn is-active" data-alog-source="all">All <span id="alog-cnt-all">0</span></button>
+                <button type="button" class="alog-filter-btn" data-alog-source="crm">CRM Copilot <span id="alog-cnt-crm">0</span></button>
+                <button type="button" class="alog-filter-btn" data-alog-source="local">System <span id="alog-cnt-local">0</span></button>
+                <button type="button" class="alog-filter-btn" data-alog-source="errors">Alerts <span id="alog-cnt-errors">0</span></button>
+              </div>
+              <div class="alog-toolbar-right">
+                <input id="alog-search" type="search" class="desk-search-input alog-search-input" placeholder="Search prompts or responses..." />
+                <select id="alog-page-size" class="alog-page-size" aria-label="Entries per page">
+                  <option value="5">5 / page</option>
+                  <option value="10" selected>10 / page</option>
+                  <option value="20">20 / page</option>
+                  <option value="50">50 / page</option>
+                </select>
+              </div>
+            </div>
+            <div class="list stack" id="list"></div>
+            <div class="alog-pagination" id="alog-pagination" hidden></div>
+          </div>
+        </section>
+
+<section class="panel commands" id="commands">
+          <!-- Group 1: Compact Quick CRM Actions Rail -->
+          <div class="crm-card-head">
+            <h3 class="crm-card-title">Quick CRM Actions</h3>
+            <span class="label">1-Click</span>
+          </div>
+
+          <div class="desk-cmd-group">
+            <div class="desk-cmd-label">Leads &amp; Follow-Ups</div>
+            <div class="chips">
+              <button class="chip" type="button" data-text="Show me our hot leads">Hot Leads</button>
+              <button class="chip" type="button" data-text="Show stale leads uncontacted for more than 7 days">Stale Leads Rescue</button>
+            </div>
+          </div>
+
+          <div class="desk-cmd-group">
+            <div class="desk-cmd-label">Quotations &amp; Orders</div>
+            <div class="chips">
+              <button class="chip" type="button" data-text="Show all pending quotations">Pending Quotations</button>
+              <button class="chip" type="button" data-text="Show orders due for dispatch">Orders for Dispatch</button>
+            </div>
+          </div>
+
+          <div class="desk-cmd-group">
+            <div class="desk-cmd-label">Revenue &amp; Team</div>
+            <div class="chips">
+              <button class="chip" type="button" data-text="Show overdue receivables and aging summary">Overdue Collections</button>
+              <button class="chip" type="button" data-text="Forecast monthly revenue">Revenue Forecast</button>
+              <button class="chip" type="button" data-text="Weekly sales team leaderboard">Team Leaderboard</button>
+            </div>
+          </div>
+
+          <div class="desk-cmd-group">
+            <div class="desk-cmd-label">Hinglish Quick Ask</div>
+            <div class="chips">
+              <button class="chip" type="button" data-text="pending approval dikhao">Pending Approvals</button>
+              <button class="chip" type="button" data-text="aaj ke blocked POs dikhao">Blocked POs</button>
+              <button class="chip" type="button" data-text="PI banao">PI Banao</button>
+              <button class="chip" type="button" data-text="hot leads dikhao">Hot Leads</button>
+            </div>
+          </div>
+
+          <!-- Group 2: Collapsible Safety & Session Controls -->
+          <details class="desk-safety-details">
+            <summary>
+              <span>Safety &amp; Session Guardrail</span>
+              <span class="label">Controls</span>
+            </summary>
+            <div class="stack" style="margin-top:8px;">
+              <label class="field" style="margin-top: 0;">
+                <span class="label">Outbound Reply Policy</span>
+                <select id="reply-mode">
+                  <option value="approval">Approval First (Recommended)</option>
+                  <option value="auto">Auto &middot; Approved Contacts Only</option>
+                  <option value="both">Hybrid (VIP Auto + Manual Review)</option>
+                </select>
+              </label>
+              <div class="row">
+                <button class="save" id="save-mode" type="button">Save Policy</button>
+                <button class="clear" id="emergency" type="button">Emergency Stop</button>
+              </div>
+              <p class="hint" id="desk-safety-note" style="margin: 2px 0 0 0;">CRM updates always display a confirmation card before saving changes.</p>
+            </div>
+
+            <div id="security-extra" style="margin-top: 12px; border-top: 1px solid var(--ws-border); padding-top: 10px;">
+              <div class="label">Signed-In Workspace</div>
+              <p id="session-line" style="font-weight: 600; color: var(--ws-text-main); margin: 4px 0 8px;">Sign in to view active session.</p>
+              <button type="button" class="clear" id="desk-reconnect-crm" style="display: none; width: 100%; justify-content: center;">Reconnect CRM Workspace &rarr;</button>
+            </div>
+          </details>
         </section>

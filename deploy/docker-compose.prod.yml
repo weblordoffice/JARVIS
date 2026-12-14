@@ -1,0 +1,41 @@
+services:
+  mongodb:
+    image: mongo:7
+    container_name: wesal-mongodb
+    restart: unless-stopped
+    volumes:
+      - wesal_mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+
+  wesal-ai:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    container_name: wesal-ai-app
+    restart: unless-stopped
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    env_file:
+      - ../backend/.env
+    environment:
+      APP_ENV: production
+      REQUIRE_MONGODB: "true"
+      MONGODB_URI: mongodb://mongodb:27017
+    ports:
+      - "127.0.0.1:8765:8765"
+    volumes:
+      - wesal_app_data:/app/backend/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/readyz', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  wesal_mongo_data:
+  wesal_app_data:

@@ -1,25 +1,149 @@
 <section class="panel people" id="people-panel">
-          <div class="label">CONTACT MANAGER</div>
-          <form id="person-form" class="stack">
-            <div class="row">
-              <input id="person-name" placeholder="Name" required maxlength="80" />
-              <input id="person-handle" placeholder="Email or phone" required maxlength="120" />
+          <div class="page-breadcrumb" style="margin-bottom: 14px;">
+            <div>
+              <h1 class="page-title">Approved Contacts</h1>
+              <p class="hint" style="margin: 0;">Choose which customers can receive replies and which contacts stay silent</p>
             </div>
-            <div class="row">
-              <select id="person-channel">
-                <option value="gmail">Gmail</option>
-                <option value="whatsapp">WhatsApp</option>
-                <option value="notification">Alert</option>
-              </select>
-              <select id="person-role">
-                <option value="business">Reply</option>
-                <option value="operational">Operational</option>
-                <option value="blocked">Blocked</option>
-              </select>
-              <button class="save" type="submit">Add</button>
+            <div class="breadcrumb-trail">
+              <span>Settings</span>
+              <span>/</span>
+              <strong>Contacts</strong>
             </div>
-          </form>
-          <div id="people" class="stack"></div>
-          <p class="hint">Quiet · operational. Inhe reply nahi jayega.</p>
-          <div id="quiet" class="stack"></div>
+          </div>
+
+          <details class="page-guide-box" open>
+            <summary>
+              <span>How Contact Permissions Work</span>
+              <span class="page-guide-pill">Guide</span>
+            </summary>
+            <div class="page-guide-body">
+              <p>Add customers here so Wesal.ai knows who to prepare replies for, and keep internal colleagues or spam numbers muted.</p>
+              <div class="page-guide-steps">
+                <span class="page-guide-step"><strong>Business:</strong> Allowed to receive drafted/approved customer replies.</span>
+                <span class="page-guide-step"><strong>Operational / Blocked:</strong> Never receives automatic replies.</span>
+              </div>
+            </div>
+          </details>
+
+          <div class="org-kpi-strip" id="people-kpi-strip">
+            <article class="kpi-card card-green">
+              <div class="kpi-header"><span class="kpi-title">Approved Business</span></div>
+              <div class="kpi-value" id="ppl-kpi-approved">0</div>
+              <div class="kpi-footer"><span>Allowed for replies</span></div>
+            </article>
+            <article class="kpi-card card-blue">
+              <div class="kpi-header"><span class="kpi-title">Auto-Reply Windows</span></div>
+              <div class="kpi-value" id="ppl-kpi-auto">0</div>
+              <div class="kpi-footer"><span>Active timed access</span></div>
+            </article>
+            <article class="kpi-card card-amber">
+              <div class="kpi-header"><span class="kpi-title">Silent / Blocked</span></div>
+              <div class="kpi-value" id="ppl-kpi-quiet">0</div>
+              <div class="kpi-footer"><span>Never auto-replied</span></div>
+            </article>
+            <article class="kpi-card card-cyan">
+              <div class="kpi-header"><span class="kpi-title">CRM Directory</span></div>
+              <div class="kpi-value" id="ppl-kpi-crm">0</div>
+              <div class="kpi-footer"><span>Synced company leads</span></div>
+            </article>
+          </div>
+
+          <div class="integ" style="margin-bottom: 16px;">
+            <div class="crm-card-head">
+              <h3 class="crm-card-title">Add a Contact Rule</h3>
+              <span class="label">Quick Add</span>
+            </div>
+            <form id="person-form" class="stack">
+              <div class="row">
+                <input id="person-name" placeholder="Contact Full Name" required maxlength="80" />
+                <input id="person-handle" placeholder="Email or WhatsApp number" required maxlength="120" />
+              </div>
+              <div class="row">
+                <select id="person-channel">
+                  <option value="gmail">Gmail</option>
+                  <option value="whatsapp">WhatsApp</option>
+                  <option value="notification">System Alert</option>
+                </select>
+                <select id="person-role">
+                  <option value="business">Business (Allow Replies)</option>
+                  <option value="operational">Operational (Silent / Skip)</option>
+                  <option value="blocked">Blocked (Do Not Reply)</option>
+                </select>
+                <button class="save" type="submit" style="flex: 0 0 auto; padding-inline: 20px;">Add Contact</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="crm-toolbar-card">
+            <div class="crm-toolbar-row">
+              <div class="ws-filter-controls">
+                <span class="crm-toolbar-label"><i class="fas fa-filter text-primary"></i> Filter:</span>
+                <select id="people-channel-filter" class="ws-select-sm" aria-label="Filter contacts by channel">
+                  <option value="all">All Channels</option>
+                  <option value="gmail">Gmail</option>
+                  <option value="whatsapp">WhatsApp</option>
+                  <option value="notification">System Alert</option>
+                </select>
+                <select id="people-reply-filter" class="ws-select-sm" aria-label="Filter contacts by permission">
+                  <option value="all">All Permissions</option>
+                  <option value="auto_active">Auto-Reply Active</option>
+                  <option value="manual_only">Manual Approval Only</option>
+                  <option value="expired">Auto-Reply Expired</option>
+                  <option value="operational">Operational Staff</option>
+                  <option value="blocked">Blocked Contacts</option>
+                </select>
+              </div>
+              <input id="people-search" class="search" type="search" placeholder="Search contact name, email, or phone..." style="max-width: 290px; padding-left: 12px !important;" />
+            </div>
+          </div>
+
+          <div class="card-grid">
+            <div class="integ">
+              <div class="crm-card-head">
+                <h3 class="crm-card-title">Approved Business Contacts (<span id="people-count">0</span>)</h3>
+                <span class="pill sent">Replies Allowed</span>
+              </div>
+              <div id="people" class="stack"></div>
+              <div id="people-pagination" class="alog-pagination" hidden></div>
+            </div>
+
+            <div class="integ">
+              <div class="crm-card-head">
+                <h3 class="crm-card-title">Operational &amp; Blocked Contacts (<span id="quiet-count">0</span>)</h3>
+                <span class="pill hold">Silent / Skip</span>
+              </div>
+              <p class="hint" style="margin-bottom: 10px;">Internal operational staff and blocked contacts never receive automated customer replies.</p>
+              <div id="quiet" class="stack"></div>
+              <div id="quiet-pagination" class="alog-pagination" hidden></div>
+            </div>
+          </div>
+
+          <div class="integ" id="crm-directory-card" style="margin-top: 16px;">
+            <div class="crm-card-head">
+              <div>
+                <h3 class="crm-card-title">Company CRM Customer &amp; Lead Directory (<span id="crm-dir-count">0</span>)</h3>
+                <p class="hint" style="margin: 2px 0 0 0;">Search your company's live CRM contacts and allow replies in one click.</p>
+              </div>
+              <button type="button" id="crm-dir-refresh" class="secondary-btn" style="padding: 5px 10px; font-size: 12px;">Sync from CRM</button>
+            </div>
+            <div class="section-subbar" style="margin-top: 10px;">
+              <div class="ws-filter-controls">
+                <select id="crm-dir-status" class="ws-select-sm" aria-label="Filter CRM customers by stage">
+                  <option value="">All CRM Stages</option>
+                  <option value="New">New</option>
+                  <option value="Contacted">Contacted</option>
+                  <option value="Qualified">Qualified</option>
+                  <option value="Proposal">Proposal</option>
+                  <option value="Negotiation">Negotiation</option>
+                  <option value="Converted">Converted</option>
+                  <option value="Lost">Lost</option>
+                </select>
+              </div>
+              <input id="crm-dir-search" class="search" type="search" placeholder="Search CRM customer, company, phone, email, or code..." style="max-width: 340px; padding-left: 12px !important;" />
+            </div>
+            <div id="crm-dir-list" class="ws-crm-directory-list">
+              <div class="empty">Loading live CRM contacts...</div>
+            </div>
+            <div id="crm-dir-pagination" class="alog-pagination" hidden></div>
+          </div>
         </section>

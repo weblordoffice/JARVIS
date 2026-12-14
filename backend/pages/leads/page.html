@@ -1,6 +1,218 @@
 <section class="panel extra" id="leads">
-          <div class="label">LEAD MANAGER</div>
-          <p class="hint">Counts come from logged enquiries. A stage stays empty until a real message is moved there. Gmail and WhatsApp are not connected, so this is not a live mailbox.</p>
-          <p class="hint">Logged leads: <strong id="lead-count">0</strong></p>
-          <div id="leads-board" class="lead-board"></div>
+          <div class="page-breadcrumb" style="margin-bottom: 12px;">
+            <div>
+              <h1 class="page-title">Leads Workspace</h1>
+              <p class="hint" style="margin: 0;">Track live organization leads across CRM pipeline stages, update stages, or create new CRM leads directly.</p>
+            </div>
+            <div class="breadcrumb-trail" style="gap: 8px;">
+              <span>Sales</span>
+              <span>/</span>
+              <strong>Leads (<span id="lead-count">0</span>)</strong>
+              <button type="button" id="leads-sync-btn" class="secondary-btn" style="padding: 5px 10px; font-size: 12px;">Sync CRM</button>
+              <button type="button" id="leads-new-toggle" class="primary-btn" style="padding: 5px 12px; font-size: 12px;">+ New Lead</button>
+            </div>
+          </div>
+
+          <details class="page-guide-box" open>
+            <summary>
+              <span>How Leads Workspace &amp; Creating a Lead Works</span>
+              <span class="page-guide-pill">Guide</span>
+            </summary>
+            <div class="page-guide-body">
+              <p>Everything stays 100% synced with your company's CRM. Click any stage pill to filter leads, update a stage directly from the list, log a follow-up note/task, or click <strong>+ New Lead</strong> to create a full CRM lead (auto-assigned an ID like <code>LD-XXXX</code>).</p>
+              <div class="page-guide-steps">
+                <span class="page-guide-step"><strong>Priority (Hot / Warm / Cold):</strong> Shows buyer urgency, separate from workflow Stage (<em>New Lead &rarr; Won</em>).</span>
+                <span class="page-guide-step"><strong>Location &amp; GSTIN:</strong> Optional now, but saves time later when preparing Quotations &amp; Proforma Invoices.</span>
+              </div>
+            </div>
+          </details>
+
+          <div class="org-kpi-strip" id="leads-kpi-strip">
+            <article class="kpi-card card-blue">
+              <div class="kpi-header"><span class="kpi-title">Total Leads</span></div>
+              <div class="kpi-value" id="leads-kpi-total">0</div>
+              <div class="kpi-footer"><span id="leads-kpi-total-sub">Active in CRM</span></div>
+            </article>
+            <article class="kpi-card card-green">
+              <div class="kpi-header"><span class="kpi-title">Pipeline Value</span></div>
+              <div class="kpi-value" id="leads-kpi-value">—</div>
+              <div class="kpi-footer"><span>Estimated expected value</span></div>
+            </article>
+            <article class="kpi-card card-amber">
+              <div class="kpi-header"><span class="kpi-title">Active Engagement</span></div>
+              <div class="kpi-value" id="leads-kpi-followup">0</div>
+              <div class="kpi-footer"><span>New Lead / Contacted / Follow-up</span></div>
+            </article>
+            <article class="kpi-card card-purple">
+              <div class="kpi-header"><span class="kpi-title">Won Deals</span></div>
+              <div class="kpi-value" id="leads-kpi-won">0</div>
+              <div class="kpi-footer"><span>Converted / Won in CRM</span></div>
+            </article>
+          </div>
+
+          <div id="crm-new-lead-panel" class="crm-inline-form" hidden>
+            <div class="crm-card-head" style="margin-bottom: 10px;">
+              <div>
+                <h3 class="crm-card-title">Create New CRM Lead</h3>
+                <p class="hint" style="margin: 2px 0 0 0;">Matches CRM Lead fields identically — saved directly to your organization's CRM database</p>
+              </div>
+              <button type="button" id="crm-lead-cancel" class="secondary-btn" style="padding: 4px 10px; font-size: 12px;">Close</button>
+            </div>
+            <div class="crm-lead-form-guide">
+              <strong>Quick Tip:</strong> Only <strong>Contact Person Name</strong> and <strong>Mobile / Email</strong> are required to save immediately. Fill <em>Location &amp; GSTIN</em> if your team will issue a Quotation soon.
+            </div>
+            <form id="crm-new-lead-form" class="stack">
+              <div class="crm-lead-sections">
+                <div class="crm-lead-section-box">
+                  <h4 class="crm-lead-section-title">1. Contact &amp; Company Profile</h4>
+                  <div class="crm-field-group">
+                    <label class="crm-field-label" for="crm-lead-company">Company / Business Name</label>
+                    <input id="crm-lead-company" placeholder="e.g., Apex Industrial Solutions" maxlength="120" />
+                  </div>
+                  <div class="crm-inline-grid is-2col">
+                    <div class="crm-field-group">
+                      <label class="crm-field-label" for="crm-lead-name">Contact Person Name <span class="crm-field-req">*</span></label>
+                      <input id="crm-lead-name" placeholder="e.g., Sachin Singh" required maxlength="100" />
+                    </div>
+                    <div class="crm-field-group">
+                      <label class="crm-field-label" for="crm-lead-mobile">Mobile / WhatsApp <span class="crm-field-req">*</span></label>
+                      <input id="crm-lead-mobile" type="tel" placeholder="10-digit number (e.g., 9876543210)" maxlength="15" />
+                      <small class="hint">Required unless Email is provided.</small>
+                    </div>
+                  </div>
+                  <div class="crm-field-group">
+                    <label class="crm-field-label" for="crm-lead-email">Email Address</label>
+                    <input id="crm-lead-email" type="email" placeholder="customer@company.com" maxlength="120" />
+                  </div>
+                </div>
+
+                <div class="crm-lead-section-box">
+                  <h4 class="crm-lead-section-title">2. Sales Pipeline &amp; Deal Value</h4>
+                  <div class="crm-inline-grid is-2col">
+                    <div class="crm-field-group">
+                      <label class="crm-field-label" for="crm-lead-type">Lead Priority <span class="crm-field-req">*</span></label>
+                      <select id="crm-lead-type" aria-label="Lead Priority">
+                        <option value="">Default Priority</option>
+                      </select>
+                      <small class="hint">Hot (Urgent), Warm (Active), Cold (Low).</small>
+                    </div>
+                    <div class="crm-field-group">
+                      <label class="crm-field-label" for="crm-lead-source">Lead Source <span class="crm-field-req">*</span></label>
+                      <select id="crm-lead-source" aria-label="Lead Source">
+                        <option value="Wesal.ai">Wesal.ai</option>
+                      </select>
+                      <small class="hint">Where this enquiry originated.</small>
+                    </div>
+                  </div>
+                  <div class="crm-inline-grid">
+                    <div class="crm-field-group">
+                      <label class="crm-field-label" for="crm-lead-value">Est. Deal Value (₹)</label>
+                      <input id="crm-lead-value" type="number" min="0" step="100" placeholder="0.00" />
+                    </div>
+                    <div class="crm-field-group">
+                      <label class="crm-field-label" for="crm-lead-stage">Initial Stage <span class="crm-field-req">*</span></label>
+                      <select id="crm-lead-stage" aria-label="Initial CRM lead stage">
+                        <option value="New Lead" selected>New Lead</option>
+                        <option value="Contacted">Contacted</option>
+                        <option value="Follow-up">Follow-up</option>
+                        <option value="Meeting">Meeting</option>
+                        <option value="Quotation Sent">Quotation Sent</option>
+                        <option value="Negotiation">Negotiation</option>
+                        <option value="Won">Won</option>
+                        <option value="Lost">Lost</option>
+                        <option value="Disqualified">Disqualified</option>
+                      </select>
+                    </div>
+                    <div class="crm-field-group">
+                      <label class="crm-field-label" for="crm-lead-owner">Assign To <span class="crm-field-req">*</span></label>
+                      <select id="crm-lead-owner" aria-label="Assign lead to sales rep">
+                        <option value="">Assign to me</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="crm-lead-section-box">
+                  <h4 class="crm-lead-section-title">3. Location &amp; Tax (For Quotation)</h4>
+                  <div class="crm-inline-grid is-2col">
+                    <div class="crm-field-group">
+                      <label class="crm-field-label" for="crm-lead-city">City</label>
+                      <input id="crm-lead-city" placeholder="e.g., Mumbai" maxlength="100" />
+                    </div>
+                    <div class="crm-field-group">
+                      <label class="crm-field-label" for="crm-lead-state">State</label>
+                      <input id="crm-lead-state" placeholder="e.g., Maharashtra" maxlength="100" />
+                    </div>
+                  </div>
+                  <div class="crm-inline-grid is-2col">
+                    <div class="crm-field-group">
+                      <label class="crm-field-label" for="crm-lead-pincode">Pin Code</label>
+                      <input id="crm-lead-pincode" placeholder="e.g., 400001" maxlength="20" />
+                    </div>
+                    <div class="crm-field-group">
+                      <label class="crm-field-label" for="crm-lead-gst">GSTIN Number</label>
+                      <input id="crm-lead-gst" placeholder="e.g., 27AAAPA1234A1Z5" maxlength="15" style="text-transform: uppercase;" />
+                    </div>
+                  </div>
+                  <div class="crm-field-group">
+                    <label class="crm-field-label" for="crm-lead-address">Office / Billing Address</label>
+                    <input id="crm-lead-address" placeholder="Street, industrial area, landmark..." maxlength="400" />
+                  </div>
+                </div>
+
+                <div class="crm-lead-section-box">
+                  <h4 class="crm-lead-section-title">4. Customer Requirement &amp; Notes</h4>
+                  <div class="crm-field-group">
+                    <label class="crm-field-label" for="crm-lead-description">Customer Requirement / Discussion Notes</label>
+                    <textarea id="crm-lead-description" rows="4" placeholder="Enter product specifications, quantity, client query, or call takeaways..." maxlength="4000"></textarea>
+                  </div>
+                  <div class="crm-field-group">
+                    <label class="crm-field-label" for="crm-lead-notes">Quick Follow-up Reminder</label>
+                    <input id="crm-lead-notes" placeholder="Optional next action reminder..." maxlength="500" />
+                  </div>
+                </div>
+              </div>
+
+              <div style="display:flex;justify-content:flex-end;gap:10px;align-items:center;margin-top:4px;">
+                <span class="hint" id="crm-lead-form-hint" style="margin-right:auto;">Fields match CRM Create Lead cleanly.</span>
+                <button type="submit" id="crm-lead-submit" class="save" style="padding-inline: 20px;">Create Lead in CRM</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="crm-toolbar-card">
+            <div class="crm-toolbar-row leads-toolbar-row">
+              <div class="ws-filter-controls">
+                <span class="crm-toolbar-label"><i class="fas fa-filter text-primary"></i> Filter:</span>
+                <select id="leads-stage-filter" class="ws-select-sm" aria-label="Filter by lead stage">
+                  <option value="all">All Stages</option>
+                  <option value="New Lead">New Lead</option>
+                  <option value="Contacted">Contacted</option>
+                  <option value="Follow-up">Follow-up</option>
+                  <option value="Meeting">Meeting</option>
+                  <option value="Quotation Sent">Quotation Sent</option>
+                  <option value="Negotiation">Negotiation</option>
+                  <option value="Won">Won</option>
+                  <option value="Lost">Lost</option>
+                  <option value="Disqualified">Disqualified</option>
+                </select>
+                <select id="leads-channel-filter" class="ws-select-sm" aria-label="Filter leads by channel">
+                  <option value="all">All Sources / Channels</option>
+                  <option value="gmail">Email</option>
+                  <option value="whatsapp">WhatsApp / Phone</option>
+                </select>
+              </div>
+              <div class="leads-toolbar-right">
+                <input id="leads-search" class="search leads-search-input" type="search" placeholder="Search customer, company, code, or owner..." />
+                <div class="leads-view-switch" role="group" aria-label="Leads layout mode">
+                  <button type="button" id="leads-view-list" class="leads-view-btn is-active">List View</button>
+                  <button type="button" id="leads-view-board" class="leads-view-btn">Board View</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="leads-stage-pills" class="leads-stage-pills"></div>
+          <div id="leads-board" class="ws-table-wrap"></div>
+          <div id="leads-pagination" class="alog-pagination" hidden></div>
         </section>
