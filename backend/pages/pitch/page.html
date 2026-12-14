@@ -1,0 +1,487 @@
+        <!-- 30-SEC WEEKLY PRESENTATION (ENTERPRISE CRM THEME + AI BACKGROUNDS + GUIDES) -->
+        <section class="panel extra" id="pitch">
+          <!-- Native CRM Page Breadcrumb Header -->
+          <div class="page-breadcrumb" style="margin-bottom: 12px;">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <h1 class="page-title">30-Second Presentation Studio</h1>
+                <span class="crm-pill is-success" style="font-size:11px;"><i class="fas fa-check-circle"></i> CRM Auto-Synced</span>
+              </div>
+              <p class="hint" style="margin:2px 0 0 0;">Write a fresh, non-repeating ~30s spoken pitch every week &mdash; rehearse with timer &amp; voice, then share in one click.</p>
+            </div>
+            <div class="breadcrumb-trail" style="gap:8px;flex-wrap:wrap;">
+              <span>Daily Workspace</span>
+              <span>/</span>
+              <strong>30-Sec Pitch</strong>
+              <button type="button" id="pitch-refresh-btn" class="secondary-btn ap-btn-sm"><i class="fas fa-sync-alt"></i> Refresh</button>
+              <button type="button" id="pitch-add-member-btn" class="primary-btn ap-btn-sm"><i class="fas fa-user-plus"></i> + Add Member Profile</button>
+            </div>
+          </div>
+
+          <!-- CRM Executive Hero Banner with Bespoke AI Studio Backdrop -->
+          <div class="dash-hero pitch-hero-banner" style="margin-bottom: 14px;">
+            <div class="dash-hero-main">
+              <div class="hero-badge-date">
+                <span class="hero-badge-dot"></span>
+                <span>AI Pitch Studio &middot; <strong id="pitch-hero-week">This Week</strong></span>
+              </div>
+              <h1>Fresh 30-Second Pitch, Every Week</h1>
+              <p class="hint">No more repeating the same introduction! Just type what client or referral you want this week &mdash; Wesal.ai rotates creative hooks automatically, checks your 30-second speaking pace, and reads it aloud for rehearsal.</p>
+              <div class="pitch-hero-pills">
+                <span class="pitch-hero-chip"><i class="fas fa-brain"></i> Zero-Repeat Memory</span>
+                <span class="pitch-hero-chip"><i class="fas fa-stopwatch"></i> Live 30s Timer</span>
+                <span class="pitch-hero-chip"><i class="fas fa-volume-up"></i> AI Voice Rehearsal</span>
+                <span class="pitch-hero-chip"><i class="fab fa-whatsapp"></i> Instant WhatsApp &amp; Email Share</span>
+              </div>
+            </div>
+            <div class="dash-hero-right">
+              <div class="dash-mode-box pitch-hero-status-box">
+                <div class="label">Detected CRM Business</div>
+                <strong id="pitch-org-badge" class="value" style="font-size:15px;">Auto-Detected Org</strong>
+                <div class="hint" style="margin-top:4px;"><span id="pitch-hero-mem-count">1</span> saved presenter profile(s) &middot; Ready</div>
+              </div>
+              <a class="hero-btn hero-btn-primary" href="#pitch-gen-form" onclick="document.getElementById('pitch-weekly-ask')?.focus();return false;"><i class="fas fa-bolt"></i> Jump to Weekly Ask</a>
+            </div>
+          </div>
+
+          <!-- Native CRM Step-by-Step Guide (Simple Plain Language) -->
+          <details class="page-guide-box" open style="margin-bottom: 14px;">
+            <summary>
+              <span><i class="fas fa-compass" style="color:#0284C7;margin-right:6px;"></i>How 30-Second Presentation Works (Easy 3-Step Guide)</span>
+              <span class="page-guide-pill">Simple Guide</span>
+            </summary>
+            <div class="page-guide-body">
+              <p><strong>No manual setup needed to start:</strong> Your company profile is already loaded from your CRM automatically. Only use <em>+ Add Member Profile</em> if you want separate pitches for teammates, partners, or BNI chapter members.</p>
+              <div class="page-guide-steps">
+                <span class="page-guide-step"><strong>Step 1 &mdash; Check Your Business:</strong> Confirm your Profession &amp; USP on the left (already pre-filled for you).</span>
+                <span class="page-guide-step"><strong>Step 2 &mdash; Enter This Week's Ask:</strong> Write who you want to meet this week (e.g., <em>"Textile factory owners in Surat"</em>) or tap a quick idea chip.</span>
+                <span class="page-guide-step"><strong>Step 3 &mdash; Practice &amp; Share:</strong> Click <strong>Generate</strong>, check the green pace badge (~75 words = 30s), rehearse with the clock &amp; voice, and send via WhatsApp or Email.</span>
+              </div>
+            </div>
+          </details>
+
+          <!-- CRM Signature 4 KPI Strip -->
+          <div class="org-kpi-strip fu-compact-kpis" style="margin-bottom: 14px;">
+            <article class="kpi-card card-blue">
+              <div class="kpi-header">
+                <span class="kpi-title">Member Profiles</span>
+                <span class="kpi-icon-box"><i class="fas fa-users"></i></span>
+              </div>
+              <div class="kpi-value" id="pitch-kpi-members">0</div>
+              <div class="kpi-footer"><span>Auto-ready + custom team presenters</span></div>
+            </article>
+            <article class="kpi-card card-purple">
+              <div class="kpi-header">
+                <span class="kpi-title">Pitches Created</span>
+                <span class="kpi-icon-box"><i class="fas fa-microphone-alt"></i></span>
+              </div>
+              <div class="kpi-value" id="pitch-kpi-total">0</div>
+              <div class="kpi-footer"><span>Saved scripts across recent weeks</span></div>
+            </article>
+            <article class="kpi-card card-amber">
+              <div class="kpi-header">
+                <span class="kpi-title">Ideal 30s Length</span>
+                <span class="kpi-icon-box"><i class="fas fa-stopwatch"></i></span>
+              </div>
+              <div class="kpi-value" id="pitch-kpi-pace">~75 words</div>
+              <div class="kpi-footer"><span>Natural speed (~2.5 words/second)</span></div>
+            </article>
+            <article class="kpi-card card-green">
+              <div class="kpi-header">
+                <span class="kpi-title">Active Weekly Cycle</span>
+                <span class="kpi-icon-box"><i class="far fa-calendar-check"></i></span>
+              </div>
+              <div class="kpi-value" id="pitch-kpi-week" style="font-size:16px;">This Week</div>
+              <div class="kpi-footer"><span>Auto-rotates fresh story angles</span></div>
+            </article>
+          </div>
+
+          <div class="pitch-studio-grid">
+            <!-- LEFT: STEP 1 & 2 — BRIEF BUILDER -->
+            <div class="pitch-card">
+              <div class="pitch-card-head">
+                <div>
+                  <span class="pitch-step-kicker">STEPS 1 &amp; 2</span>
+                  <h2 class="crm-card-title" style="margin:2px 0 0 0;">Member Profession &amp; This Week's Ask</h2>
+                  <p class="hint" style="margin:2px 0 0;">Fill the 2 starred boxes below and press Generate &mdash; AI handles the rest.</p>
+                </div>
+              </div>
+
+              <div class="crm-lead-form-guide" style="margin:0;">
+                <i class="fas fa-lightbulb" style="color:#D97706;"></i>
+                <span><strong>Quick Tip:</strong> Specific asks get 3x more referrals! Mention <strong>one buyer role + one city/industry</strong> (example: <em>"Hospital purchase managers in Ahmedabad"</em>).</span>
+              </div>
+
+              <form id="pitch-gen-form" class="pitch-form">
+                <div class="pitch-member-bar">
+                  <div class="ap-field" style="flex:1;min-width:190px;">
+                    <div class="pitch-member-label-row">
+                      <label class="crm-field-label" for="pitch-member-select" style="margin:0;">Who is speaking? (Presenter Profile)</label>
+                      <button type="button" id="pitch-my-profile-btn" class="pitch-my-profile-btn is-active" title="Automatically select your own CRM business profile">
+                        <i class="fas fa-user-check"></i> My Profile
+                      </button>
+                    </div>
+                    <select id="pitch-member-select"></select>
+                    <small class="hint">Click <strong>My Profile</strong> anytime to jump back to your own CRM business details, or pick a team/BNI member.</small>
+                  </div>
+                  <div class="pitch-member-btns">
+                    <button type="button" id="pitch-edit-member-btn" class="secondary-btn ap-btn-sm" title="Edit Selected Profile"><i class="far fa-edit"></i> Edit</button>
+                    <button type="button" id="pitch-del-member-btn" class="secondary-btn ap-btn-sm" title="Delete Custom Profile"><i class="far fa-trash-alt"></i></button>
+                  </div>
+                </div>
+
+                <div class="crm-inline-grid is-2col">
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="pitch-profession">Your Profession / Business <span class="crm-field-req">*</span></label>
+                    <input id="pitch-profession" required maxlength="160" placeholder="e.g. Industrial Air Compressor Manufacturer" />
+                    <small class="hint">What your company sells or solves.</small>
+                  </div>
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="pitch-specialty">What Makes You Best? (Optional)</label>
+                    <input id="pitch-specialty" maxlength="260" placeholder="e.g. 24-hr AMC service + 30% power savings" />
+                    <small class="hint">Your key promise or warranty.</small>
+                  </div>
+                </div>
+
+                <div class="ap-field">
+                  <label class="crm-field-label" for="pitch-weekly-ask">This Week's Specific Ask <span class="crm-field-req">*</span></label>
+                  <textarea id="pitch-weekly-ask" rows="2" maxlength="320" required placeholder="Who should listeners connect you with this week? e.g. Looking for 1-2-1 intro with textile plant heads in Surat needing screw compressors."></textarea>
+                  <div class="pitch-chips-guide">Tap an AI-suggested idea below to fill automatically:</div>
+                  <div id="pitch-suggested-asks" class="pitch-chip-row"></div>
+                </div>
+
+                <div class="ap-field">
+                  <label class="crm-field-label" for="pitch-recent-win">Recent Happy Client / Result (Optional)</label>
+                  <input id="pitch-recent-win" maxlength="260" placeholder="e.g. Saved ₹1.4L/month electricity for a Surat weaving factory last week" />
+                  <small class="hint">Optional 1-line real proof &mdash; helps listeners trust and remember you faster.</small>
+                </div>
+
+                <div class="crm-inline-grid is-3col">
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="pitch-angle">Story Angle</label>
+                    <select id="pitch-angle">
+                      <option value="auto">Auto-Rotate (Never Repeats)</option>
+                      <option value="referral_hook">Direct Referral Ask</option>
+                      <option value="client_win">Recent Client Win</option>
+                      <option value="problem_solver">Problem &rarr; Quick Fix</option>
+                      <option value="myth_buster">Cost / Myth Buster</option>
+                      <option value="urgent_offer">This Week's Special Offer</option>
+                      <option value="authority_proof">Trust &amp; Numbers</option>
+                    </select>
+                    <small class="hint">Auto-Rotate picks a fresh hook each week.</small>
+                  </div>
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="pitch-tone">Language &amp; Style</label>
+                    <select id="pitch-tone">
+                      <option value="crisp_english">Crisp Business English</option>
+                      <option value="bni_energetic">High-Energy Networking / BNI</option>
+                      <option value="warm_hinglish">Friendly Indian Hinglish</option>
+                      <option value="hindi">Clear Hindi (Devanagari)</option>
+                    </select>
+                    <small class="hint">Pick how you naturally speak.</small>
+                  </div>
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="pitch-seconds">Time Slot</label>
+                    <select id="pitch-seconds">
+                      <option value="20">20 Seconds (~50 words)</option>
+                      <option value="30" selected>30 Seconds (~75 words)</option>
+                      <option value="45">45 Seconds (~110 words)</option>
+                      <option value="60">60 Seconds (~145 words)</option>
+                    </select>
+                    <small class="hint">30s is standard BNI length.</small>
+                  </div>
+                </div>
+
+                <div class="pitch-gen-actions">
+                  <button type="submit" id="pitch-generate-btn" class="primary-btn ap-btn-uniform" style="flex:1;height:42px;font-size:14px;">
+                    <i class="fas fa-magic"></i> Generate Fresh 30-Sec Pitch
+                  </button>
+                </div>
+
+                <!-- Live SSE Generation Progress -->
+                <div id="pitch-live-progress" class="email-sync-progress-card is-syncing" hidden style="margin-top:4px;margin-bottom:0;" aria-live="polite">
+                  <div class="email-sync-head">
+                    <div class="email-sync-title-wrap">
+                      <span class="email-sync-dot"></span>
+                      <span id="pitch-prog-title">Preparing weekly presentation...</span>
+                      <span class="email-sync-mode-badge" id="pitch-prog-pct">15%</span>
+                    </div>
+                  </div>
+                  <div class="email-sync-track"><div class="email-sync-fill" id="pitch-prog-fill" style="width:15%;"></div></div>
+                  <div class="email-sync-foot">
+                    <span class="email-sync-detail" id="pitch-prog-detail">Checking recent pitches to avoid repetition...</span>
+                    <div class="email-sync-steps" id="pitch-prog-steps">
+                      <span class="email-sync-step is-active" data-pitch-step="context">1. Context</span>
+                      <span class="email-sync-step" data-pitch-step="freshness">2. Unique Angle</span>
+                      <span class="email-sync-step" data-pitch-step="ai_write">3. Write Pitch</span>
+                      <span class="email-sync-step" data-pitch-step="done">4. Ready</span>
+                    </div>
+                  </div>
+                </div>
+              </form>
+            </div>
+
+            <!-- RIGHT: STEP 3 — TELEPROMPTER STAGE (WITH SUBTLE AI STUDIO ART BACKDROP) -->
+            <div class="pitch-card pitch-stage-card">
+              <div class="pitch-card-head">
+                <div>
+                  <span class="pitch-step-kicker">STEP 3 &middot; REHEARSE &amp; SHARE</span>
+                  <h2 class="crm-card-title" style="margin:2px 0 0 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <span>Live Teleprompter Stage</span>
+                    <span id="pitch-stage-angle-badge" class="crm-pill is-info" hidden>Angle</span>
+                    <span id="pitch-stage-week-badge" class="crm-pill" hidden>Week</span>
+                  </h2>
+                  <p class="hint" id="pitch-stage-sub" style="margin:2px 0 0;">Read cleanly from the script box below, practice against the 30s clock, or hear the AI voice coach.</p>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <button type="button" id="pitch-font-btn" class="secondary-btn ap-btn-sm" title="Switch to Big Dark Screen Teleprompter for easy reading during live calls"><i class="fas fa-tv"></i> Stage Focus Mode</button>
+                  <button type="button" id="pitch-fav-btn" class="secondary-btn ap-btn-sm" disabled title="Bookmark / Star this pitch"><i class="far fa-star"></i></button>
+                </div>
+              </div>
+
+              <div class="pitch-metrics-bar">
+                <div class="pitch-metric-item">
+                  <strong id="pitch-word-count">0</strong>
+                  <span>Words</span>
+                </div>
+                <div class="pitch-metric-item">
+                  <strong id="pitch-est-sec">0.0s</strong>
+                  <span>Est. Speech</span>
+                </div>
+                <span id="pitch-fit-pill" class="crm-pill">Ready to Draft</span>
+                <button type="button" id="pitch-copy-btn" class="secondary-btn ap-btn-sm" style="margin-left:auto;" disabled><i class="far fa-copy"></i> Copy Text</button>
+              </div>
+              <div class="pitch-pacing-guide">
+                <i class="fas fa-info-circle" style="color:#0284C7;"></i>
+                <span>Pacing check (~2.5 words/sec): <strong>Green "Spot On"</strong> fits comfortably in your meeting slot without speaking too fast. Edit any word freely below.</span>
+              </div>
+
+              <div id="pitch-memory-hint" class="pitch-memory-note" hidden></div>
+
+              <textarea id="pitch-script-editor" class="pitch-teleprompter" rows="7" maxlength="1800" placeholder="Your fresh weekly pitch will appear here automatically. You can edit every line directly before practicing or sending."></textarea>
+
+              <div class="pitch-rehearsal-bar">
+                <div class="pitch-timer-box">
+                  <div class="pitch-timer-top">
+                    <div>
+                      <span class="pitch-timer-clock" id="pitch-timer-display">30.0s</span>
+                      <div class="pitch-mini-guide">Practice reading once before timer hits 0</div>
+                    </div>
+                    <div style="display:flex;gap:6px;">
+                      <button type="button" id="pitch-timer-btn" class="primary-btn ap-btn-sm"><i class="fas fa-play"></i> Start Rehearsal</button>
+                      <button type="button" id="pitch-timer-reset" class="secondary-btn ap-btn-sm" title="Reset Countdown"><i class="fas fa-redo"></i></button>
+                    </div>
+                  </div>
+                  <div class="pitch-timer-track"><div id="pitch-timer-fill" class="pitch-timer-fill" style="width:100%;"></div></div>
+                </div>
+
+                <div class="pitch-voice-box">
+                  <img id="pitch-voice-avatar" src="/assets/img/voices/coral.png" alt="AI Voice Coach" class="pitch-voice-avatar" />
+                  <div class="pitch-voice-controls">
+                    <select id="pitch-tts-voice" aria-label="Coach Voice">
+                      <option value="coral">Coral (Warm Indian English / Hinglish)</option>
+                      <option value="alloy">Alloy (Crisp Executive Male)</option>
+                      <option value="sage">Sage (Calm Conversational Male)</option>
+                      <option value="verse">Verse (Energetic Presenter)</option>
+                    </select>
+                    <button type="button" id="pitch-speak-btn" class="secondary-btn ap-btn-sm" style="width:100%;" disabled><i class="fas fa-volume-up"></i> Listen Aloud</button>
+                    <span id="pitch-voice-status" class="pitch-mini-guide">Human Neural Studio Voice</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pitch-stage-footer">
+                <button type="button" id="pitch-save-btn" class="secondary-btn ap-btn-uniform" disabled><i class="far fa-save"></i> Save Script Edits</button>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;">
+                  <button type="button" id="pitch-share-em-btn" class="secondary-btn ap-btn-uniform" disabled><i class="far fa-envelope" style="color:#DC2626;"></i> Email Pitch</button>
+                  <button type="button" id="pitch-share-wa-btn" class="fu-wa-send-btn" disabled><i class="fab fa-whatsapp"></i> Share via WhatsApp</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- BOTTOM: WEEKLY PITCH ARCHIVE (DEFAULT TABLE VIEW + CARDS VIEW + FILTERS + PAGINATION) -->
+          <div class="pitch-card" style="margin-top:16px;">
+            <div class="pitch-archive-head">
+              <div>
+                <h2 class="crm-card-title" style="margin:0;">Weekly Pitch Archive &amp; Zero-Repeat Memory Bank</h2>
+                <p class="hint" style="margin:2px 0 0;">Wesal.ai reads past weeks automatically so your next pitch never repeats. Switch between <strong>Table View</strong> and <strong>Cards View</strong>, filter, or load any pitch back to stage.</p>
+              </div>
+            </div>
+
+            <div class="crm-toolbar-card fu-toolbar-card" style="padding:10px 12px;margin-bottom:4px;box-shadow:none;background:#F8FAFC;">
+              <div class="fu-toolbar-top">
+                <div class="fu-view-switcher" id="pitch-view-switcher" role="tablist" aria-label="Choose pitch archive view">
+                  <button type="button" class="fu-view-tab is-active" data-pitch-view="table" role="tab" aria-selected="true">
+                    <i class="fas fa-table"></i> Table View
+                  </button>
+                  <button type="button" class="fu-view-tab" data-pitch-view="cards" role="tab" aria-selected="false">
+                    <i class="fas fa-th-large"></i> Cards View
+                  </button>
+                </div>
+
+                <div class="fu-toolbar-right-controls">
+                  <select id="pitch-member-filter" class="ws-select-sm ap-filter-select" aria-label="Filter by presenter">
+                    <option value="all">All Presenters</option>
+                  </select>
+                  <select id="pitch-angle-filter" class="ws-select-sm ap-filter-select" aria-label="Filter by story angle">
+                    <option value="all">All Story Angles</option>
+                    <option value="referral_hook">Specific Referral Ask</option>
+                    <option value="client_win">Recent Client Win</option>
+                    <option value="problem_solver">Problem &rarr; Solution</option>
+                    <option value="myth_buster">Myth Buster</option>
+                    <option value="urgent_offer">Weekly Offer / Audit</option>
+                    <option value="authority_proof">Trust &amp; ROI Numbers</option>
+                  </select>
+                  <input id="pitch-history-search" class="search fu-toolbar-search" type="search" placeholder="Search member, profession, ask, script..." />
+                </div>
+              </div>
+
+              <div class="fu-filter-pills-row" id="pitch-archive-filters" style="margin-top:8px;">
+                <span class="crm-toolbar-label">Show:</span>
+                <button type="button" data-pitch-filter="all" class="crm-stage-pill on">All (<span id="pitch-count-all">0</span>)</button>
+                <button type="button" data-pitch-filter="favorites" class="crm-stage-pill">Starred (<span id="pitch-count-fav">0</span>)</button>
+                <button type="button" data-pitch-filter="this_week" class="crm-stage-pill">This Week (<span id="pitch-count-week">0</span>)</button>
+              </div>
+            </div>
+
+            <!-- VIEW 1 (DEFAULT): ENTERPRISE TABLE VIEW -->
+            <div id="pitch-archive-table-wrap" class="fu-sheet-shell">
+              <div class="fu-sheet-viewport">
+                <table class="fu-grid-table pitch-archive-table" id="pitch-archive-table">
+                  <thead>
+                    <tr>
+                      <th>Week &amp; Cycle</th>
+                      <th>Presenter &amp; Profession</th>
+                      <th>This Week's Specific Ask</th>
+                      <th>Angle &amp; Style</th>
+                      <th>Words &amp; Pace</th>
+                      <th>Generated Pitch Script</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="pitch-archive-tbody">
+                    <tr><td colspan="7" class="hint" style="padding:24px;text-align:center;">Loading saved pitches...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- VIEW 2: CARDS VIEW -->
+            <div id="pitch-history-grid" class="pitch-history-grid" hidden></div>
+
+            <!-- PAGINATION FOOTER -->
+            <div id="pitch-archive-pagination" class="pitch-pagination-bar">
+              <span id="pitch-page-summary" class="hint" style="margin:0;">Showing 0 pitches</span>
+              <div class="pitch-page-controls">
+                <label class="hint" for="pitch-page-size" style="margin:0;">Rows:</label>
+                <select id="pitch-page-size" class="ws-select-sm" style="height:30px;font-size:12px;">
+                  <option value="10" selected>10</option>
+                  <option value="20">20</option>
+                  <option value="50">50</option>
+                </select>
+                <button type="button" id="pitch-page-prev" class="secondary-btn ap-btn-sm" disabled><i class="fas fa-chevron-left"></i> Prev</button>
+                <span id="pitch-page-num" class="pitch-page-indicator">Page 1 of 1</span>
+                <button type="button" id="pitch-page-next" class="secondary-btn ap-btn-sm" disabled>Next <i class="fas fa-chevron-right"></i></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ADD / EDIT MEMBER PROFILE MODAL -->
+          <div id="pitch-profile-modal" class="work-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="pitch-prof-modal-title">
+            <div class="work-modal" style="max-width:560px;">
+              <div class="work-modal-head">
+                <div>
+                  <h3 id="pitch-prof-modal-title" class="crm-card-title" style="margin:0;">Add Member Presentation Profile</h3>
+                  <p class="hint" style="margin:2px 0 0;">Save profession details for yourself, teammates, or chapter partners.</p>
+                </div>
+                <button type="button" id="pitch-prof-close" class="secondary-btn ap-btn-sm">Close</button>
+              </div>
+              <form id="pitch-prof-form" class="work-modal-body ap-modal-form thin-scroll" style="max-height:80vh;overflow-y:auto;">
+                <div class="crm-lead-form-guide" style="margin:0 0 6px 0;">
+                  <i class="fas fa-info-circle" style="color:#0284C7;"></i>
+                  <span>Once saved, picking this member from the dropdown will auto-fill their profession &amp; default referral ask every week.</span>
+                </div>
+                <input type="hidden" id="pitch-pf-id" value="" />
+                <div class="crm-inline-grid is-2col">
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="pitch-pf-name">Member Name <span class="crm-field-req">*</span></label>
+                    <input id="pitch-pf-name" required maxlength="100" placeholder="e.g. Rajesh Patel" />
+                  </div>
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="pitch-pf-company">Company / Firm</label>
+                    <input id="pitch-pf-company" maxlength="120" placeholder="e.g. Webvision AirTech" />
+                  </div>
+                </div>
+                <div class="ap-field">
+                  <label class="crm-field-label" for="pitch-pf-profession">Profession / Business Category <span class="crm-field-req">*</span></label>
+                  <input id="pitch-pf-profession" required maxlength="160" placeholder="e.g. Commercial Solar EPC / CRM Automation" />
+                </div>
+                <div class="ap-field">
+                  <label class="crm-field-label" for="pitch-pf-specialty">Specialty / Unique Proof</label>
+                  <input id="pitch-pf-specialty" maxlength="260" placeholder="e.g. Zero upfront EMI + 3-year ROI guarantee" />
+                </div>
+                <div class="crm-inline-grid is-2col">
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="pitch-pf-ideal">Default Ideal Referral</label>
+                    <input id="pitch-pf-ideal" maxlength="240" placeholder="e.g. Factory owners spending ₹2L+/mo on power" />
+                  </div>
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="pitch-pf-city">City / Chapter Region</label>
+                    <input id="pitch-pf-city" maxlength="80" placeholder="e.g. Surat / Pune / Pan-India" />
+                  </div>
+                </div>
+                <div class="ap-modal-footer">
+                  <button type="button" id="pitch-pf-cancel" class="secondary-btn ap-btn-uniform">Cancel</button>
+                  <button type="submit" id="pitch-pf-save" class="primary-btn ap-btn-uniform"><i class="far fa-save"></i> Save Profile</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- SHARE PITCH MODAL (CRM WHATSAPP / EMAIL STREAM) -->
+          <div id="pitch-share-modal" class="work-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="pitch-share-modal-title">
+            <div class="work-modal" style="max-width:600px;">
+              <div class="work-modal-head">
+                <div>
+                  <h3 id="pitch-share-modal-title" class="crm-card-title" style="margin:0;">Share 30-Sec Pitch via CRM</h3>
+                  <p class="hint" style="margin:2px 0 0;">Send directly via your connected CRM WhatsApp or Gmail account.</p>
+                </div>
+                <button type="button" id="pitch-sh-close" class="secondary-btn ap-btn-sm">Close</button>
+              </div>
+              <form id="pitch-sh-form" class="work-modal-body ap-modal-form thin-scroll" style="max-height:80vh;overflow-y:auto;">
+                <div class="ap-mom-send-pills" id="pitch-sh-ch-pills" role="tablist" aria-label="Choose delivery channel" style="grid-template-columns:1fr 1fr;">
+                  <button type="button" class="ap-ch-pill is-wa is-active" data-pitch-sh-ch="whatsapp"><i class="fab fa-whatsapp"></i> WhatsApp</button>
+                  <button type="button" class="ap-ch-pill is-em" data-pitch-sh-ch="email"><i class="far fa-envelope"></i> Email / Gmail</button>
+                </div>
+                <input type="hidden" id="pitch-sh-channel" value="whatsapp" />
+
+                <div class="crm-inline-grid is-2col">
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="pitch-sh-name">Recipient Name</label>
+                    <input id="pitch-sh-name" maxlength="120" placeholder="e.g. Amit Shah / Chapter Lead" />
+                  </div>
+                  <div class="ap-field">
+                    <label class="crm-field-label" id="pitch-sh-rec-label" for="pitch-sh-recipient">WhatsApp Mobile Number <span class="crm-field-req">*</span></label>
+                    <input id="pitch-sh-recipient" required maxlength="160" placeholder="+91 98250 11223" />
+                  </div>
+                </div>
+
+                <div class="ap-field" id="pitch-sh-subj-wrap" hidden>
+                  <label class="crm-field-label" for="pitch-sh-subject">Email Subject</label>
+                  <input id="pitch-sh-subject" maxlength="200" placeholder="This Week's 30-Sec Presentation Script" />
+                </div>
+
+                <div class="ap-field">
+                  <label class="crm-field-label" for="pitch-sh-body">Message Preview (Editable)</label>
+                  <textarea id="pitch-sh-body" rows="6" maxlength="2000" required></textarea>
+                </div>
+
+                <div class="ap-modal-footer is-split">
+                  <button type="button" id="pitch-sh-cancel" class="secondary-btn ap-btn-uniform">Cancel</button>
+                  <button type="submit" id="pitch-sh-send-btn" class="fu-wa-send-btn is-lg is-theme-whatsapp"><i class="fab fa-whatsapp"></i> Confirm &amp; Send via WhatsApp</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>

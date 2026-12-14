@@ -1,0 +1,230 @@
+<section class="panel extra" id="monitoring">
+  <div class="page-breadcrumb" style="margin-bottom: 14px;">
+    <div>
+      <h1 class="page-title">SLA &amp; Process Monitoring</h1>
+      <p class="hint" style="margin: 0;">Track internal approvals and customer waits on your company working-hours &amp; holiday calendar.</p>
+    </div>
+    <div class="breadcrumb-trail">
+      <span>Process Agent</span>
+      <span>/</span>
+      <strong>SLA Monitoring (<span id="sla-open-badge">0</span>)</strong>
+    </div>
+  </div>
+
+  <div class="dash-cards" style="margin-bottom: 14px;">
+    <article class="kpi-card card-blue">
+      <div class="kpi-header"><span class="kpi-title">Open Alerts</span></div>
+      <div class="kpi-value" id="sla-kpi-open">0</div>
+      <div class="kpi-footer"><span>Active waits above warning</span></div>
+    </article>
+    <article class="kpi-card card-amber">
+      <div class="kpi-header"><span class="kpi-title">Escalated</span></div>
+      <div class="kpi-value" id="sla-kpi-escalated">0</div>
+      <div class="kpi-footer"><span>Breached SLA threshold</span></div>
+    </article>
+    <article class="kpi-card card-purple">
+      <div class="kpi-header"><span class="kpi-title">Acknowledged</span></div>
+      <div class="kpi-value" id="sla-kpi-ack">0</div>
+      <div class="kpi-footer"><span>Blocker still open until resolved</span></div>
+    </article>
+    <article class="kpi-card card-green">
+      <div class="kpi-header"><span class="kpi-title">Auto-Resolved</span></div>
+      <div class="kpi-value" id="sla-kpi-resolved">0</div>
+      <div class="kpi-footer"><span>Closed when blocker cleared</span></div>
+    </article>
+  </div>
+
+  <details class="page-guide-box" open>
+    <summary>
+      <span>How Business-Hours SLA Monitoring Works</span>
+      <span class="page-guide-pill">Guide</span>
+    </summary>
+    <div class="page-guide-body">
+      <p>Wesal.ai pauses SLA timers outside working hours and configured holidays, separates <strong>Internal Waits</strong> from <strong>Waiting on Customer</strong>, deduplicates escalations, and closes alerts automatically once the underlying blocker resolves.</p>
+    </div>
+  </details>
+
+  <div class="crm-split-grid">
+    <div class="crm-card">
+      <div class="crm-card-header">
+        <div>
+          <h2 class="crm-card-title">SLA Alerts &amp; Escalations</h2>
+          <p class="hint" style="margin: 2px 0 0 0;">Acknowledging records team visibility without hiding unresolved blockers.</p>
+        </div>
+        <button type="button" id="sla-refresh-btn" class="secondary-btn">Refresh SLAs</button>
+      </div>
+      <div class="crm-card-body">
+        <div class="sla-controls-bar" style="margin-bottom: 12px;">
+          <div class="cases-filter-pills" id="sla-status-pills">
+            <button type="button" class="is-active" data-sla-status="open">Open <span class="pill-cnt" id="sla-cnt-open">0</span></button>
+            <button type="button" data-sla-status="escalated">Escalated <span class="pill-cnt" id="sla-cnt-escalated">0</span></button>
+            <button type="button" data-sla-status="warning">Warning <span class="pill-cnt" id="sla-cnt-warning">0</span></button>
+            <button type="button" data-sla-status="resolved">Resolved <span class="pill-cnt" id="sla-cnt-resolved">0</span></button>
+            <button type="button" data-sla-status="all">All <span class="pill-cnt" id="sla-cnt-all">0</span></button>
+          </div>
+          <div class="sla-filter-right">
+            <select id="sla-kind-filter" class="ws-select-sm" aria-label="Filter by timer type">
+              <option value="all">All Timers</option>
+              <option value="internal_wait">Internal Wait</option>
+              <option value="waiting_customer">Waiting on Customer</option>
+            </select>
+            <input id="sla-search" type="search" class="desk-search-input sla-search-input" placeholder="Search case, owner, blocker..." />
+          </div>
+        </div>
+        <div class="sla-table-wrap">
+          <table class="sla-alerts-table">
+            <thead>
+              <tr>
+                <th>Case &amp; Wait Details</th>
+                <th>Owner &amp; Stage</th>
+                <th>Status &amp; Time</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="sla-alerts-tbody">
+              <tr><td colspan="4" class="empty">Loading wait-time alerts...</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div id="sla-alerts-pagination" class="alog-pagination" hidden></div>
+      </div>
+    </div>
+
+    <div class="crm-card">
+      <div class="crm-card-header">
+        <div>
+          <h2 class="crm-card-title">Company SLA Calendar &amp; Rules</h2>
+          <p class="hint" style="margin:2px 0 0 0;">Configure office hours, SLA escalation thresholds, and Indian or custom holidays.</p>
+        </div>
+      </div>
+      <div class="crm-card-body">
+        <div id="sla-policy-live-preview" class="sla-live-preview-box">
+          <strong>Active Schedule Preview</strong>
+          <div class="hint" id="sla-live-preview-text">Mon–Sat · 09:30–18:30 (Asia/Kolkata) · 0 holidays paused</div>
+        </div>
+        <form id="sla-policy-form" class="sla-policy-stack">
+          <div class="sla-policy-section">
+            <div class="sla-section-title">1. Office Hours &amp; Working Days</div>
+            <label class="field">
+              <span class="label">Company Timezone</span>
+              <select id="sla-tz">
+                <option value="Asia/Kolkata">Asia/Kolkata (IST)</option>
+                <option value="UTC">UTC</option>
+                <option value="Asia/Dubai">Asia/Dubai (GST)</option>
+                <option value="Asia/Singapore">Asia/Singapore (SGT)</option>
+                <option value="Europe/London">Europe/London</option>
+                <option value="America/New_York">America/New_York</option>
+              </select>
+            </label>
+            <div class="field">
+              <span class="label">Working Days</span>
+              <div class="sla-weekday-pills" id="sla-working-days">
+                <label class="sla-day-chip"><input type="checkbox" value="0" checked /><span>Mon</span></label>
+                <label class="sla-day-chip"><input type="checkbox" value="1" checked /><span>Tue</span></label>
+                <label class="sla-day-chip"><input type="checkbox" value="2" checked /><span>Wed</span></label>
+                <label class="sla-day-chip"><input type="checkbox" value="3" checked /><span>Thu</span></label>
+                <label class="sla-day-chip"><input type="checkbox" value="4" checked /><span>Fri</span></label>
+                <label class="sla-day-chip"><input type="checkbox" value="5" checked /><span>Sat</span></label>
+                <label class="sla-day-chip"><input type="checkbox" value="6" /><span>Sun</span></label>
+              </div>
+            </div>
+            <div class="cases-form-row">
+              <div>
+                <label for="sla-work-start">Workday Start</label>
+                <input id="sla-work-start" type="time" value="09:30" />
+              </div>
+              <div>
+                <label for="sla-work-end">Workday End</label>
+                <input id="sla-work-end" type="time" value="18:30" />
+              </div>
+            </div>
+          </div>
+
+          <div class="sla-policy-section">
+            <div class="sla-section-title">
+              <span>2. SLA Thresholds &amp; Escalation</span>
+              <span class="hint" id="sla-threshold-human-hint">Internal: 2h / 4h &middot; Customer: 8h / 16h</span>
+            </div>
+            <div class="cases-form-row">
+              <div>
+                <label for="sla-int-warn">Internal Warn (mins)</label>
+                <input id="sla-int-warn" type="number" min="1" value="120" />
+              </div>
+              <div>
+                <label for="sla-int-breach">Internal Breach (mins)</label>
+                <input id="sla-int-breach" type="number" min="1" value="240" />
+              </div>
+            </div>
+            <div class="cases-form-row">
+              <div>
+                <label for="sla-cust-warn">Customer Warn (mins)</label>
+                <input id="sla-cust-warn" type="number" min="1" value="480" />
+              </div>
+              <div>
+                <label for="sla-cust-breach">Customer Breach (mins)</label>
+                <input id="sla-cust-breach" type="number" min="1" value="960" />
+              </div>
+            </div>
+            <label class="field">
+              <span class="label">Escalation Owner Role / Name</span>
+              <input id="sla-escalation-owner" type="text" value="Manager" placeholder="Manager" />
+            </label>
+          </div>
+
+          <div class="sla-policy-section sla-holiday-box">
+            <div class="sla-holiday-head">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="sla-section-title" style="margin:0;">3. Company Holidays</span>
+                <span id="sla-holiday-count" class="crm-pill is-slate">0 holidays</span>
+              </div>
+              <button type="button" id="sla-clear-holidays" class="secondary-btn sla-btn-compact">Clear All</button>
+            </div>
+
+            <div class="sla-holiday-preset-row">
+              <select id="sla-holiday-template" class="ws-select-sm" aria-label="Select Indian holiday template">
+                <option value="">Choose Indian Holiday Template...</option>
+                <option value="in_corp_2026">India Corporate (2026 · 11 Holidays)</option>
+                <option value="in_corp_2027">India Corporate (2027 · 11 Holidays)</option>
+                <option value="in_national_26_27">India National Gazetted (2026 &amp; 2027)</option>
+                <option value="in_bank_2026">India Banking &amp; PSU (2026 · 16 Holidays)</option>
+                <option value="in_bank_2027">India Banking &amp; PSU (2027 · 16 Holidays)</option>
+              </select>
+              <button type="button" id="sla-preview-template-btn" class="secondary-btn">Preview</button>
+              <button type="button" id="sla-apply-holiday-template" class="secondary-btn">Add All</button>
+            </div>
+
+            <div id="sla-template-preview-box" class="sla-template-preview-box" hidden>
+              <div class="sla-template-preview-head">
+                <strong id="sla-template-preview-title">Template Preview</strong>
+                <div class="sla-preview-actions">
+                  <button type="button" id="sla-preview-toggle-all" class="secondary-btn sla-btn-compact">Toggle All</button>
+                  <button type="button" id="sla-preview-close" class="secondary-btn sla-btn-compact">Close</button>
+                </div>
+              </div>
+              <div id="sla-template-preview-list" class="sla-template-preview-list"></div>
+              <div class="sla-template-preview-foot">
+                <span class="hint" id="sla-preview-selected-hint">0 selected</span>
+                <button type="button" id="sla-add-selected-template-btn" class="primary-btn sla-btn-compact">Add Selected to Calendar</button>
+              </div>
+            </div>
+
+            <div class="sla-holiday-add-grid">
+              <input id="sla-holiday-label" type="text" placeholder="Holiday name (optional, e.g. Diwali / Foundation Day)" aria-label="Holiday label" />
+              <input id="sla-holiday-picker" type="date" aria-label="Pick holiday date" />
+              <button type="button" id="sla-add-holiday-btn" class="secondary-btn">+ Add Date</button>
+            </div>
+
+            <div id="sla-holiday-chips" class="sla-holiday-chips" aria-live="polite"></div>
+
+            <details class="sla-raw-holidays-details">
+              <summary class="hint" style="cursor:pointer;font-size:11.5px;">Edit raw comma-separated dates (YYYY-MM-DD)</summary>
+              <input id="sla-holidays" type="text" class="sla-holidays-raw" style="margin-top:6px;" placeholder="2026-12-25, 2027-01-26" />
+            </details>
+          </div>
+
+          <button type="submit" id="sla-policy-save-btn" class="primary-btn">Save SLA Calendar Policy</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>

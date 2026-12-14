@@ -1,16 +1,280 @@
 <section class="panel extra" id="rules">
-          <div class="label">AUTOMATION</div>
-          <div class="flow">
-            <div class="step">If emergency stop is on, then no reply is sent.</div>
-            <div class="step">If the person is operational or blocked, then the message is skipped.</div>
-            <div class="step">If the person is unknown, then the message is held. No draft is guessed.</div>
-            <div class="step">If you selected that contact for 1, 7, 15, or 30 days, then a reply can queue until that time ends. Price, payment, discount, and legal questions still wait for approval.</div>
-            <div class="step">If mode is Approval, then you approve the draft first.</div>
+          <div class="page-breadcrumb" style="margin-bottom: 14px;">
+            <div>
+              <h1 class="page-title">Automation Rules &amp; Safe Preview</h1>
+              <p class="hint" style="margin: 0;">Choose which small office steps run on their own, control who has permission, and preview before turning on</p>
+            </div>
+            <div class="breadcrumb-trail">
+              <span>Controls</span>
+              <span>/</span>
+              <strong>Automation Rules (<span id="pol-version-badge">Version 1</span>)</strong>
+            </div>
           </div>
-          <div class="row">
-            <button class="save" id="rule-approval" type="button">Approval ke baad reply</button>
-            <button class="chip" id="rule-auto" type="button">Approved contacts auto</button>
+
+          <div class="kpi-grid-4col" style="margin-bottom: 14px;">
+            <article class="kpi-card card-amber">
+              <div class="kpi-header"><span class="kpi-title">Rule Status</span></div>
+              <div class="kpi-value" id="pol-kpi-status" style="font-size:22px;">Paused</div>
+              <div class="kpi-footer"><span id="pol-kpi-ver-sub">Version 1 · Stopped safely</span></div>
+            </article>
+            <article class="kpi-card card-blue">
+              <div class="kpi-header"><span class="kpi-title">Safe Auto-Steps</span></div>
+              <div class="kpi-value" id="pol-kpi-steps">3 / 4</div>
+              <div class="kpi-footer"><span>Money &amp; replies always ask you</span></div>
+            </article>
+            <article class="kpi-card card-green">
+              <div class="kpi-header"><span class="kpi-title">Daily Safety Limit</span></div>
+              <div class="kpi-value" id="pol-kpi-daily">0 / 25</div>
+              <div class="kpi-footer"><span id="pol-kpi-monthly-sub">0 of 500 monthly credits</span></div>
+            </article>
+            <article class="kpi-card card-purple">
+              <div class="kpi-header"><span class="kpi-title">Your Access Level</span></div>
+              <div class="kpi-value" id="pol-kpi-role" style="font-size:20px;">Member</div>
+              <div class="kpi-footer"><span id="pol-kpi-role-sub">Checking role permissions...</span></div>
+            </article>
           </div>
-          <p class="hint" id="rule-state"></p>
-          <p class="hint">No scheduled task is saved. Price, time, and OTP are not guessed.</p>
+
+          <details class="page-guide-box" open>
+            <summary>
+              <span>Complete Guide: What Automation Is All About &amp; How to Use It Safely</span>
+              <span class="page-guide-pill">Guide</span>
+            </summary>
+            <div class="page-guide-body">
+              <p><strong>What does this page do?</strong> Wesal.ai saves your team time on routine paperwork (like matching a buyer PO to the right CRM quote, picking a sales owner, or setting an overdue reminder), while <strong>strictly keeping money and customer replies in human hands</strong>.</p>
+              <div class="page-guide-steps">
+                <span class="page-guide-step"><strong>1. Pick Safe Tasks:</strong> Check only the small office steps you want Wesal.ai to handle automatically.</span>
+                <span class="page-guide-step"><strong>2. Strong Permissions:</strong> Lock rule activation and Sales Order approvals so only Admins can approve or turn rules on.</span>
+                <span class="page-guide-step"><strong>3. Preview Before Saving:</strong> Click <strong>Preview Rules</strong> on the right to see step-by-step what would run — zero CRM edits happen.</span>
+                <span class="page-guide-step"><strong>4. Instant Safety Pause:</strong> Everything stops immediately if you pause here, hit daily limits, or turn on Emergency Stop.</span>
+              </div>
+            </div>
+          </details>
+
+          <div class="crm-split-grid">
+            <div class="crm-card">
+              <div class="crm-card-header">
+                <div style="min-width:0;flex:1 1 220px;">
+                  <h2 class="crm-card-title">Company Automation Settings</h2>
+                  <p class="hint" style="margin: 2px 0 0 0;">Configure safe tasks, daily limits, office hours, and team role permissions.</p>
+                </div>
+                <div class="pol-head-actions">
+                  <span id="pol-status-pill" class="case-status-pill is-missing">Paused</span>
+                  <button type="button" id="pol-toggle-state-btn" class="secondary-btn">Turn On Rules</button>
+                </div>
+              </div>
+              <div class="crm-card-body">
+                <div id="pol-role-notice" class="case-status-banner is-missing" hidden></div>
+
+                <div class="pol-tabs-bar" id="pol-tabs" role="tablist" aria-label="Automation rule sections">
+                  <button type="button" class="is-active" data-pol-tab="steps" role="tab" aria-selected="true">Safe Auto-Steps</button>
+                  <button type="button" data-pol-tab="limits" role="tab" aria-selected="false">Limits &amp; Hours</button>
+                  <button type="button" data-pol-tab="permissions" role="tab" aria-selected="false">Permissions &amp; Guards</button>
+                  <button type="button" data-pol-tab="history" role="tab" aria-selected="false">Rule History</button>
+                </div>
+
+                <form id="pol-form" class="sla-policy-stack">
+                  <div class="pol-tab-pane is-active" data-pol-pane="steps">
+                    <div class="sla-policy-section" style="margin-bottom: 12px;">
+                      <div class="sla-section-title">Customer Reply Mode</div>
+                      <p class="hint" style="margin:0;">Choose whether Wesal.ai holds customer drafts for team review or replies automatically to verified contacts.</p>
+                      <div class="actions" style="margin-top:4px;">
+                        <button class="save" id="rule-approval" type="button">Approval-First Mode (Recommended)</button>
+                        <button class="chip" id="rule-auto" type="button">Auto-Reply Approved Contacts</button>
+                      </div>
+                      <p class="hint" id="rule-state" style="margin: 2px 0 0 0; font-weight: 600;"></p>
+                    </div>
+
+                    <div class="sla-policy-section">
+                      <div class="sla-section-title">Small Steps Allowed to Run Automatically</div>
+                      <label class="pol-toggle-row">
+                        <input type="checkbox" name="safe_auto_steps" value="link_matched_case" checked />
+                        <div class="pol-toggle-copy">
+                          <strong>Match customer PO to your CRM Quotation</strong>
+                          <span>Only links automatically when customer name and quote number match with high confidence.</span>
+                        </div>
+                        <span class="crm-pill is-green">Safe</span>
+                      </label>
+                      <label class="pol-toggle-row">
+                        <input type="checkbox" name="safe_auto_steps" value="assign_routing_owner" />
+                        <div class="pol-toggle-copy">
+                          <strong>Assign default team owner on ready cases</strong>
+                          <span>Sets your chosen sales owner automatically so no verified case sits unassigned.</span>
+                        </div>
+                        <span class="crm-pill is-green">Safe</span>
+                      </label>
+                      <label class="pol-toggle-row">
+                        <input type="checkbox" name="safe_auto_steps" value="attach_verified_evidence" checked />
+                        <div class="pol-toggle-copy">
+                          <strong>Prepare PO proof summary for approvers</strong>
+                          <span>Organizes extracted line items, page/line proof, and totals cleanly for fast approval.</span>
+                        </div>
+                        <span class="crm-pill is-green">Safe</span>
+                      </label>
+                      <label class="pol-toggle-row">
+                        <input type="checkbox" name="safe_auto_steps" value="escalate_overdue_sla" checked />
+                        <div class="pol-toggle-copy">
+                          <strong>Raise SLA reminder when a deal waits too long</strong>
+                          <span>Notifies the escalation owner when business-hours wait passes your threshold.</span>
+                        </div>
+                        <span class="crm-pill is-green">Safe</span>
+                      </label>
+                      <div class="case-status-banner is-review" style="margin:4px 0 0 0;font-size:12px;">
+                        <strong>Always Locked for Financial Safety:</strong> Creating Proforma Invoices, creating Sales Orders, changing prices or payment terms, and replying to customers <strong>always ask your team first</strong>.
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="pol-tab-pane" data-pol-pane="limits" hidden>
+                    <div class="sla-policy-section">
+                      <div class="sla-section-title">Daily Caps, Budget &amp; Office Hours</div>
+                      <p class="hint" style="margin:0;">Protect your team and AI credit allowance by capping daily actions and restricting automation to office hours.</p>
+                      <div class="pol-form-grid">
+                        <div class="pol-field">
+                          <label for="pol-daily-limit">Daily Auto-Steps Limit</label>
+                          <input id="pol-daily-limit" type="number" min="1" max="500" value="25" />
+                        </div>
+                        <div class="pol-field">
+                          <label for="pol-monthly-limit">Monthly Credits Cap</label>
+                          <input id="pol-monthly-limit" type="number" min="1" max="50000" value="500" />
+                        </div>
+                        <div class="pol-field">
+                          <label for="pol-owner">Default Team Owner</label>
+                          <input id="pol-owner" type="text" value="Sales Manager" />
+                        </div>
+                        <div class="pol-field">
+                          <label for="pol-min-conf">Min Match Confidence (%)</label>
+                          <input id="pol-min-conf" type="number" min="50" max="100" value="90" />
+                        </div>
+                        <div class="pol-field">
+                          <label for="pol-expires">Auto-Pause After (Optional)</label>
+                          <input id="pol-expires" type="date" />
+                        </div>
+                        <div class="pol-field pol-field-check">
+                          <label class="pol-inline-check">
+                            <input id="pol-biz-hours" type="checkbox" checked />
+                            <span>Run only during office hours &amp; non-holidays</span>
+                          </label>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="pol-tab-pane" data-pol-pane="permissions" hidden>
+                    <div class="sla-policy-section">
+                      <div class="sla-section-title">Stronger Role Permissions &amp; Approval Guards</div>
+                      <label class="pol-toggle-row">
+                        <input type="checkbox" id="guard-admin-activate" checked />
+                        <div class="pol-toggle-copy">
+                          <strong>Only Workspace Admins can turn rules On/Off or raise credit caps</strong>
+                          <span>Managers can preview and draft schedules, but cannot activate live automation or raise budgets.</span>
+                        </div>
+                        <span class="crm-pill is-slate">Admin Lock</span>
+                      </label>
+                      <label class="pol-toggle-row">
+                        <input type="checkbox" id="guard-admin-order" checked />
+                        <div class="pol-toggle-copy">
+                          <strong>Only Admins can give final Sales Order approval</strong>
+                          <span>Protects revenue commitments so regular sales reps cannot approve Sales Orders on their own.</span>
+                        </div>
+                        <span class="crm-pill is-slate">Order Guard</span>
+                      </label>
+                      <label class="pol-toggle-row">
+                        <input type="checkbox" id="guard-two-person" />
+                        <div class="pol-toggle-copy">
+                          <strong>Two-Person Check (Maker cannot self-approve own case)</strong>
+                          <span>Blocks the person who submitted a case from approving the Proforma Invoice or Sales Order themselves.</span>
+                        </div>
+                        <span class="crm-pill is-amber">Dual Control</span>
+                      </label>
+                      <label class="pol-toggle-row">
+                        <input type="checkbox" id="guard-live-crm" checked />
+                        <div class="pol-toggle-copy">
+                          <strong>Verify active CRM permission before every automatic step</strong>
+                          <span>Rechecks workspace subscription, user role, and CRM status live before making any change.</span>
+                        </div>
+                        <span class="crm-pill is-green">Live Check</span>
+                      </label>
+
+                      <div class="crm-table-wrap" style="margin-top:4px;">
+                        <table class="crm-table pol-perm-table">
+                          <thead>
+                            <tr>
+                              <th>Team Role</th>
+                              <th>Preview Rules</th>
+                              <th>Edit Limits</th>
+                              <th>Turn On/Off</th>
+                              <th>Approve Orders</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr>
+                              <td><strong>Super Admin / Admin</strong></td>
+                              <td>Yes</td>
+                              <td>Yes</td>
+                              <td>Yes</td>
+                              <td>Yes</td>
+                            </tr>
+                            <tr>
+                              <td><strong>Manager</strong></td>
+                              <td>Yes</td>
+                              <td>Drafts Only</td>
+                              <td>Admin Required</td>
+                              <td>PI &amp; Replies</td>
+                            </tr>
+                            <tr>
+                              <td><strong>Sales / Team Member</strong></td>
+                              <td>View Only</td>
+                              <td>No</td>
+                              <td>No</td>
+                              <td>No</td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="pol-tab-pane" data-pol-pane="history" hidden>
+                    <div class="sla-policy-section">
+                      <div class="sla-section-title">Saved Rule Version History</div>
+                      <p class="hint" style="margin:0;">Every time an Admin or Manager saves rules, a new version is logged below for full accountability.</p>
+                      <div id="pol-versions-list" class="stack" style="max-height:360px;overflow-y:auto;">
+                        <p class="hint">Save rules once to start tracking changes cleanly.</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="pol-save-footer">
+                    <span class="hint" id="pol-save-hint">Changes are saved as a new rule version so you can track history anytime.</span>
+                    <button type="submit" id="pol-save-btn" class="primary-btn">Save Rule Settings</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <div class="pol-right-sticky">
+              <div class="crm-card">
+                <div class="crm-card-header">
+                  <div style="min-width:0;flex:1 1 180px;">
+                    <h2 class="crm-card-title">Test Before Turning On</h2>
+                    <p class="hint" style="margin:2px 0 0 0;">Zero CRM changes · Zero messages sent.</p>
+                  </div>
+                  <button type="button" id="pol-preview-btn" class="primary-btn">Preview Rules</button>
+                </div>
+                <div class="crm-card-body">
+                  <div class="pol-field" style="margin-bottom:10px;">
+                    <label for="pol-preview-case">Test on Case (Optional)</label>
+                    <select id="pol-preview-case">
+                      <option value="">Recent active cases (up to 5)</option>
+                    </select>
+                  </div>
+                  <div id="pol-preview-summary" class="sla-live-preview-box" style="margin-bottom:10px;">
+                    <strong>Safe Simulation Ready</strong>
+                    <div class="hint" id="pol-preview-summary-text">Click <strong>Preview Rules</strong> to see which steps run automatically vs ask your team first.</div>
+                  </div>
+                  <div id="pol-preview-results" class="pol-preview-scroll"></div>
+                </div>
+              </div>
+            </div>
+          </div>
         </section>

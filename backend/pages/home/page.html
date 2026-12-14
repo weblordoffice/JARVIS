@@ -1,86 +1,360 @@
 <section class="panel core" id="core">
-          <div class="dash-top">
-            <div>
-              <div class="label">MAIN DASHBOARD</div>
+          <!-- Native CRM Page Breadcrumb Header -->
+          <div class="page-breadcrumb">
+            <h1 class="page-title">Wesal.ai Command Dashboard</h1>
+            <div class="breadcrumb-trail">
+              <span id="dash-breadcrumb-org">CRM Workspace</span>
+              <span>/</span>
+              <strong>Dashboard</strong>
+            </div>
+          </div>
+
+          <!-- Executive Hero Studio Banner (100% Matched to AI Pitch Studio UI/UX & Fully Responsive) -->
+          <div class="dash-hero home-hero-studio">
+            <div class="dash-hero-main">
+              <div class="dash-hero-brand-row">
+                <span class="dash-hero-logo-pill">
+                  <img src="/assets/img/wesal-ai-logo.png" alt="Wesal.ai" class="dash-hero-logo" />
+                </span>
+                <div class="hero-badge-date" style="margin-bottom:0;">
+                  <span class="hero-badge-dot"></span>
+                  <span id="dash-org-badge">Wesal.ai &middot; CRM Process Agent</span>
+                </div>
+              </div>
               <h1>Welcome back, <span id="welcome-name">Admin</span></h1>
               <p class="hint" id="brief"></p>
+              <div class="pitch-hero-pills">
+                <span class="pitch-hero-chip"><i class="fas fa-building"></i> Organization: <strong id="dash-org-name">Wesal.ai Workspace</strong></span>
+                <span class="pitch-hero-chip"><i class="fas fa-user-shield"></i> <strong id="dash-user-name">Account</strong> &middot; <span id="dash-role-name">Member</span></span>
+              </div>
+              <div class="hero-quick-actions" style="margin-top: 14px;">
+                <a class="hero-btn hero-btn-primary" href="/admin/desk" data-jump="desk"><i class="fas fa-bolt"></i> Open Command Desk</a>
+                <button type="button" class="hero-btn hero-btn-ghost" id="dash-hero-voice-btn"><i class="fas fa-microphone"></i> Start Voice Call</button>
+                <a class="hero-btn hero-btn-ghost" href="/admin/guide" data-jump="guide"><i class="fas fa-compass"></i> How to Use Wesal.ai</a>
+              </div>
             </div>
-            <div class="dash-mode">
-              <div class="label">AI MODE</div>
-              <strong id="mode" class="value">—</strong>
-              <div class="hint">Uptime <span id="uptime">—</span></div>
-              <p class="hint" id="assist-line"></p>
+            <div class="dash-hero-right">
+              <div class="dash-mode-box pitch-hero-status-box">
+                <div class="label">Workspace Status</div>
+                <strong id="mode" class="value">&mdash;</strong>
+                <div class="hint">Uptime <span id="uptime">&mdash;</span></div>
+                <p class="hint" id="assist-line"></p>
+              </div>
             </div>
           </div>
-          <div class="tiles">
-            <a class="tile t-blue" href="/admin/inbox" data-jump="inbox">Inbox<small>Gmail, WhatsApp, alerts</small></a>
-            <a class="tile t-green" href="/admin/approval" data-jump="approval">Approval<small>Pending replies</small></a>
-            <a class="tile t-orange" href="/admin/people" data-jump="people">Contacts<small>Who can get a reply</small></a>
-            <a class="tile t-green" href="/admin/leads" data-jump="leads">Leads<small>Real enquiries only</small></a>
-            <a class="tile t-cyan" href="/admin/work" data-jump="work">Work<small>Clients, tasks, meetings</small></a>
-            <a class="tile t-red" href="/admin/rules" data-jump="rules">Automation<small>If / then rules</small></a>
-            <a class="tile t-indigo" href="/admin/channels" data-jump="channels">Gmail & WhatsApp<small>Connection status</small></a>
-            <a class="tile t-cyan" href="/admin/brain" data-jump="brain">AI Brain<small>Prompt and memory</small></a>
-            <a class="tile t-amber" href="/admin/security" data-jump="security">Security<small>Session and stop</small></a>
-            <a class="tile t-teal" href="/admin/devices" data-jump="devices">Devices<small>Phone and this page</small></a>
-            <a class="tile t-blue" href="/admin/health" data-jump="health">Health<small>API and uptime</small></a>
-            <a class="tile t-green" href="/admin/desk" data-jump="desk">Desk<small>Talk to JARVIS</small></a>
-          </div>
-          <div class="dash-cards">
-            <article class="metric"><span>Total messages</span><strong id="in-log">—</strong><small>Logged in the inbox</small></article>
-            <article class="metric"><span>WhatsApp</span><strong id="dash-whatsapp">—</strong><small>Logged chats</small></article>
-            <article class="metric"><span>Gmail</span><strong id="dash-gmail">—</strong><small>Logged mail</small></article>
-            <article class="metric"><span>Active contacts</span><strong id="dash-contacts">—</strong><small>Allowed to receive a reply</small></article>
-            <article class="metric"><span>AI activity</span><strong id="handled">—</strong><small>Replies handled</small></article>
-          </div>
-          <div class="dash-split">
-            <div class="metric-block">
-              <div class="label">INBOX NOW</div>
-              <div id="buckets"></div>
-              <div id="mix" class="mix"></div>
-            </div>
-            <div class="metric-block assist">
-              <img src="/login-art.jpg?v=2" alt="" />
+
+          <!-- 6 Organization Executive KPI Cards: Leads, Quotes, PI, Orders/PO, Approvals, AI -->
+          <div class="dash-cards" id="dash-kpi-grid">
+            <a class="kpi-card card-blue" href="/admin/leads" data-myday-screen="leads" style="text-decoration:none;">
               <div>
-                <div class="label">ASSISTANT</div>
-                <h2 id="title">JARVIS</h2>
-                <p class="hint">Tap to speak opens the desk. Gmail and WhatsApp are not connected, so nothing is sent from those apps.</p>
+                <div class="kpi-header">
+                  <span class="kpi-title">CRM Leads</span>
+                  <span class="kpi-icon-box"><i class="fas fa-user-tie"></i></span>
+                </div>
+                <div class="kpi-value" id="dash-kpi-leads">&mdash;</div>
               </div>
-            </div>
+              <div class="kpi-footer">
+                <span id="dash-kpi-leads-sub">Loading leads...</span>
+                <span class="kpi-pill">CRM</span>
+              </div>
+            </a>
+
+            <a class="kpi-card card-purple" href="/admin/desk" data-myday-screen="desk" style="text-decoration:none;">
+              <div>
+                <div class="kpi-header">
+                  <span class="kpi-title">Quotations</span>
+                  <span class="kpi-icon-box"><i class="fas fa-file-invoice-dollar"></i></span>
+                </div>
+                <div class="kpi-value" id="dash-kpi-quotes">&mdash;</div>
+              </div>
+              <div class="kpi-footer">
+                <span id="dash-kpi-quotes-sub">Loading quotes...</span>
+                <span class="kpi-pill">Quotes</span>
+              </div>
+            </a>
+
+            <a class="kpi-card card-cyan" href="/admin/cases" data-myday-screen="cases" style="text-decoration:none;">
+              <div>
+                <div class="kpi-header">
+                  <span class="kpi-title">Proforma Inv. (PI)</span>
+                  <span class="kpi-icon-box"><i class="fas fa-receipt"></i></span>
+                </div>
+                <div class="kpi-value" id="dash-kpi-pi">&mdash;</div>
+              </div>
+              <div class="kpi-footer">
+                <span id="dash-kpi-pi-sub">Loading PIs...</span>
+                <span class="kpi-pill">PI</span>
+              </div>
+            </a>
+
+            <a class="kpi-card card-green" href="/admin/cases" data-myday-screen="cases" style="text-decoration:none;">
+              <div>
+                <div class="kpi-header">
+                  <span class="kpi-title">POs &amp; Orders</span>
+                  <span class="kpi-icon-box"><i class="fas fa-shipping-fast"></i></span>
+                </div>
+                <div class="kpi-value" id="dash-kpi-orders">&mdash;</div>
+              </div>
+              <div class="kpi-footer">
+                <span id="dash-kpi-orders-sub">Loading POs...</span>
+                <span class="kpi-pill">PO / Order</span>
+              </div>
+            </a>
+
+            <a class="kpi-card card-amber" href="/admin/approval" data-myday-screen="approval" style="text-decoration:none;">
+              <div>
+                <div class="kpi-header">
+                  <span class="kpi-title">Approvals Queue</span>
+                  <span class="kpi-icon-box"><i class="fas fa-check-double"></i></span>
+                </div>
+                <div class="kpi-value" id="dash-kpi-approvals">&mdash;</div>
+              </div>
+              <div class="kpi-footer">
+                <span id="dash-kpi-approvals-sub">Checking queue...</span>
+                <span class="kpi-pill">Review</span>
+              </div>
+            </a>
+
+            <a class="kpi-card card-rose" href="/admin/reports" data-myday-screen="reports" style="text-decoration:none;">
+              <div>
+                <div class="kpi-header">
+                  <span class="kpi-title">Wesal AI Runs</span>
+                  <span class="kpi-icon-box"><i class="fas fa-bolt"></i></span>
+                </div>
+                <div class="kpi-value" id="dash-kpi-quota">&mdash;</div>
+              </div>
+              <div class="kpi-footer">
+                <span id="dash-kpi-quota-sub">Checking SLA...</span>
+                <span class="kpi-pill">Quota</span>
+              </div>
+            </a>
           </div>
-          <div class="home-low">
-            <div class="metric-block">
-              <div class="label">RECENT MESSAGES</div>
-              <div id="dash-activity" class="stack"></div>
-              <p class="rule">Sirf approved contacts ko reply. Operational contacts chup rahenge.</p>
+
+          <!-- Organization Sales Conversion Funnel -->
+          <section class="crm-card">
+            <div class="crm-card-head">
+              <h3 class="crm-card-title">Organization Sales Conversion Funnel (CRM Live)</h3>
+              <span class="crm-pill is-green" id="dash-funnel-rate-pill">Win Rate: &mdash;</span>
             </div>
-            <div class="metric-block">
-              <div class="label">QUICK ACTIONS</div>
-              <div class="jumps">
-                <a href="/admin/inbox" data-jump="inbox">Quick message</a>
-                <a href="/admin/people" data-jump="people">Manage contacts</a>
-                <a href="/admin/rules" data-jump="rules">Create rule</a>
-                <a href="/admin/reports" data-jump="reports">View reports</a>
-                <a href="/admin/approval" data-jump="approval">Approval</a>
-                <a href="/admin/stop" data-jump="stop">Emergency stop</a>
-              </div>
-              <div class="label" style="margin-top:14px">TODAY</div>
-              <div class="quick-stats">
-                <div><span>Pending</span><strong id="dash-pending">—</strong></div>
-                <div><span>Replied</span><strong id="stat-replied">—</strong></div>
-                <div><span>Held</span><strong id="stat-held">—</strong></div>
-                <div><span>Skipped</span><strong id="stat-skipped">—</strong></div>
-              </div>
+            <div class="dash-funnel-grid">
+              <a class="dash-funnel-step" href="/admin/leads" data-myday-screen="leads">
+                <span class="dash-funnel-icon" style="background:#DBEAFE;color:#1D4ED8;"><i class="fas fa-user-tie"></i></span>
+                <span class="dash-funnel-meta">
+                  <strong id="dash-funnel-leads">&mdash;</strong>
+                  <span>1. Leads Captured</span>
+                </span>
+              </a>
+              <a class="dash-funnel-step" href="/admin/desk" data-myday-screen="desk">
+                <span class="dash-funnel-icon" style="background:#EDE9FE;color:#6D28D9;"><i class="fas fa-file-invoice-dollar"></i></span>
+                <span class="dash-funnel-meta">
+                  <strong id="dash-funnel-quotes">&mdash;</strong>
+                  <span>2. Quotations Issued</span>
+                </span>
+              </a>
+              <a class="dash-funnel-step" href="/admin/cases" data-myday-screen="cases">
+                <span class="dash-funnel-icon" style="background:#CFFAFE;color:#0E7490;"><i class="fas fa-receipt"></i></span>
+                <span class="dash-funnel-meta">
+                  <strong id="dash-funnel-pi">&mdash;</strong>
+                  <span>3. Proforma Invoices (PI)</span>
+                </span>
+              </a>
+              <a class="dash-funnel-step" href="/admin/cases" data-myday-screen="cases">
+                <span class="dash-funnel-icon" style="background:#DCFCE7;color:#15803D;"><i class="fas fa-clipboard-check"></i></span>
+                <span class="dash-funnel-meta">
+                  <strong id="dash-funnel-orders">&mdash;</strong>
+                  <span>4. Sales Orders &amp; POs</span>
+                </span>
+              </a>
             </div>
-            <div class="metric-block">
-              <div class="label">SYSTEM STATUS</div>
-              <div class="sys-list">
-                <div><span>Backend</span><b id="sys-backend">Checking</b></div>
-                <div><span>Emergency stop</span><b id="sys-stop">—</b></div>
-                <div><span>Gmail</span><b>Not connected</b></div>
-                <div><span>WhatsApp</span><b>Not connected</b></div>
+          </section>
+
+          <!-- 2x2 CRM Module Summaries: Leads, Quotations, Proforma Invoices (PI), Orders & POs -->
+          <div class="dash-summary-grid">
+            <section class="crm-card">
+              <div class="crm-card-head">
+                <h3 class="crm-card-title">Leads Summary</h3>
+                <a class="crm-pill is-blue" href="/admin/leads" data-myday-screen="leads" style="text-decoration:none;">Open Leads &rarr;</a>
               </div>
-              <p class="hint" id="dash-sync"></p>
-            </div>
+              <div class="dash-stat-pills" id="dash-sum-leads-pills">
+                <span class="crm-pill is-slate">Loading lead breakdown...</span>
+              </div>
+              <div class="dash-mini-list" id="dash-sum-leads-list">
+                <p class="hint">Loading recent CRM leads...</p>
+              </div>
+            </section>
+
+            <section class="crm-card">
+              <div class="crm-card-head">
+                <h3 class="crm-card-title">Quotations Summary</h3>
+                <a class="crm-pill is-blue" href="/admin/desk" data-myday-screen="desk" style="text-decoration:none;">Ask Copilot &rarr;</a>
+              </div>
+              <div class="dash-stat-pills" id="dash-sum-quotes-pills">
+                <span class="crm-pill is-slate">Loading quotation totals...</span>
+              </div>
+              <div class="dash-mini-list" id="dash-sum-quotes-list">
+                <p class="hint">Loading recent CRM quotations...</p>
+              </div>
+            </section>
+
+            <section class="crm-card">
+              <div class="crm-card-head">
+                <h3 class="crm-card-title">Proforma Invoices (PI) Summary</h3>
+                <a class="crm-pill is-green" href="/admin/cases" data-myday-screen="cases" style="text-decoration:none;">PO &amp; PI Cases &rarr;</a>
+              </div>
+              <div class="dash-stat-pills" id="dash-sum-pi-pills">
+                <span class="crm-pill is-slate">Loading PI summary...</span>
+              </div>
+              <div class="dash-mini-list" id="dash-sum-pi-list">
+                <p class="hint">Loading recent Proforma Invoices...</p>
+              </div>
+            </section>
+
+            <section class="crm-card">
+              <div class="crm-card-head">
+                <h3 class="crm-card-title">Purchase Orders (PO) &amp; Sales Orders</h3>
+                <a class="crm-pill is-amber" href="/admin/cases" data-myday-screen="cases" style="text-decoration:none;">Inspect POs &rarr;</a>
+              </div>
+              <div class="dash-stat-pills" id="dash-sum-po-pills">
+                <span class="crm-pill is-slate">Loading PO &amp; order stats...</span>
+              </div>
+              <div class="dash-mini-list" id="dash-sum-po-list">
+                <p class="hint">Loading recent Customer POs &amp; orders...</p>
+              </div>
+            </section>
           </div>
+
+          <!-- Live CRM Pipeline & Wesal.ai Performance Split -->
+          <div class="dash-split">
+            <section class="crm-card">
+              <div class="crm-card-head">
+                <h3 class="crm-card-title">Lead Stage Distribution &amp; Live Feed</h3>
+                <a class="crm-pill is-blue" href="/admin/leads" data-myday-screen="leads" style="text-decoration:none;">Full Board &rarr;</a>
+              </div>
+              <div id="dash-pipeline-bars">
+                <p class="hint">Loading live CRM lead stage distribution...</p>
+              </div>
+              <div class="dash-mini-list" id="dash-recent-crm-list">
+                <p class="hint">Loading recent cross-module updates...</p>
+              </div>
+            </section>
+
+            <section class="crm-card">
+              <div class="crm-card-head">
+                <h3 class="crm-card-title">Wesal.ai Health &amp; Daily Briefing</h3>
+                <a class="crm-pill is-green" href="/admin/reports" data-myday-screen="reports" style="text-decoration:none;">Full Reports &rarr;</a>
+              </div>
+              <div class="sys-list" id="dash-wesal-stats">
+                <div><span>PO Cases Linked Accurately</span><b id="dash-stat-linked">&mdash;</b></div>
+                <div><span>Completed Cases</span><b id="dash-stat-completed">&mdash;</b></div>
+                <div><span>Median Completion Speed</span><b id="dash-stat-speed">&mdash;</b></div>
+                <div><span>Monthly AI Credits</span><b id="dash-stat-credits">&mdash;</b></div>
+              </div>
+              <div class="dash-digest-box" id="dash-digest-preview">Loading live morning summary...</div>
+            </section>
+          </div>
+
+          <!-- Role-Tailored "My Day" Action Hub + Guided 3-Step Setup -->
+          <section class="crm-card myday-hub-card" id="myday-hub-card">
+            <div class="myday-card-head">
+              <div>
+                <div class="myday-kicker" id="myday-role-label">My Day &middot; Priority Hub</div>
+                <h2 class="myday-title">What Needs Your Attention Today</h2>
+                <p class="hint" id="myday-role-greeting">Loading your daily priorities...</p>
+              </div>
+              <div class="myday-head-actions">
+                <span class="crm-pill is-amber" id="myday-degraded-pill" hidden>CRM Offline &mdash; Showing Local Data</span>
+                <button type="button" class="secondary-btn myday-btn-sm" id="myday-refresh-btn">Refresh</button>
+              </div>
+            </div>
+
+            <div class="myday-actions-grid" id="myday-actions-grid">
+              <div class="hint">Loading today's action cards...</div>
+            </div>
+
+            <div class="myday-priority-wrap">
+              <div class="myday-priority-head">
+                <strong>Top Next Items</strong>
+                <span class="hint">Click any row to open it directly</span>
+              </div>
+              <div class="myday-priority-list" id="myday-priority-list">
+                <p class="hint">Checking urgent approvals, delayed cases, and send issues...</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="crm-card myday-setup-card" id="myday-setup-card">
+            <div class="myday-card-head">
+              <div>
+                <div class="myday-kicker">3-Step Quick Setup</div>
+                <h2 class="myday-title">Get Your Workspace Ready</h2>
+                <p class="hint" id="myday-setup-subtitle">Checking CRM connection, messaging channels, and safe automation rules...</p>
+              </div>
+              <div class="myday-head-actions">
+                <span class="crm-pill is-blue" id="myday-setup-pill">0 of 3 Ready</span>
+                <button type="button" class="secondary-btn myday-btn-sm" id="myday-setup-toggle" aria-expanded="true">Hide Checklist</button>
+              </div>
+            </div>
+            <div class="myday-setup-grid" id="myday-setup-steps">
+              <div class="hint">Loading workspace setup status...</div>
+            </div>
+          </section>
+
+          <!-- Day 14: 1-Click Self-Service Troubleshooter Cards -->
+          <section class="crm-card myday-hub-card" id="myday-selffix-card" hidden>
+            <div class="myday-card-head">
+              <div>
+                <div class="myday-kicker">Quick Self-Fix Health Check</div>
+                <h2 class="myday-title">Workspace Troubleshooter</h2>
+                <p class="hint" id="myday-selffix-summary">Checking CRM connection, WhatsApp/Gmail channels, and limits...</p>
+              </div>
+            </div>
+            <div class="selffix-grid" id="myday-selffix-grid"></div>
+          </section>
+
+          <!-- Quick Module Jump Grid -->
+          <div class="dash-quick-grid">
+            <button type="button" class="dash-quick-tile t-indigo" id="dash-tile-voice" style="text-align:left;cursor:pointer;width:100%;">
+              <span class="dash-quick-icon"><i class="fas fa-microphone"></i></span>
+              <span class="dash-quick-copy">
+                <strong>Live Voice Call</strong>
+                <small>Talk directly in English or Hinglish</small>
+              </span>
+            </button>
+            <a class="dash-quick-tile t-blue" href="/admin/inbox" data-myday-screen="inbox">
+              <span class="dash-quick-icon"><i class="fas fa-inbox"></i></span>
+              <span class="dash-quick-copy">
+                <strong>AI Inbox</strong>
+                <small>Draft customer emails &amp; WhatsApp replies</small>
+              </span>
+            </a>
+            <a class="dash-quick-tile t-amber" href="/admin/cases" data-myday-screen="cases">
+              <span class="dash-quick-icon"><i class="fas fa-file-invoice"></i></span>
+              <span class="dash-quick-copy">
+                <strong>Cases &amp; PO Checker</strong>
+                <small>Verify PDFs against CRM quotations</small>
+              </span>
+            </a>
+            <a class="dash-quick-tile t-green" href="/admin/monitoring" data-myday-screen="monitoring">
+              <span class="dash-quick-icon"><i class="fas fa-stopwatch"></i></span>
+              <span class="dash-quick-copy">
+                <strong>SLA Monitoring</strong>
+                <small>Track business hours &amp; overdue items</small>
+              </span>
+            </a>
+          </div>
+
+          <details class="page-guide-box" open>
+            <summary>
+              <span>Quick Start: How Wesal.ai Helps You Here</span>
+              <span class="page-guide-pill">Guide</span>
+            </summary>
+            <div class="page-guide-body">
+              <p>This dashboard brings together your organization's live CRM Leads, Quotations, Proforma Invoices (PI), Purchase Orders (PO), pending approvals, and Wesal.ai safety controls in one screen.</p>
+              <div class="page-guide-steps">
+                <span class="page-guide-step"><strong>1. Ask CRM Questions:</strong> Open <strong>Command Desk</strong> or tap <strong>Start Voice Call</strong> to query live CRM records.</span>
+                <span class="page-guide-step"><strong>2. Verify POs &amp; PIs:</strong> Open <strong>Cases &amp; PO Checker</strong> to inspect PDF line-item matches against Quotations.</span>
+                <span class="page-guide-step"><strong>3. Approve Safely:</strong> Check <strong>Approvals Center</strong> before customer drafts or CRM updates go out.</span>
+              </div>
+            </div>
+          </details>
         </section>

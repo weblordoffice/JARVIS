@@ -1,55 +1,283 @@
 <section class="panel extra" id="work">
-          <div class="label">DAILY BUSINESS REPORT</div>
-          <div id="report-lines" class="stack"></div>
-          <div class="card-grid" style="margin-top:12px">
-            <article class="integ">
-              <div class="label">PROJECT</div>
-              <form id="project-form" class="stack">
-                <input id="project-client" placeholder="Client" required maxlength="80" />
-                <input id="project-name" placeholder="Project" required maxlength="120" />
-                <input id="project-budget" placeholder="Budget, only if you know it" maxlength="40" />
-                <input id="project-deadline" type="date" />
-                <button class="save" type="submit">Save project</button>
-              </form>
-              <div id="project-list" class="stack"></div>
+          <div class="page-breadcrumb" style="margin-bottom: 14px;">
+            <div>
+              <h1 class="page-title">Tasks, CRM Documents &amp; PO Reader</h1>
+              <p class="hint" style="margin: 0;">Browse live CRM quotations &amp; PO checks at the top, or manage CRM tasks, deliverables, meetings, and documents below</p>
+            </div>
+            <div class="breadcrumb-trail" style="gap: 8px;">
+              <span>Workspace</span>
+              <span>/</span>
+              <strong>Work</strong>
+              <button type="button" id="crm-work-sync-btn" class="secondary-btn" style="padding: 5px 10px; font-size: 12px;">Sync CRM</button>
+            </div>
+          </div>
+
+          <details class="page-guide-box" open>
+            <summary>
+              <span>How Tasks &amp; Document Reader Works</span>
+              <span class="page-guide-pill">Guide</span>
+            </summary>
+            <div class="page-guide-body">
+              <p>Commercial Quotations and Purchase Order validations sit first for instant lookup. Below that, Daily Operations and Workspace Deliverables stay clean by showing the latest 2 items with a <strong>View All</strong> modal and collapsible <strong>+ Add</strong> forms.</p>
+            </div>
+          </details>
+
+          <div class="org-kpi-strip" id="work-kpi-strip">
+            <article class="kpi-card card-blue">
+              <div class="kpi-header"><span class="kpi-title">Open Tasks</span></div>
+              <div class="kpi-value" id="work-kpi-tasks">0</div>
+              <div class="kpi-footer"><span>Active CRM &amp; checklist tasks</span></div>
             </article>
-            <article class="integ">
-              <div class="label">TASK</div>
-              <form id="task-form" class="stack">
-                <input id="task-title" placeholder="Task from the client" required maxlength="160" />
-                <input id="task-client" placeholder="Client" maxlength="80" />
-                <input id="task-due" type="date" />
-                <button class="save" type="submit">Save task</button>
-              </form>
-              <div id="task-list" class="stack"></div>
+            <article class="kpi-card card-cyan">
+              <div class="kpi-header"><span class="kpi-title">CRM Quotations</span></div>
+              <div class="kpi-value" id="work-kpi-quotes">0</div>
+              <div class="kpi-footer"><span>Synced company quotes</span></div>
             </article>
-            <article class="integ">
-              <div class="label">MEETING</div>
-              <form id="meeting-form" class="stack">
-                <input id="meeting-title" placeholder="Meeting" required maxlength="160" />
-                <input id="meeting-client" placeholder="Client" maxlength="80" />
-                <input id="meeting-when" type="datetime-local" required />
-                <button class="save" type="submit">Save meeting</button>
-              </form>
-              <div id="meeting-list" class="stack"></div>
+            <article class="kpi-card card-amber">
+              <div class="kpi-header"><span class="kpi-title">PO Check Cases</span></div>
+              <div class="kpi-value" id="work-kpi-pos">0</div>
+              <div class="kpi-footer"><span>Document validations</span></div>
             </article>
-            <article class="integ">
-              <div class="label">DOCUMENT</div>
-              <form id="document-form" class="stack">
-                <input id="document-title" placeholder="Invoice or project note" required maxlength="120" />
-                <select id="document-kind">
-                  <option value="invoice">Invoice</option>
-                  <option value="project">Project</option>
-                  <option value="pdf">PDF text</option>
-                  <option value="note">Note</option>
-                </select>
-                <textarea id="document-text" placeholder="Paste the document text. A PDF file is not read from disk." required maxlength="8000"></textarea>
-                <button class="save" type="submit">Read text</button>
-              </form>
-              <div id="document-list" class="stack"></div>
+            <article class="kpi-card card-green">
+              <div class="kpi-header"><span class="kpi-title">Silent Follow-ups</span></div>
+              <div class="kpi-value" id="work-kpi-silent">0</div>
+              <div class="kpi-footer"><span>2+ days without reply</span></div>
             </article>
           </div>
-          <div class="label" style="margin-top:12px">FOLLOW-UP SUGGESTIONS</div>
-          <p class="hint">Sirf woh business contact jisse 2 din se koi message nahi. Suggestion bheja nahi jata.</p>
-          <div id="followup-list" class="stack"></div>
+
+          <!-- 1. Standalone Top Section: Commercial CRM Quotations & PO Cases -->
+          <div class="crm-card" id="crm-work-docs-card" style="margin-bottom: 18px;">
+            <div class="crm-card-header">
+              <div>
+                <h2 class="crm-card-title">Live CRM Quotations &amp; Customer PO Cases (<span id="work-docs-count">0</span>)</h2>
+                <p class="hint" style="margin: 2px 0 0 0;">Search and filter commercial quotes and purchase order validations synced from your CRM</p>
+              </div>
+              <a href="/admin/cases" data-nav="cases" class="secondary-btn myday-btn-sm">Open PO Checker &rarr;</a>
+            </div>
+            <div class="crm-card-body">
+              <div class="crm-toolbar-card" style="margin-bottom: 12px;">
+                <div class="crm-toolbar-row">
+                  <div class="ws-filter-controls">
+                    <span class="crm-toolbar-label"><i class="fas fa-filter text-primary"></i> Filter:</span>
+                    <select id="work-docs-type-filter" class="ws-select-sm" aria-label="Filter by document type">
+                      <option value="all">All Types</option>
+                      <option value="po_case">PO Cases</option>
+                      <option value="quotation">CRM Quotations</option>
+                    </select>
+                    <select id="work-docs-status-filter" class="ws-select-sm" aria-label="Filter by document status">
+                      <option value="all">All Statuses</option>
+                      <option value="ready">Ready / Accepted / Won</option>
+                      <option value="review">Needs Review</option>
+                      <option value="blocked">Blocked / Pending</option>
+                      <option value="draft">Draft / Sent</option>
+                    </select>
+                  </div>
+                  <input id="work-docs-search" class="search" type="search" placeholder="Search quote #, PO #, customer, or amount..." style="max-width: 300px; padding-left: 12px !important;" />
+                </div>
+              </div>
+              <div class="ws-table-wrap">
+                <table class="ws-table">
+                  <thead>
+                    <tr>
+                      <th>Document</th>
+                      <th>Type</th>
+                      <th>Customer / Title</th>
+                      <th>Amount / Scope</th>
+                      <th>Status</th>
+                      <th>Updated</th>
+                    </tr>
+                  </thead>
+                  <tbody id="crm-work-docs-body">
+                    <tr><td colspan="6" class="hint">Syncing organization documents...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div id="work-docs-pagination" class="alog-pagination" hidden></div>
+            </div>
+          </div>
+
+          <!-- 2. Category 1: Daily CRM Operations & Follow-Ups -->
+          <div class="work-category-head">
+            <h2 class="work-category-title">Daily CRM Operations &amp; Follow-Ups</h2>
+            <span class="hint" style="margin: 0;">Showing top 2 items per card · click View All for full list</span>
+          </div>
+
+          <div class="card-grid" style="margin-bottom: 16px;">
+            <article class="integ" id="crm-work-tasks-card">
+              <div class="crm-card-head">
+                <div>
+                  <h3 class="crm-card-title">CRM Follow-up Tasks (<span id="crm-tasks-count">0</span>)</h3>
+                  <p class="hint" style="margin: 2px 0 0 0;">Live tasks synced in real time with your CRM</p>
+                </div>
+                <button type="button" class="primary-btn" data-work-toggle="drawer-crm-task" style="padding: 5px 11px; font-size: 12px;">+ New CRM Task</button>
+              </div>
+              <div id="drawer-crm-task" data-work-drawer class="crm-inline-form" hidden style="margin-top: 10px;">
+                <form id="crm-task-create-form" class="stack">
+                  <input id="crm-task-title" placeholder="Task title (e.g., Call Apex Steel on QT-2026-014) *" required maxlength="180" />
+                  <div class="crm-inline-grid">
+                    <select id="crm-task-entity-type" aria-label="Task category">
+                      <option value="general">General CRM Task</option>
+                      <option value="lead">Lead Follow-up</option>
+                      <option value="quotation">Quotation Follow-up</option>
+                      <option value="order">Order / PO Task</option>
+                    </select>
+                    <select id="crm-task-priority" aria-label="Task priority">
+                      <option value="normal">Priority: Medium</option>
+                      <option value="high">Priority: High</option>
+                      <option value="urgent">Priority: Urgent</option>
+                    </select>
+                    <input id="crm-task-due" type="date" aria-label="Task due date" />
+                  </div>
+                  <input id="crm-task-desc" placeholder="Optional instructions for owner..." maxlength="500" />
+                  <div style="display:flex;gap:8px;justify-content:flex-end;">
+                    <button type="button" class="secondary-btn" data-work-cancel="drawer-crm-task">Cancel</button>
+                    <button class="save" id="crm-task-submit" type="submit">Create Task in CRM</button>
+                  </div>
+                </form>
+              </div>
+              <div id="crm-task-recent-msg" class="hint" style="margin-top: 6px; display: none;"></div>
+              <div id="crm-task-list" class="stack" style="margin-top: 10px;">
+                <div class="empty">Loading live CRM tasks...</div>
+              </div>
+            </article>
+
+            <article class="integ">
+              <div class="crm-card-head">
+                <h3 class="crm-card-title">Today's Brief &amp; Silent Follow-Ups</h3>
+                <span class="label">2+ Days Silent</span>
+              </div>
+              <div id="report-lines" class="stack" style="margin-bottom: 10px;"></div>
+              <div id="followup-list" class="stack"></div>
+            </article>
+          </div>
+
+          <!-- 3. Category 2: Workspace Deliverables, Schedule & Document Tools -->
+          <div class="work-category-head">
+            <h2 class="work-category-title">Workspace Deliverables, Schedule &amp; PO Parser</h2>
+            <span class="hint" style="margin: 0;">Organized into Projects, Checklist, Meetings, and Document Reader</span>
+          </div>
+
+          <div class="card-grid">
+            <article class="integ">
+              <div class="crm-card-head">
+                <div>
+                  <h3 class="crm-card-title">Projects</h3>
+                  <span class="label">Deliverables</span>
+                </div>
+                <button type="button" class="secondary-btn" data-work-toggle="drawer-project" style="padding: 5px 10px; font-size: 12px;">+ Add Project</button>
+              </div>
+              <div id="drawer-project" data-work-drawer class="crm-inline-form" hidden style="margin-top: 10px;">
+                <form id="project-form" class="stack">
+                  <input id="project-client" placeholder="Client Name" required maxlength="80" />
+                  <input id="project-name" placeholder="Project Title" required maxlength="120" />
+                  <div class="row">
+                    <input id="project-budget" placeholder="Budget (verified only)" maxlength="40" />
+                    <input id="project-deadline" type="date" />
+                  </div>
+                  <div style="display:flex;gap:8px;justify-content:flex-end;">
+                    <button type="button" class="secondary-btn" data-work-cancel="drawer-project">Cancel</button>
+                    <button class="save" type="submit">Save Project</button>
+                  </div>
+                </form>
+              </div>
+              <div id="project-list" class="stack" style="margin-top: 10px;"></div>
+            </article>
+
+            <article class="integ">
+              <div class="crm-card-head">
+                <div>
+                  <h3 class="crm-card-title">Workspace Checklist</h3>
+                  <span class="label">Action Items</span>
+                </div>
+                <button type="button" class="secondary-btn" data-work-toggle="drawer-task" style="padding: 5px 10px; font-size: 12px;">+ Add Task</button>
+              </div>
+              <div id="drawer-task" data-work-drawer class="crm-inline-form" hidden style="margin-top: 10px;">
+                <form id="task-form" class="stack">
+                  <input id="task-title" placeholder="Task Description" required maxlength="160" />
+                  <div class="row">
+                    <input id="task-client" placeholder="Client (optional)" maxlength="80" />
+                    <input id="task-due" type="date" />
+                  </div>
+                  <div style="display:flex;gap:8px;justify-content:flex-end;">
+                    <button type="button" class="secondary-btn" data-work-cancel="drawer-task">Cancel</button>
+                    <button class="save" type="submit">Save Task</button>
+                  </div>
+                </form>
+              </div>
+              <div id="task-list" class="stack" style="margin-top: 10px;"></div>
+            </article>
+
+            <article class="integ">
+              <div class="crm-card-head">
+                <div>
+                  <h3 class="crm-card-title">Meetings</h3>
+                  <span class="label">Schedule</span>
+                </div>
+                <button type="button" class="secondary-btn" data-work-toggle="drawer-meeting" style="padding: 5px 10px; font-size: 12px;">+ Schedule Meeting</button>
+              </div>
+              <div id="drawer-meeting" data-work-drawer class="crm-inline-form" hidden style="margin-top: 10px;">
+                <form id="meeting-form" class="stack">
+                  <input id="meeting-title" placeholder="Meeting Subject" required maxlength="160" />
+                  <input id="meeting-client" placeholder="Client Name" maxlength="80" />
+                  <input id="meeting-when" type="datetime-local" required />
+                  <div style="display:flex;gap:8px;justify-content:flex-end;">
+                    <button type="button" class="secondary-btn" data-work-cancel="drawer-meeting">Cancel</button>
+                    <button class="save" type="submit">Save Meeting</button>
+                  </div>
+                </form>
+              </div>
+              <div id="meeting-list" class="stack" style="margin-top: 10px;"></div>
+            </article>
+
+            <article class="integ">
+              <div class="crm-card-head">
+                <div>
+                  <h3 class="crm-card-title">PO &amp; Document Reader</h3>
+                  <span class="label">Key Details</span>
+                </div>
+                <button type="button" class="secondary-btn" data-work-toggle="drawer-document" style="padding: 5px 10px; font-size: 12px;">+ Parse Document</button>
+              </div>
+              <div id="drawer-document" data-work-drawer class="crm-inline-form" hidden style="margin-top: 10px;">
+                <form id="document-form" class="stack">
+                  <div class="crm-inline-grid is-2col">
+                    <input id="document-title" placeholder="Document / PO Title (optional if file uploaded)" maxlength="120" />
+                    <select id="document-kind">
+                      <option value="invoice">Invoice / PO</option>
+                      <option value="project">Project Scope</option>
+                      <option value="pdf">PDF Extract</option>
+                      <option value="note">Commercial Note</option>
+                    </select>
+                  </div>
+                  <div class="crm-field-group">
+                    <label class="crm-field-label" for="document-file">Upload PO / Invoice Document (PDF, TXT, CSV · max 10 MB)</label>
+                    <input id="document-file" type="file" accept=".pdf,.txt,.csv,.md,.json,.log" />
+                    <small id="document-file-status" class="hint">Upload a document directly, or paste text below.</small>
+                  </div>
+                  <textarea id="document-text" placeholder="Optional notes or paste customer PO text if not uploading a file..." maxlength="8000"></textarea>
+                  <div style="display:flex;gap:8px;justify-content:flex-end;">
+                    <button type="button" class="secondary-btn" data-work-cancel="drawer-document">Cancel</button>
+                    <button class="save" id="document-submit" type="submit">Extract &amp; Save</button>
+                  </div>
+                </form>
+              </div>
+              <div id="document-list" class="stack" style="margin-top: 10px;"></div>
+            </article>
+          </div>
+
+          <!-- Shared Modal for "View All (N)" across any Work section -->
+          <div id="work-all-modal" class="work-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="work-modal-title">
+            <div class="work-modal">
+              <div class="work-modal-head">
+                <div>
+                  <h3 id="work-modal-title" class="crm-card-title" style="margin: 0;">All Items</h3>
+                  <p id="work-modal-subtitle" class="hint" style="margin: 2px 0 0 0;"></p>
+                </div>
+                <button type="button" id="work-modal-close" class="secondary-btn" style="padding: 5px 11px;">Close</button>
+              </div>
+              <div style="padding: 10px 18px 0;">
+                <input id="work-modal-search" type="search" class="search" placeholder="Filter items in this list..." style="width: 100%; padding-left: 12px !important;" />
+              </div>
+              <div id="work-modal-body" class="work-modal-body"></div>
+            </div>
+          </div>
         </section>

@@ -1,0 +1,59 @@
+[project]
+name = "wesal-ai"
+version = "0.1.0"
+description = "Wesal.ai (formerly JARVIS) — CRM-Connected Business Process Agent Microservice"
+readme = "README.md"
+requires-python = ">=3.11"
+
+[tool.ruff]
+target-version = "py313"
+line-length = 120
+exclude = [
+    ".git",
+    ".venv",
+    "venv",
+    "__pycache__",
+    "backend/__pycache__",
+    "scratch",
+]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "F",   # pyflakes
+    "W",   # pycodestyle warnings
+    "I",   # isort import sorting
+    "B",   # flake8-bugbear
+    "S",   # flake8-bandit security checks
+    "UP",  # pyupgrade
+]
+ignore = [
+    "E501",  # handled cleanly by formatter / long prompt literals
+    "S101",  # allow assert in tests
+    "B008",  # allow FastAPI Depends(...) defaults
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S101", "S105", "S106"]
+
+[tool.black]
+line-length = 120
+target-version = ["py313"]
+exclude = '''
+/(
+    \.git
+  | \.venv
+  | venv
+  | __pycache__
+)/
+'''
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "backend/tests"]
+pythonpath = ["backend"]
+addopts = "-q --strict-markers"
+markers = [
+    "acceptance: Release Acceptance Checklist scenarios (Section 15)",
+    "isolation: Multi-tenant company isolation tests",
+    "security: Auth, token expiry, RBAC, and prompt injection defense tests",
+]

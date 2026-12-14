@@ -1,33 +1,94 @@
-<section class="panel live" id="live">
-          <div class="label" id="live-title">AI INBOX</div>
-          <div class="filters" id="inbox-filters">
-            <button type="button" data-inbox-filter="all" class="on">All</button>
-            <button type="button" data-inbox-filter="gmail">Gmail</button>
-            <button type="button" data-inbox-filter="whatsapp">WhatsApp</button>
-            <button type="button" data-inbox-filter="open">Needs you</button>
-            <button type="button" data-inbox-filter="history">History</button>
+<section class="panel live" id="approval-panel">
+          <div class="page-breadcrumb" style="margin-bottom: 14px;">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <h1 class="page-title" style="margin:0;">Approvals Center</h1>
+                <span class="crm-pill is-warning" id="appr-total-badge">0 Pending</span>
+              </div>
+              <p class="hint" style="margin: 3px 0 0;">Review and approve Proforma Invoices, Sales Orders, PO mismatches, and customer replies safely before anything is saved or sent.</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <div class="breadcrumb-trail">
+                <span>Customer &amp; Order Flow</span>
+                <span>/</span>
+                <strong>Approvals Center</strong>
+              </div>
+              <button type="button" id="approval-refresh-btn" class="secondary-btn" style="padding: 6px 12px; font-size: 12.5px;">
+                <i class="fas fa-sync-alt"></i> Refresh
+              </button>
+            </div>
           </div>
-          <input id="inbox-search" class="search" type="search" placeholder="Search messages" />
-          <p class="hint" id="control-hint"></p>
-          <p class="hint" id="module-note"></p>
-          <div class="tri">
-            <div id="inbox" class="stack"></div>
-            <div id="chat-pane"></div>
-            <div id="reply-pane"></div>
-          </div>
-          <div id="history-list" class="stack"></div>
-          <details>
-            <summary>Log a message</summary>
-            <form id="inbox-form" class="stack">
-              <input id="in-sender" placeholder="Sender" required maxlength="80" />
-              <input id="in-handle" placeholder="Email or phone" maxlength="120" />
-              <select id="in-channel">
-                <option value="gmail">Gmail</option>
-                <option value="whatsapp">WhatsApp</option>
-                <option value="notification">Alert</option>
-              </select>
-              <textarea id="in-body" placeholder="Paste the business message" required maxlength="4000"></textarea>
-              <button class="save" type="submit">Log message</button>
-            </form>
+
+          <details class="page-guide-box" open>
+            <summary>
+              <span>How Approvals Center Keeps CRM Data &amp; Customer Replies Safe</span>
+              <span class="page-guide-pill">Guide</span>
+            </summary>
+            <div class="page-guide-body">
+              <p>Every action that changes CRM records (Proforma Invoice, Sales Order) or sends a message to a customer waits here. Click any row to review the clear plain-language summary on the right, then click <strong>Approve &amp; Execute</strong> or <strong>Reject</strong>.</p>
+            </div>
           </details>
+
+          <div class="crm-toolbar-card">
+            <div class="crm-toolbar-row">
+              <div id="approval-category-pills" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                <span class="crm-toolbar-label"><i class="fas fa-check-double text-primary"></i> Category:</span>
+                <button type="button" data-appr-cat="all" class="crm-stage-pill on">All Pending</button>
+                <button type="button" data-appr-cat="create_proforma_invoice" class="crm-stage-pill">Proforma Invoices</button>
+                <button type="button" data-appr-cat="create_sales_order" class="crm-stage-pill">Sales Orders</button>
+                <button type="button" data-appr-cat="approve_po_mismatch_override" class="crm-stage-pill">PO Mismatches</button>
+                <button type="button" data-appr-cat="send_customer_reply" class="crm-stage-pill">Customer Replies</button>
+                <button type="button" data-appr-cat="history" class="crm-stage-pill">Decision History</button>
+              </div>
+              <input id="approval-search" class="search" type="search" placeholder="Search customer, quote, PI, or action..." style="max-width: 260px; padding-left: 12px !important;" />
+            </div>
+          </div>
+
+          <div id="approval-batch-bar" class="crm-toolbar-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#F8FAFC;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong style="font-size:12.5px;color:#0f172a;">Safe Batch Review:</strong>
+              <span class="hint" id="appr-batch-count" style="margin:0;">0 safe replies selected</span>
+              <span class="hint" style="margin:0;">&middot; Orders &amp; Invoices always stay single-review.</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="appr-select-safe-btn" class="secondary-btn myday-btn-sm">Select Safe Replies</button>
+              <button type="button" id="appr-batch-approve-btn" class="primary-btn myday-btn-sm" disabled>Batch Approve Selected</button>
+            </div>
+          </div>
+
+          <div class="crm-drawer-shell">
+            <div class="crm-table-wrap">
+              <div class="crm-table-scroll">
+                <table class="crm-table" id="approval-table">
+                  <thead>
+                    <tr>
+                      <th style="width: 34px;"><input type="checkbox" id="appr-check-all" aria-label="Select safe reply approvals" /></th>
+                      <th style="width: 145px;">Category</th>
+                      <th style="width: 23%;">Customer / Request</th>
+                      <th>Summary &amp; Impact</th>
+                      <th style="width: 120px;">Role</th>
+                      <th style="width: 125px;">Status</th>
+                      <th style="width: 130px; text-align: right;">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="approval-table-body">
+                    <tr><td colspan="7" class="empty" style="text-align:center;">Loading approval queue...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div id="approval-pagination" class="alog-pagination" style="padding: 10px 14px;" hidden></div>
+            </div>
+
+            <aside id="approval-right-panel" class="crm-right-drawer" hidden>
+              <div class="crm-drawer-head">
+                <div style="min-width:0;">
+                  <strong id="appr-drawer-title" style="font-size:15px;color:#0f172a;">Review Approval</strong>
+                  <div id="appr-drawer-meta" class="hint" style="margin-top:2px;"></div>
+                </div>
+                <button type="button" id="approval-drawer-close" class="crm-drawer-close" aria-label="Close approval panel">&times;</button>
+              </div>
+              <div class="crm-drawer-body" id="approval-drawer-body"></div>
+              <div class="crm-drawer-footer" id="approval-drawer-footer"></div>
+            </aside>
+          </div>
         </section>
