@@ -1,48 +1,128 @@
 <section class="panel timeline" id="timeline">
-          <div class="label">MEMORY AND DESK LOG</div>
-          <div class="list stack" id="list"></div>
-          <div id="audit" class="stack"></div>
-          <button class="clear" id="clear" type="button">Clear log</button>
-          <button class="clear" id="clear-memory" type="button">Delete saved drafts</button>
-        </section>
-<section class="panel commands" id="commands">
-          <div class="label">QUICK COMMANDS</div>
-          <div class="chips">
-            <button class="chip" type="button" data-text="Aaj ke sare business messages batao">Briefing</button>
-            <button class="chip" type="button" data-text="Mere approved contacts ki list kholo">Contacts</button>
-            <button class="chip" type="button" data-text="Pehle meri approval">Approval</button>
-            <button class="chip" type="button" data-text="Aaj ke liye sabhi automatic replies band kar do">Auto off</button>
-          </div>
-          <div class="label" style="margin-top: 12px">REPLY CONTROL</div>
-          <div class="stack" style="margin-top: 8px">
-            <select id="reply-mode">
-              <option value="approval">Approval first</option>
-              <option value="auto">Auto · approved only</option>
-              <option value="both">Both</option>
-            </select>
-            <div class="row">
-              <button class="save" id="save-mode" type="button">Save</button>
-              <button class="clear" id="emergency" type="button">Emergency stop</button>
+          <div class="page-breadcrumb" style="margin-bottom: 14px;">
+            <div>
+              <h1 class="page-title">Memory, Templates &amp; Drafts</h1>
+              <p class="hint" style="margin: 0;">Review Copilot history, manage company reply templates, and audit saved drafts</p>
+            </div>
+            <div class="breadcrumb-trail">
+              <span>Wesal.ai</span>
+              <span>/</span>
+              <strong>Memory &amp; Drafts</strong>
             </div>
           </div>
-          <details>
-            <summary>Assistant settings</summary>
-            <form id="settings-form">
-              <label class="field"><span class="label">Name</span><input id="name" name="name" required maxlength="40" /></label>
-              <label class="field"><span class="label">Model</span><input id="model" name="model" required maxlength="80" /></label>
-              <label class="field"><span class="label">System prompt</span><textarea id="prompt" name="system_prompt" required maxlength="2000"></textarea></label>
-              <p class="hint" id="mode-hint"></p>
-              <button class="save" type="submit">Save</button>
-            </form>
+
+          <details class="page-guide-box" open>
+            <summary>
+              <span>How Memory &amp; Templates Work</span>
+              <span class="page-guide-pill">Guide</span>
+            </summary>
+            <div class="page-guide-body">
+              <p>Every Copilot conversation, approved draft reply, and reusable company message template is kept isolated inside your organization. Managers can customize templates below or search historical answers.</p>
+            </div>
           </details>
-          <p class="hint">Sensitive messages need extra approval. Unknown people get no reply.</p>
+
+          <div class="org-kpi-strip is-3col" id="brain-kpi-strip">
+            <article class="kpi-card card-blue">
+              <div class="kpi-header"><span class="kpi-title">Logged Interactions</span></div>
+              <div class="kpi-value" id="brain-kpi-turns">0</div>
+              <div class="kpi-footer"><span>Copilot &amp; system activity</span></div>
+            </article>
+            <article class="kpi-card card-green">
+              <div class="kpi-header"><span class="kpi-title">Approved Drafts</span></div>
+              <div class="kpi-value" id="brain-kpi-drafts">0</div>
+              <div class="kpi-footer"><span>Saved reply audit trail</span></div>
+            </article>
+            <article class="kpi-card card-purple">
+              <div class="kpi-header"><span class="kpi-title">Company Templates</span></div>
+              <div class="kpi-value" id="brain-kpi-templates">0</div>
+              <div class="kpi-footer"><span>Ready follow-up &amp; PO scripts</span></div>
+            </article>
+          </div>
+
+          <div class="crm-card" id="brain-templates-card" style="margin-bottom: 18px;">
+            <div class="crm-card-header">
+              <div>
+                <h2 class="crm-card-title">Company Reply &amp; Follow-up Templates</h2>
+                <p class="hint" style="margin: 2px 0 0 0;">Standardized polite scripts your team and AI Inbox use for PO checks, quotes, and lead follow-ups</p>
+              </div>
+              <span class="crm-pill is-blue" id="brain-tpl-role-pill">Company Library</span>
+            </div>
+            <div class="crm-card-body">
+              <div class="template-split-grid">
+                <div class="template-list-card" id="brain-tpl-list">
+                  <div class="empty">Loading templates...</div>
+                </div>
+                <div class="stack" id="brain-tpl-editor">
+                  <div class="crm-inline-grid is-2col">
+                    <input id="brain-tpl-name" placeholder="Template title" maxlength="120" />
+                    <input id="brain-tpl-channel" placeholder="Channel (e.g., whatsapp / email)" maxlength="20" />
+                  </div>
+                  <input id="brain-tpl-category" placeholder="Category (e.g., follow_up, quotation, po_check)" maxlength="40" />
+                  <textarea id="brain-tpl-body" rows="5" placeholder="Select a template on the left to inspect or edit..." maxlength="3000"></textarea>
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                    <span class="hint" id="brain-tpl-hint">Changes apply across your CRM organization.</span>
+                    <button type="button" class="save" id="brain-tpl-save" disabled>Save Template</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="crm-card-head">
+            <h3 class="crm-card-title">Interaction Log</h3>
+            <div style="display: flex; gap: 8px;">
+              <button class="clear" id="clear" type="button">Clear Log</button>
+              <button class="clear" id="clear-memory" type="button">Clear Draft Memory</button>
+            </div>
+          </div>
+          <div class="alog-toolbar" id="alog-toolbar">
+            <div class="alog-filter-pills" id="alog-filter-pills">
+              <button type="button" class="alog-filter-btn is-active" data-alog-source="all">All <span id="alog-cnt-all">0</span></button>
+              <button type="button" class="alog-filter-btn" data-alog-source="crm">CRM Copilot <span id="alog-cnt-crm">0</span></button>
+              <button type="button" class="alog-filter-btn" data-alog-source="local">System <span id="alog-cnt-local">0</span></button>
+              <button type="button" class="alog-filter-btn" data-alog-source="errors">Alerts <span id="alog-cnt-errors">0</span></button>
+            </div>
+            <div class="alog-toolbar-right">
+              <input id="alog-search" type="search" class="desk-search-input alog-search-input" placeholder="Search prompts or responses..." />
+              <select id="alog-page-size" class="alog-page-size" aria-label="Entries per page">
+                <option value="5">5 / page</option>
+                <option value="10" selected>10 / page</option>
+                <option value="20">20 / page</option>
+                <option value="50">50 / page</option>
+              </select>
+            </div>
+          </div>
+          <div class="list stack" id="list"></div>
+          <div class="alog-pagination" id="alog-pagination" hidden></div>
+          <div class="crm-card-head" style="margin-top: 18px;">
+            <h3 class="crm-card-title">Saved Approved Drafts</h3>
+            <span class="label">Audit Trail</span>
+          </div>
+          <div id="audit" class="stack"></div>
+        </section>
+
+<section class="panel commands" id="commands">
+          <div class="crm-card-head">
+            <h3 class="crm-card-title">Execution &amp; Reply Control</h3>
+            <span class="label">Safety Gate</span>
+          </div>
+          <div class="stack">
+            <select id="reply-mode">
+              <option value="approval">Approval First (Recommended)</option>
+              <option value="auto">Auto &middot; Approved Contacts Only</option>
+              <option value="both">Hybrid (VIP Auto + Manual Review)</option>
+            </select>
+            <div class="row">
+              <button class="save" id="save-mode" type="button">Save Policy</button>
+              <button class="clear" id="emergency" type="button">Emergency Stop</button>
+            </div>
+          </div>
+
+          <p class="hint" style="margin-top: 12px;">Sensitive pricing, legal, and CRM updates remain approval-gated.</p>
+
           <div id="security-extra">
-            <div class="label">THIS SESSION</div>
-            <p id="session-line">Sign in to see this account.</p>
-            <p class="hint">Older login history is not stored. Only this browser session is known.</p>
-            <div class="label">API</div>
-            <p class="hint">The phone and this page call the same local API. There is no separate API key.</p>
-            <div class="label">ACCESS</div>
-            <p class="hint">One owner account on this computer. Password is stored only as a hash.</p>
+            <div class="label">Active Session</div>
+            <p id="session-line" style="font-weight: 600; color: var(--ws-text-main); margin: 6px 0;">Sign in to view active session.</p>
+            <p class="hint">All conversation threads and drafts remain isolated strictly to your CRM organization.</p>
           </div>
         </section>

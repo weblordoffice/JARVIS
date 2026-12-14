@@ -1,0 +1,201 @@
+<section class="panel extra" id="cases">
+          <div class="page-breadcrumb" style="margin-bottom: 14px;">
+            <div>
+              <h1 class="page-title">Cases &amp; PO Checker</h1>
+              <p class="hint" style="margin: 0;">Verify customer enquiries and Purchase Order PDFs against your live CRM quotations before creating orders.</p>
+            </div>
+            <div class="breadcrumb-trail">
+              <span>Process Agent</span>
+              <span>/</span>
+              <strong>Cases &amp; PO Checker (<span id="cases-count">0</span>)</strong>
+            </div>
+          </div>
+
+          <div class="dash-cards" style="margin-bottom: 14px;">
+            <article class="kpi-card card-blue">
+              <div class="kpi-header">
+                <span class="kpi-title">Total Cases</span>
+                <div class="kpi-icon-box">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                </div>
+              </div>
+              <div class="kpi-value" id="cases-kpi-total">0</div>
+              <div class="kpi-footer">
+                <span>Checked requests</span>
+                <span class="kpi-pill">Workspace</span>
+              </div>
+            </article>
+
+            <article class="kpi-card card-green">
+              <div class="kpi-header">
+                <span class="kpi-title">Ready</span>
+                <div class="kpi-icon-box">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+              </div>
+              <div class="kpi-value" id="cases-kpi-ready">0</div>
+              <div class="kpi-footer">
+                <span>Matched CRM quotes</span>
+                <span class="kpi-pill">Safe</span>
+              </div>
+            </article>
+
+            <article class="kpi-card card-amber">
+              <div class="kpi-header">
+                <span class="kpi-title">Blocked / Missing</span>
+                <div class="kpi-icon-box">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                </div>
+              </div>
+              <div class="kpi-value" id="cases-kpi-blocked">0</div>
+              <div class="kpi-footer">
+                <span>Price or info gaps</span>
+                <span class="kpi-pill">Action needed</span>
+              </div>
+            </article>
+
+            <article class="kpi-card card-purple">
+              <div class="kpi-header">
+                <span class="kpi-title">Needs Review</span>
+                <div class="kpi-icon-box">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                </div>
+              </div>
+              <div class="kpi-value" id="cases-kpi-review">0</div>
+              <div class="kpi-footer">
+                <span>Confirm customer/unit</span>
+                <span class="kpi-pill">Human check</span>
+              </div>
+            </article>
+          </div>
+
+          <details class="page-guide-box" open>
+            <summary>
+              <span>How Cases &amp; PO Checker Keeps Your Orders Error-Free</span>
+              <span class="page-guide-pill">Guide</span>
+            </summary>
+            <div class="page-guide-body">
+              <p>Upload a Customer PO PDF or paste a message from WhatsApp or Email. Wesal.ai compares prices, quantities, units, and dates against your own company's CRM quotations and clearly highlights anything wrong &mdash; without changing CRM records automatically.</p>
+              <div class="page-guide-steps">
+                <span class="page-guide-step"><strong>1. Pick Quotation or Upload PO:</strong> Choose a CRM quotation from your list or let Wesal.ai find it automatically.</span>
+                <span class="page-guide-step"><strong>2. Review Color Result:</strong> <strong>Ready</strong> = All matched, <strong>Blocked</strong> = Price/Qty mismatch, <strong>Needs Review</strong> = Confirm customer or unclear unit/scan.</span>
+                <span class="page-guide-step"><strong>3. Download Sample PO PDF:</strong> Pick any quotation below to download a sample PDF matched to your CRM data for instant testing.</span>
+              </div>
+            </div>
+          </details>
+
+          <div class="cases-split">
+            <div class="cases-left-col">
+              <div class="crm-card">
+                <div class="crm-card-header">
+                  <div>
+                    <h2 class="crm-card-title">Step 1: Check Customer Message or PO</h2>
+                    <p class="hint" style="margin: 2px 0 0 0;">All checks stay safely inside Wesal.ai until you approve.</p>
+                  </div>
+                </div>
+                <div class="crm-card-body">
+                  <form id="case-intake-form" class="cases-intake-form">
+                    <div class="cases-form-field">
+                      <label for="case-channel">Source Channel</label>
+                      <select id="case-channel" name="channel">
+                        <option value="whatsapp">WhatsApp</option>
+                        <option value="gmail">Email / Gmail</option>
+                        <option value="manual_upload">Manual PO Upload</option>
+                      </select>
+                    </div>
+                    <div class="cases-form-field">
+                      <label for="case-quote-select">Compare With Your CRM Quotation</label>
+                      <div class="cases-quote-search-wrap">
+                        <input id="case-quote-search" type="search" autocomplete="off" placeholder="Search quote no (e.g. QT-QA-31), customer, or company..." aria-label="Search CRM Quotation" />
+                        <div id="case-quote-dropdown" class="cases-quote-dropdown" hidden></div>
+                      </div>
+                      <select id="case-quote-select" aria-label="Select CRM Quotation">
+                        <option value="">Auto-detect from message or PDF...</option>
+                      </select>
+                      <input id="case-quote-id" name="quote_id" type="hidden" value="" />
+                    </div>
+
+                    <div id="case-sample-bar" class="cases-sample-bar" hidden>
+                      <div class="hint" style="margin: 0 0 6px 0;">Need a sample PDF for <strong id="case-sample-quote-label">selected quote</strong>?</div>
+                      <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                        <button type="button" id="case-dl-mismatch" class="secondary-btn" style="font-size: 11.5px; padding: 5px 9px;">Download Mismatch PO PDF</button>
+                        <button type="button" id="case-dl-ready" class="secondary-btn" style="font-size: 11.5px; padding: 5px 9px;">Download Ready PO PDF</button>
+                      </div>
+                    </div>
+
+                    <div class="cases-form-row">
+                      <div>
+                        <label for="case-sender-name">Customer Name</label>
+                        <input id="case-sender-name" name="sender_name" type="text" placeholder="Optional if Quote picked" />
+                      </div>
+                      <div>
+                        <label for="case-sender-handle">Phone or Email</label>
+                        <input id="case-sender-handle" name="sender_handle" type="text" placeholder="+91... or email" />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label for="case-text">Customer Message or PO Summary</label>
+                      <textarea id="case-text" name="text" rows="3" placeholder="Paste customer WhatsApp/Email note (e.g. Please process PO against our quotation)..."></textarea>
+                    </div>
+
+                    <div>
+                      <label for="case-pdf-file">Attach Customer PO PDF (Optional)</label>
+                      <input id="case-pdf-file" name="file" type="file" accept=".pdf,application/pdf" />
+                    </div>
+
+                    <div class="cases-form-actions">
+                      <button type="submit" id="case-submit-btn" class="primary-btn">Check &amp; Compare Now</button>
+                      <span id="case-form-status" class="hint"></span>
+                    </div>
+                  </form>
+                </div>
+              </div>
+
+              <div class="crm-card">
+                <div class="crm-card-header">
+                  <h2 class="crm-card-title">Checked Cases</h2>
+                  <button type="button" id="cases-refresh-btn" class="secondary-btn" style="padding: 5px 10px; font-size: 12px;">Refresh</button>
+                </div>
+                <div class="crm-card-body">
+                  <div class="cases-filter-bar">
+                    <div class="cases-filter-pills" id="cases-filter-pills">
+                      <button type="button" class="is-active" data-case-filter="all">All</button>
+                      <button type="button" data-case-filter="blocked">Blocked</button>
+                      <button type="button" data-case-filter="needs_review">Needs Review</button>
+                      <button type="button" data-case-filter="ready">Ready</button>
+                    </div>
+                    <div class="ws-filter-controls">
+                      <select id="cases-channel-filter" class="ws-select-sm" aria-label="Filter cases by channel" style="flex:1;min-width:120px;">
+                        <option value="all">All Channels</option>
+                        <option value="whatsapp">WhatsApp</option>
+                        <option value="gmail">Email / Gmail</option>
+                        <option value="manual_upload">Manual PO Upload</option>
+                      </select>
+                      <select id="cases-stage-filter" class="ws-select-sm" aria-label="Filter cases by workflow step" style="flex:1;min-width:130px;">
+                        <option value="all">All Steps</option>
+                        <option value="check_only">PO Check Only</option>
+                        <option value="waiting_approval">Waiting Approval</option>
+                        <option value="handoff">Order / Handoff</option>
+                        <option value="completed">Completed</option>
+                      </select>
+                    </div>
+                    <input id="cases-search" type="search" placeholder="Search PO, customer, quote..." />
+                  </div>
+                  <div id="cases-list" class="cases-list">
+                    <p class="empty">No business cases checked yet. Select a quotation or upload a PO above to begin.</p>
+                  </div>
+                  <div id="cases-pagination" class="alog-pagination" hidden></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="cases-right-col">
+              <div class="crm-card" id="case-detail-pane">
+                <div class="crm-card-body">
+                  <p class="empty">Step 2: Click any checked case on the left (or submit a new Customer PO) to see the live CRM quotation comparison, blockers, and readiness report here.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>

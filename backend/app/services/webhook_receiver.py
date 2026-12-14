@@ -1,0 +1,245 @@
+"""Reliable CRM event ingestion, HMAC verification, deduplication, and loop protection."""
+
+from __future__ import annotations
+
+import hashlib
+import hmac
+import secrets
+import time
+from datetime import UTC, datetime
+from typing import Any
+
+from fastapi import HTTPException
+from pymongo.errors import DuplicateKeyError
+
+from app.core.config import get_settings
+from app.core.db import store
+from app.services.change_impact import apply_change_impact_for_quote
+from app.services.crm_auth import _utc_now
+
+
+def _utc_iso() -> str:
+    return datetime.now(UTC).isoformat()
+
+
+def verify_webhook_signature(
+    raw_body: bytes,
+    timestamp_header: str | None,
+    signature_header: str | None,
+    *,
+    max_age_seconds: int = 300,
+) -> int:
+    """Validate HMAC-SHA256 webhook signature and replay-window timestamp."""
+    if not timestamp_header or not signature_header:
+        raise HTTPException(status_code=401, detail="Missing webhook signature or timestamp header.")
+
+    try:
+        ts = int(str(timestamp_header).strip())
+    except ValueError as exc:
+        raise HTTPException(status_code=401, detail="Invalid webhook timestamp header.") from exc
+
+    now_ts = int(time.time())
+    if ts < now_ts - max_age_seconds or ts > now_ts + 60:
+        raise HTTPException(status_code=401, detail="Stale or future webhook timestamp rejected.")
+
+    settings = get_settings()
+    secret = (settings.webhook_hmac_secret or settings.internal_service_key).encode()
+    signed_payload = f"{ts}.".encode() + raw_body
+    expected_hex = hmac.new(secret, signed_payload, hashlib.sha256).hexdigest()
+    expected_sig = f"sha256={expected_hex}"
+    provided = str(signature_header).strip()
+
+    if not secrets.compare_digest(provided, expected_sig):
+        raise HTTPException(status_code=401, detail="Invalid webhook HMAC signature.")
+    return ts
+
+
+def _safe_int(val: Any, default: int = 0) -> int:
+    try:
+        return int(val)
+    except (TypeError, ValueError):
+        return default
+
+
+def _handle_control_event(event: dict[str, Any], company_id: int) -> None:
+    event_type = str(event.get("type") or "")
+    entity = event.get("entity") if isinstance(event.get("entity"), dict) else {}
+    if event_type == "access.revoked":
+        uid = _safe_int(entity.get("id"), 0)
+        filt: dict[str, Any] = {"company_id": company_id}
+        if uid > 0:
+            filt["crm_user_id"] = uid
+        store.workspace_sessions.update_many(filt, {"$set": {"revoked_at": _utc_now()}})
+
+
+def _upsert_case_for_event(event: dict[str, Any], company_id: int) -> str:
+    entity = event.get("entity") if isinstance(event.get("entity"), dict) else {}
+    entity_type = str(entity.get("type") or "lead")
+    entity_id = _safe_int(entity.get("id"), 0)
+    entity_version = _safe_int(entity.get("version"), 1)
+    event_id = str(event.get("event_id") or "")
+    event_type = str(event.get("type") or "entity.updated")
+    now = _utc_iso()
+
+    existing_case = None
+    if entity_id > 0:
+        existing_case = store.business_cases.find_one(
+            {"company_id": company_id, "entity_type": entity_type, "entity_id": entity_id}
+        )
+
+    if existing_case:
+        case_id = str(existing_case["case_id"])
+        store.business_cases.update_one(
+            {"company_id": company_id, "case_id": case_id},
+            {
+                "$set": {
+                    "last_event_id": event_id,
+                    "last_event_type": event_type,
+                    "entity_version": entity_version,
+                    "updated_at": now,
+                }
+            },
+        )
+    else:
+        case_id = f"case_{secrets.token_hex(6)}"
+        store.business_cases.insert_one(
+            {
+                "case_id": case_id,
+                "company_id": company_id,
+                "entity_type": entity_type,
+                "entity_id": entity_id,
+                "entity_version": entity_version,
+                "status": "received",
+                "title": f"{entity_type.title()} #{entity_id}" if entity_id else event_type,
+                "last_event_id": event_id,
+                "last_event_type": event_type,
+                "created_at": now,
+                "updated_at": now,
+            }
+        )
+
+    store.case_evidence.insert_one(
+        {
+            "evidence_id": f"ev_{secrets.token_hex(6)}",
+            "company_id": company_id,
+            "case_id": case_id,
+            "source_type": "crm_event",
+            "source_ref": event_id,
+            "event_type": event_type,
+            "payload": event,
+            "created_at": now,
+        }
+    )
+    return case_id
+
+
+def ingest_crm_event(event: dict[str, Any]) -> dict[str, Any]:
+    """
+    Durably process a CRM domain event once per (company_id, event_id).
+    ACKs `event_receipts` ONLY after case + evidence storage succeeds.
+    """
+    try:
+        company_id = int(event.get("company_id") or 0)
+    except (TypeError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail="Event requires numeric company_id.") from exc
+    event_id = str(event.get("event_id") or "").strip()
+    if company_id <= 0 or not event_id:
+        raise HTTPException(status_code=422, detail="Event requires valid company_id and event_id.")
+
+    origin = str(event.get("origin") or "crm").strip().lower()
+    causation_id = str(event.get("causation_id") or "").strip()
+
+    existing = store.event_receipts.find_one({"company_id": company_id, "event_id": event_id})
+    if existing and existing.get("status") in {"processed", "ignored_loop"}:
+        return {
+            "accepted": True,
+            "deduplicated": True,
+            "ignored_loop": existing.get("status") == "ignored_loop",
+            "event_id": event_id,
+            "case_id": existing.get("case_id"),
+        }
+
+    # Loop protection: ignore Wesal-originated echoes or already-handled causation IDs
+    if origin == "wesal" or (
+        causation_id and store.event_receipts.find_one({"company_id": company_id, "event_id": causation_id})
+    ):
+        try:
+            store.event_receipts.insert_one(
+                {
+                    "company_id": company_id,
+                    "event_id": event_id,
+                    "event_type": str(event.get("type") or ""),
+                    "origin": origin,
+                    "causation_id": causation_id or None,
+                    "status": "ignored_loop",
+                    "case_id": None,
+                    "received_at": _utc_iso(),
+                    "acked_at": _utc_iso(),
+                }
+            )
+        except DuplicateKeyError:
+            pass
+        return {
+            "accepted": True,
+            "deduplicated": False,
+            "ignored_loop": True,
+            "event_id": event_id,
+            "case_id": None,
+        }
+
+    if not existing:
+        try:
+            store.event_receipts.insert_one(
+                {
+                    "company_id": company_id,
+                    "event_id": event_id,
+                    "event_type": str(event.get("type") or ""),
+                    "origin": origin,
+                    "causation_id": causation_id or None,
+                    "status": "processing",
+                    "case_id": None,
+                    "received_at": _utc_iso(),
+                    "acked_at": None,
+                }
+            )
+        except DuplicateKeyError:
+            dup = store.event_receipts.find_one({"company_id": company_id, "event_id": event_id})
+            return {
+                "accepted": True,
+                "deduplicated": True,
+                "ignored_loop": bool(dup and dup.get("status") == "ignored_loop"),
+                "event_id": event_id,
+                "case_id": dup.get("case_id") if dup else None,
+            }
+
+    # Execute durable state updates BEFORE acknowledging receipt
+    _handle_control_event(event, company_id)
+    event_type = str(event.get("type") or "").lower()
+    entity = event.get("entity") if isinstance(event.get("entity"), dict) else {}
+    entity_type = str(entity.get("type") or "").lower()
+    entity_id = int(entity.get("id") or 0)
+    if event_type in {"quotation.updated", "quotation.cancelled"} and entity_type == "quotation" and entity_id > 0:
+        impact = apply_change_impact_for_quote(
+            company_id=company_id,
+            quote_id=entity_id,
+            event_type=event_type,
+            changed_fields=list(event.get("changed_fields") or []),
+            event_payload=dict(event.get("payload") or {}),
+        )
+        affected = impact.get("affected_cases") or []
+        case_id = str(affected[0]) if affected else _upsert_case_for_event(event, company_id)
+    else:
+        case_id = _upsert_case_for_event(event, company_id)
+
+    store.event_receipts.update_one(
+        {"company_id": company_id, "event_id": event_id},
+        {"$set": {"status": "processed", "case_id": case_id, "acked_at": _utc_iso()}},
+    )
+
+    return {
+        "accepted": True,
+        "deduplicated": False,
+        "ignored_loop": False,
+        "event_id": event_id,
+        "case_id": case_id,
+    }

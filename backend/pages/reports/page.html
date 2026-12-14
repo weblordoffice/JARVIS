@@ -1,86 +1,756 @@
-<section class="panel core" id="core">
-          <div class="dash-top">
+        <!-- REFERRAL, TRAINING TRACKING & SUNDAY EXECUTIVE REPORTS -->
+        <section class="panel extra" id="reports">
+          <!-- Native CRM Page Breadcrumb Header -->
+          <div class="page-breadcrumb" style="margin-bottom: 12px;">
             <div>
-              <div class="label">MAIN DASHBOARD</div>
-              <h1>Welcome back, <span id="welcome-name">Admin</span></h1>
-              <p class="hint" id="brief"></p>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <h1 class="page-title">Referrals, Training &amp; Sunday Reports</h1>
+                <span class="crm-pill is-success" id="rep-sunday-pill" style="font-size:11px;"><i class="far fa-clock"></i> Sunday Auto-Summary ON</span>
+              </div>
+              <p class="hint" style="margin:2px 0 0 0;">All-in-one weekly tracking sheet for Referrals Given vs Received, Inactive Members, Missed Trainings &amp; AI Sunday Executive Reports.</p>
             </div>
-            <div class="dash-mode">
-              <div class="label">AI MODE</div>
-              <strong id="mode" class="value">—</strong>
-              <div class="hint">Uptime <span id="uptime">—</span></div>
-              <p class="hint" id="assist-line"></p>
+            <div class="breadcrumb-trail" style="gap:8px;flex-wrap:wrap;">
+              <span>Daily Workspace</span>
+              <span>/</span>
+              <strong>Referrals &amp; Reports</strong>
+              <button type="button" id="rep-xlsx-btn" class="secondary-btn ap-btn-sm" title="Download 4-tab Excel workbook"><i class="fas fa-file-excel"></i> Export Workbook (.xlsx)</button>
+              <button type="button" id="rep-settings-btn" class="secondary-btn ap-btn-sm" title="Configure Sunday schedule and inactive threshold"><i class="fas fa-cog"></i> Sunday Settings</button>
+              <button type="button" id="rep-log-trn-btn" class="secondary-btn ap-btn-sm"><i class="fas fa-graduation-cap"></i> + Log Training</button>
+              <button type="button" id="rep-log-ref-btn" class="primary-btn ap-btn-sm"><i class="fas fa-handshake"></i> + Log Referral</button>
             </div>
           </div>
-          <div class="tiles">
-            <a class="tile t-blue" href="/admin/inbox" data-jump="inbox">Inbox<small>Gmail, WhatsApp, alerts</small></a>
-            <a class="tile t-green" href="/admin/approval" data-jump="approval">Approval<small>Pending replies</small></a>
-            <a class="tile t-orange" href="/admin/people" data-jump="people">Contacts<small>Who can get a reply</small></a>
-            <a class="tile t-green" href="/admin/leads" data-jump="leads">Leads<small>Real enquiries only</small></a>
-            <a class="tile t-cyan" href="/admin/work" data-jump="work">Work<small>Clients, tasks, meetings</small></a>
-            <a class="tile t-red" href="/admin/rules" data-jump="rules">Automation<small>If / then rules</small></a>
-            <a class="tile t-indigo" href="/admin/channels" data-jump="channels">Gmail & WhatsApp<small>Connection status</small></a>
-            <a class="tile t-cyan" href="/admin/brain" data-jump="brain">AI Brain<small>Prompt and memory</small></a>
-            <a class="tile t-amber" href="/admin/security" data-jump="security">Security<small>Session and stop</small></a>
-            <a class="tile t-teal" href="/admin/devices" data-jump="devices">Devices<small>Phone and this page</small></a>
-            <a class="tile t-blue" href="/admin/health" data-jump="health">Health<small>API and uptime</small></a>
-            <a class="tile t-green" href="/admin/desk" data-jump="desk">Desk<small>Talk to JARVIS</small></a>
-          </div>
-          <div class="dash-cards">
-            <article class="metric"><span>Total messages</span><strong id="in-log">—</strong><small>Logged in the inbox</small></article>
-            <article class="metric"><span>WhatsApp</span><strong id="dash-whatsapp">—</strong><small>Logged chats</small></article>
-            <article class="metric"><span>Gmail</span><strong id="dash-gmail">—</strong><small>Logged mail</small></article>
-            <article class="metric"><span>Active contacts</span><strong id="dash-contacts">—</strong><small>Allowed to receive a reply</small></article>
-            <article class="metric"><span>AI activity</span><strong id="handled">—</strong><small>Replies handled</small></article>
-          </div>
-          <div class="dash-split">
-            <div class="metric-block">
-              <div class="label">INBOX NOW</div>
-              <div id="buckets"></div>
-              <div id="mix" class="mix"></div>
+
+          <!-- CRM Executive Hero Banner -->
+          <div class="dash-hero pitch-hero-banner" style="margin-bottom: 14px;">
+            <div class="dash-hero-main">
+              <div class="hero-badge-date">
+                <span class="hero-badge-dot"></span>
+                <span>Weekly Sheet &amp; Executive Digest &middot; <strong id="rep-hero-week">This Week</strong></span>
+              </div>
+              <h1>Referrals, Member Activity &amp; Sunday Reports</h1>
+              <p class="hint">Skip manual Excel spreadsheets! Partner referrals from Gmail &amp; WhatsApp sync here automatically, inactive members and missed trainings get flagged early, and Wesal.ai summarizes Meetings, Follow-ups, Referrals &amp; Revenue every Sunday.</p>
             </div>
-            <div class="metric-block assist">
-              <img src="/login-art.jpg?v=2" alt="" />
-              <div>
-                <div class="label">ASSISTANT</div>
-                <h2 id="title">JARVIS</h2>
-                <p class="hint">Tap to speak opens the desk. Gmail and WhatsApp are not connected, so nothing is sent from those apps.</p>
+            <div class="dash-hero-right">
+              <div class="dash-mode-box pitch-hero-status-box">
+                <div class="label">Sunday 24x7 Auto-Report</div>
+                <strong id="rep-hero-sched" class="value" style="font-size:14px;">Sundays at 8:00 PM</strong>
+                <div class="hint" style="margin-top:3px;"><span id="rep-hero-inactive-note">Monitoring inactive members &amp; trainings</span></div>
+              </div>
+              <button type="button" id="rep-gen-sunday-btn" class="hero-btn hero-btn-primary"><i class="fas fa-magic"></i> Generate Sunday Summary Now</button>
+            </div>
+          </div>
+
+          <!-- Plain-Language Guide -->
+          <details class="page-guide-box" open style="margin-bottom: 14px;">
+            <summary>
+              <span><i class="fas fa-compass" style="color:#0284C7;margin-right:6px;"></i>How This Page Works (Simple 3-Step Guide)</span>
+              <span class="page-guide-pill">Easy Guide</span>
+            </summary>
+            <div class="page-guide-body">
+              <p><strong>No spreadsheet setup needed:</strong> Everything updates from your CRM workspace automatically. Switch between the 4 tabs below based on what you want to review today:</p>
+              <div class="page-guide-steps">
+                <span class="page-guide-step"><strong>Tab 1 &middot; Sunday Summary:</strong> AI compiles 1 weekly briefing covering Meetings, Pending Follow-Ups, Referrals, Inactive Alerts &amp; Revenue &mdash; share to WhatsApp or Email in 1 click.</span>
+                <span class="page-guide-step"><strong>Tab 2 &middot; Referral Sheet:</strong> See every referral <em>Given vs Received</em> (AI Inbox referrals auto-sync here!). Update deal stage or ₹ value inline.</span>
+                <span class="page-guide-step"><strong>Tab 3 &middot; Members &amp; Training:</strong> Quickly spot <em>Inactive Members</em> and <em>Missed Trainings</em>, then click <code>+ Ref</code> or <code>+ Trn</code> right on their row to take action.</span>
+              </div>
+            </div>
+          </details>
+
+          <!-- Top 4 Executive KPI Cards -->
+          <div class="org-kpi-strip fu-compact-kpis" style="margin-bottom: 14px;">
+            <article class="kpi-card card-blue">
+              <div class="kpi-header">
+                <span class="kpi-title">Referrals (Given / Recv)</span>
+                <span class="kpi-icon-box"><i class="fas fa-handshake"></i></span>
+              </div>
+              <div class="kpi-value" id="rep-trk-ref-ratio">0 / 0</div>
+              <div class="kpi-footer"><span id="rep-trk-ref-sub">0 closed won deals</span></div>
+            </article>
+            <article class="kpi-card card-amber">
+              <div class="kpi-header">
+                <span class="kpi-title">Inactive / Missed</span>
+                <span class="kpi-icon-box"><i class="fas fa-user-clock"></i></span>
+              </div>
+              <div class="kpi-value" id="rep-trk-inactive">0 / 0</div>
+              <div class="kpi-footer"><span id="rep-trk-inactive-sub">Inactive members / missed trainings</span></div>
+            </article>
+            <article class="kpi-card card-purple">
+              <div class="kpi-header">
+                <span class="kpi-title">Meetings &amp; Follow-Ups</span>
+                <span class="kpi-icon-box"><i class="far fa-calendar-check"></i></span>
+              </div>
+              <div class="kpi-value" id="rep-trk-meetings">0 / 0</div>
+              <div class="kpi-footer"><span id="rep-trk-meetings-sub">Meetings total / pending follow-ups</span></div>
+            </article>
+            <article class="kpi-card card-green">
+              <div class="kpi-header">
+                <span class="kpi-title">Tracked Revenue</span>
+                <span class="kpi-icon-box"><i class="fas fa-rupee-sign"></i></span>
+              </div>
+              <div class="kpi-value" id="rep-trk-revenue">&#8377;0</div>
+              <div class="kpi-footer"><span id="rep-trk-revenue-sub">Referrals + CRM PIs &amp; Orders</span></div>
+            </article>
+          </div>
+
+          <!-- 4 Clean Workspace Tabs -->
+          <div class="crm-toolbar-card fu-toolbar-card" style="margin-bottom: 14px;">
+            <div class="fu-toolbar-top">
+              <div class="fu-view-switcher" id="rep-main-tabs" role="tablist" aria-label="Reports workspace sections">
+                <button type="button" class="fu-view-tab is-active" data-rep-tab="sunday" role="tab" aria-selected="true">
+                  <i class="fas fa-newspaper"></i> Sunday Executive Summary
+                </button>
+                <button type="button" class="fu-view-tab" data-rep-tab="referrals" role="tab" aria-selected="false">
+                  <i class="fas fa-exchange-alt"></i> Referral Sheet (<span id="rep-tab-ref-cnt">0</span>)
+                </button>
+                <button type="button" class="fu-view-tab" data-rep-tab="training" role="tab" aria-selected="false">
+                  <i class="fas fa-graduation-cap"></i> Members &amp; Training (<span id="rep-tab-mem-cnt">0</span>)
+                </button>
+                <button type="button" class="fu-view-tab" data-rep-tab="analytics" role="tab" aria-selected="false">
+                  <i class="fas fa-chart-bar"></i> CRM Analytics &amp; Feed
+                </button>
               </div>
             </div>
           </div>
-          <div class="home-low">
-            <div class="metric-block">
-              <div class="label">RECENT MESSAGES</div>
-              <div id="dash-activity" class="stack"></div>
-              <p class="rule">Sirf approved contacts ko reply. Operational contacts chup rahenge.</p>
+
+          <!-- PANE 1 (DEFAULT): SUNDAY EXECUTIVE SUMMARY + FULL CRM ARCHIVE TABLE -->
+          <div id="rep-pane-sunday" class="rep-tab-pane">
+            <!-- Live SSE Generation Progress -->
+            <div id="rep-sunday-progress" class="email-sync-progress-card is-syncing" hidden style="margin-bottom:14px;" aria-live="polite">
+              <div class="email-sync-head">
+                <div class="email-sync-title-wrap">
+                  <span class="email-sync-dot"></span>
+                  <span id="rep-prog-title">Preparing Sunday Executive Summary...</span>
+                  <span class="email-sync-mode-badge" id="rep-prog-pct">20%</span>
+                </div>
+              </div>
+              <div class="email-sync-track"><div class="email-sync-fill" id="rep-prog-fill" style="width:20%;"></div></div>
+              <div class="email-sync-foot">
+                <span class="email-sync-detail" id="rep-prog-detail">Collecting meetings, follow-ups, referrals &amp; revenue...</span>
+                <div class="email-sync-steps" id="rep-prog-steps">
+                  <span class="email-sync-step is-active" data-rep-step="collect">1. Collect Data</span>
+                  <span class="email-sync-step" data-rep-step="referrals">2. Referrals &amp; Training</span>
+                  <span class="email-sync-step" data-rep-step="ai_summarize">3. AI Summary</span>
+                  <span class="email-sync-step" data-rep-step="done">4. Ready</span>
+                </div>
+              </div>
             </div>
-            <div class="metric-block">
-              <div class="label">QUICK ACTIONS</div>
-              <div class="jumps">
-                <a href="/admin/inbox" data-jump="inbox">Quick message</a>
-                <a href="/admin/people" data-jump="people">Manage contacts</a>
-                <a href="/admin/rules" data-jump="rules">Create rule</a>
-                <a href="/admin/reports" data-jump="reports">View reports</a>
-                <a href="/admin/approval" data-jump="approval">Approval</a>
-                <a href="/admin/stop" data-jump="stop">Emergency stop</a>
+
+            <!-- Executive Brief Card (Clean 2-Col Internal: Left Highlights + Right Full Report) -->
+            <div class="pitch-card" style="margin-bottom: 16px;">
+              <div class="pitch-card-head">
+                <div>
+                  <h2 class="crm-card-title" style="margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <span>Latest Sunday Executive Summary</span>
+                    <span id="rep-sunday-week-badge" class="crm-pill is-info" hidden>Week</span>
+                    <span id="rep-sunday-source-badge" class="crm-pill" hidden>Manual</span>
+                  </h2>
+                  <p class="hint" style="margin:2px 0 0;">Every Sunday (or whenever you click Generate above), AI summarizes all 5 core business areas below.</p>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button type="button" id="rep-sunday-copy-btn" class="secondary-btn ap-btn-sm" disabled><i class="far fa-copy"></i> Copy</button>
+                  <button type="button" id="rep-sunday-print-btn" class="secondary-btn ap-btn-sm" disabled><i class="fas fa-print"></i> Print / PDF</button>
+                  <button type="button" id="rep-sunday-em-btn" class="secondary-btn ap-btn-sm" disabled><i class="far fa-envelope" style="color:#DC2626;"></i> Email</button>
+                  <button type="button" id="rep-sunday-wa-btn" class="fu-wa-send-btn" style="padding:5px 10px;font-size:12px;" disabled><i class="fab fa-whatsapp"></i> Send WhatsApp</button>
+                </div>
               </div>
-              <div class="label" style="margin-top:14px">TODAY</div>
-              <div class="quick-stats">
-                <div><span>Pending</span><strong id="dash-pending">—</strong></div>
-                <div><span>Replied</span><strong id="stat-replied">—</strong></div>
-                <div><span>Held</span><strong id="stat-held">—</strong></div>
-                <div><span>Skipped</span><strong id="stat-skipped">—</strong></div>
+
+              <div class="crm-lead-form-guide" style="margin:0;">
+                <i class="fas fa-info-circle" style="color:#0284C7;"></i>
+                <span><strong>What this Sunday Report covers:</strong> (1) Meetings &amp; 1-2-1s held, (2) Pending Follow-ups due, (3) Referrals Given vs Received + Inactive/Missed alerts, (4) Tracked Revenue &amp; CRM PIs/Orders, and (5) Monday Top 3 Priorities.</span>
+              </div>
+
+              <div class="rep-sunday-split">
+                <div>
+                  <div class="sla-section-title" style="margin-bottom:8px;">Key Highlights at a Glance</div>
+                  <div id="rep-sunday-highlights" class="rep-highlights-list">
+                    <div class="rep-highlight-item"><i class="fas fa-sparkles"></i><span>Click <strong>Generate Sunday Summary Now</strong> above to build this week's live bullet highlights.</span></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="sla-section-title" style="margin-bottom:8px;">Share-Ready Sunday Message</div>
+                  <pre id="rep-sunday-pre" class="digest-pre" style="min-height:220px;margin:0;">Click "Generate Sunday Summary Now" above to compile your live executive report across all CRM &amp; Wesal modules.</pre>
+                </div>
               </div>
             </div>
-            <div class="metric-block">
-              <div class="label">SYSTEM STATUS</div>
-              <div class="sys-list">
-                <div><span>Backend</span><b id="sys-backend">Checking</b></div>
-                <div><span>Emergency stop</span><b id="sys-stop">—</b></div>
-                <div><span>Gmail</span><b>Not connected</b></div>
-                <div><span>WhatsApp</span><b>Not connected</b></div>
+
+            <!-- Full-Width Sunday Report Archive (CRM Table + Scroll + Pagination) -->
+            <div class="pitch-card">
+              <div class="pitch-card-head">
+                <div>
+                  <h2 class="crm-card-title" style="margin:0;">Sunday Report Archive</h2>
+                  <p class="hint" style="margin:2px 0 0;">Both manual reports and automated Sunday evening snapshots are saved here. Click the eye icon to load any report, or share directly.</p>
+                </div>
               </div>
-              <p class="hint" id="dash-sync"></p>
+              <div class="crm-ent-scroll">
+                <table class="crm-ent-table" id="rep-sunday-archive-table">
+                  <thead>
+                    <tr>
+                      <th>Week Cycle</th>
+                      <th>Generated By</th>
+                      <th>Meetings &amp; 1-2-1s</th>
+                      <th>Referrals (G / R)</th>
+                      <th>Tracked Revenue</th>
+                      <th>Created On</th>
+                      <th style="text-align:right;">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rep-sunday-history-body">
+                    <tr><td colspan="7" class="hint" style="padding:24px;text-align:center;">No Sunday reports saved yet. Click Generate Sunday Summary Now above.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div id="rep-sunday-pagination" class="alog-pagination" hidden></div>
+            </div>
+          </div>
+
+          <!-- PANE 2: REFERRAL TRACKING SHEET (CRM ENTERPRISE TABLE + CARDS + FILTERS + SCROLL + PAGINATION) -->
+          <div id="rep-pane-referrals" class="rep-tab-pane" hidden>
+            <div class="pitch-card">
+              <div class="pitch-card-head">
+                <div>
+                  <h2 class="crm-card-title" style="margin:0;">Referral Tracking Sheet (Given vs Received)</h2>
+                  <p class="hint" style="margin:2px 0 0;">Every referral your team shares with partners or receives from BNI/partner groups &amp; AI Inbox.</p>
+                </div>
+              </div>
+
+              <div class="crm-lead-form-guide" style="margin:0;">
+                <i class="fas fa-lightbulb" style="color:#D97706;"></i>
+                <span><strong>How to use this sheet:</strong> Partner referrals detected in Gmail or WhatsApp appear automatically as <strong>Received &darr;</strong>. Use the inline <strong>Stage</strong> dropdown to move deals to <em>Quoted / Won</em>, or click the <i class="far fa-edit"></i> button to add ₹ deal value or CRM Lead #.</span>
+              </div>
+
+              <div class="crm-toolbar-card fu-toolbar-card" style="padding:10px 12px;box-shadow:none;background:#F8FAFC;">
+                <div class="fu-toolbar-top">
+                  <div class="fu-view-switcher" id="rep-ref-view-switcher" role="tablist">
+                    <button type="button" class="fu-view-tab is-active" data-ref-view="table"><i class="fas fa-table"></i> CRM Table View</button>
+                    <button type="button" class="fu-view-tab" data-ref-view="cards"><i class="fas fa-th-large"></i> Cards View</button>
+                  </div>
+
+                  <div class="fu-toolbar-right-controls">
+                    <select id="rep-ref-stage-filter" class="ws-select-sm ap-filter-select" aria-label="Filter referral stage">
+                      <option value="all">All Stages</option>
+                      <option value="pending">Pending Intro</option>
+                      <option value="contacted">Contacted</option>
+                      <option value="quoted">Quoted</option>
+                      <option value="won">Closed Won</option>
+                      <option value="lost">Closed Lost</option>
+                    </select>
+                    <input id="rep-ref-search" class="search fu-toolbar-search" type="search" placeholder="Search partner, prospect, group, lead..." />
+                  </div>
+                </div>
+
+                <div class="fu-filter-pills-row" id="rep-ref-dir-filters" style="margin-top:8px;">
+                  <span class="crm-toolbar-label">Direction:</span>
+                  <button type="button" data-ref-dir="all" class="crm-stage-pill on">All (<span id="rep-ref-cnt-all">0</span>)</button>
+                  <button type="button" data-ref-dir="given" class="crm-stage-pill">Referrals Given (<span id="rep-ref-cnt-given">0</span>)</button>
+                  <button type="button" data-ref-dir="received" class="crm-stage-pill">Referrals Received (<span id="rep-ref-cnt-recv">0</span>)</button>
+                </div>
+              </div>
+
+              <div id="rep-ref-table-wrap" class="crm-ent-scroll">
+                <table class="crm-ent-table" id="rep-ref-table">
+                  <thead>
+                    <tr>
+                      <th>Week &amp; Source</th>
+                      <th>Direction</th>
+                      <th>Member &amp; Partner / Group</th>
+                      <th>Prospect / Client</th>
+                      <th>Value &amp; Lead #</th>
+                      <th>Deal Stage</th>
+                      <th style="text-align:right;">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rep-ref-tbody">
+                    <tr><td colspan="7" class="hint" style="padding:24px;text-align:center;">Loading referral tracking sheet...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div id="rep-ref-cards" class="pitch-history-grid" hidden></div>
+
+              <div id="rep-ref-pagination" class="alog-pagination" hidden></div>
+            </div>
+          </div>
+
+          <!-- PANE 3: MEMBERS ACTIVITY SCORECARD & TRAINING TRACKER -->
+          <div id="rep-pane-training" class="rep-tab-pane" hidden>
+            <div id="rep-inactive-alert" class="crm-lead-form-guide" style="margin-bottom:14px;" hidden></div>
+
+            <div class="pitch-card" style="margin-bottom:16px;">
+              <div class="crm-toolbar-card fu-toolbar-card" style="padding:10px 12px;box-shadow:none;background:#F8FAFC;">
+                <div class="fu-toolbar-top">
+                  <div>
+                    <h2 class="crm-card-title" style="margin:0;">Member Referral &amp; Activity Scorecard</h2>
+                    <p class="hint" style="margin:2px 0 0;">Live tally per member/partner: Referrals Given vs Received, Won Revenue, 1-2-1s, 30s Pitches &amp; Trainings.</p>
+                  </div>
+                  <div class="fu-toolbar-right-controls">
+                    <div class="fu-filter-pills-row" id="rep-sc-filters" style="margin:0;">
+                      <button type="button" data-sc-filter="all" class="crm-stage-pill on">All (<span id="rep-sc-cnt-all">0</span>)</button>
+                      <button type="button" data-sc-filter="Inactive" class="crm-stage-pill">Inactive (<span id="rep-sc-cnt-inact">0</span>)</button>
+                      <button type="button" data-sc-filter="At Risk" class="crm-stage-pill">At Risk (<span id="rep-sc-cnt-risk">0</span>)</button>
+                      <button type="button" data-sc-filter="Active" class="crm-stage-pill">Active (<span id="rep-sc-cnt-act">0</span>)</button>
+                    </div>
+                    <input id="rep-sc-search" class="search fu-toolbar-search" type="search" placeholder="Search member or profession..." />
+                  </div>
+                </div>
+              </div>
+
+              <div class="crm-lead-form-guide" style="margin:0;">
+                <i class="fas fa-user-check" style="color:#0284C7;"></i>
+                <span><strong>Status Guide:</strong> <span class="crm-pill is-ok">Active</span> = recent referrals, meetings, pitches, or trainings. <span class="crm-pill is-warn">At Risk</span> = 0 referrals given &amp; missed trainings &gt; attended. <span class="crm-pill is-danger">Inactive</span> = no logged activity in your inactivity window (adjust days in <em>Sunday Settings</em>).</span>
+              </div>
+
+              <div class="crm-ent-scroll">
+                <table class="crm-ent-table" id="rep-scorecard-table">
+                  <thead>
+                    <tr>
+                      <th>Member / Partner</th>
+                      <th>Role / Profession</th>
+                      <th>Given vs Recv</th>
+                      <th>Won &amp; Revenue</th>
+                      <th>1-2-1s &amp; Pitches</th>
+                      <th>Trainings (Att / Missed)</th>
+                      <th>Activity Status</th>
+                      <th style="text-align:right;">Quick Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rep-scorecard-body">
+                    <tr><td colspan="8" class="hint" style="padding:20px;text-align:center;">Loading member scorecard...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div id="rep-sc-pagination" class="alog-pagination" hidden></div>
+            </div>
+
+            <div class="pitch-card">
+              <div class="crm-toolbar-card fu-toolbar-card" style="padding:10px 12px;box-shadow:none;background:#F8FAFC;">
+                <div class="fu-toolbar-top">
+                  <div>
+                    <h2 class="crm-card-title" style="margin:0;">Training &amp; Attendance Tracker</h2>
+                    <p class="hint" style="margin:2px 0 0;">Record workshops &amp; orientation sessions, spot missed trainings immediately, and toggle attendance in 1 click.</p>
+                  </div>
+                  <div class="fu-toolbar-right-controls">
+                    <div class="fu-filter-pills-row" id="rep-trn-filters" style="margin:0;">
+                      <button type="button" data-trn-filter="all" class="crm-stage-pill on">All (<span id="rep-trn-cnt-all">0</span>)</button>
+                      <button type="button" data-trn-filter="missed" class="crm-stage-pill">Missed (<span id="rep-trn-cnt-missed">0</span>)</button>
+                      <button type="button" data-trn-filter="attended" class="crm-stage-pill">Attended (<span id="rep-trn-cnt-att">0</span>)</button>
+                    </div>
+                    <input id="rep-trn-search" class="search fu-toolbar-search" type="search" placeholder="Search member, training, trainer..." />
+                  </div>
+                </div>
+              </div>
+
+              <div class="crm-lead-form-guide" style="margin:0;">
+                <i class="fas fa-graduation-cap" style="color:#4F46E5;"></i>
+                <span><strong>Tip:</strong> Click <strong>Mark Attended</strong> or <strong>Mark Missed</strong> anytime to update attendance &amp; training credits live. Use <em>+ Log Training</em> above with 1-click workshop presets.</span>
+              </div>
+
+              <div class="crm-ent-scroll">
+                <table class="crm-ent-table" id="rep-trn-table">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Training Session &amp; Category</th>
+                      <th>Member</th>
+                      <th>Credits</th>
+                      <th>Attendance</th>
+                      <th style="text-align:right;">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rep-trn-tbody">
+                    <tr><td colspan="6" class="hint" style="padding:20px;text-align:center;">No training records logged yet. Click + Log Training above.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div id="rep-trn-pagination" class="alog-pagination" hidden></div>
+            </div>
+          </div>
+
+          <!-- PANE 4: PRESERVED CRM ANALYTICS, MORNING DIGEST & ACTIVITY FEED -->
+          <div id="rep-pane-analytics" class="rep-tab-pane" hidden>
+            <div class="crm-lead-form-guide" style="margin-bottom:14px;">
+              <i class="fas fa-chart-pie" style="color:#0284C7;"></i>
+              <span><strong>CRM Analytics &amp; Daily Feed:</strong> Shows inbox reply safety stats, your 10:00 AM Morning Manager Digest, confirmed CRM Proforma Invoices &amp; Sales Orders, and live outbound messages.</span>
+            </div>
+
+            <div class="health-grid health-grid-3col">
+              <article class="kpi-card card-blue">
+                <div class="kpi-header"><span class="kpi-title">Total Messages</span></div>
+                <div class="kpi-value" id="rep-total">0</div>
+                <div class="kpi-footer"><span>Inbox items logged</span></div>
+              </article>
+              <article class="kpi-card card-amber">
+                <div class="kpi-header"><span class="kpi-title">Waiting for Review</span></div>
+                <div class="kpi-value" id="rep-pending">0</div>
+                <div class="kpi-footer"><span>Needs your approval</span></div>
+              </article>
+              <article class="kpi-card card-green">
+                <div class="kpi-header"><span class="kpi-title">Approved &amp; Replied</span></div>
+                <div class="kpi-value" id="rep-replied">0</div>
+                <div class="kpi-footer"><span>Sent after check</span></div>
+              </article>
+              <article class="kpi-card card-cyan">
+                <div class="kpi-header"><span class="kpi-title">Held Safely</span></div>
+                <div class="kpi-value" id="rep-held">0</div>
+                <div class="kpi-footer"><span>Unknown contacts paused</span></div>
+              </article>
+              <article class="kpi-card card-purple">
+                <div class="kpi-header"><span class="kpi-title">Skipped / Blocked</span></div>
+                <div class="kpi-value" id="rep-skipped">0</div>
+                <div class="kpi-footer"><span>Staff or ignored senders</span></div>
+              </article>
+              <article class="kpi-card card-blue">
+                <div class="kpi-header"><span class="kpi-title">Assistant Actions</span></div>
+                <div class="kpi-value" id="rep-handled">0</div>
+                <div class="kpi-footer"><span>Total questions answered</span></div>
+              </article>
+            </div>
+
+            <div class="crm-card" id="reports-digest-card" style="margin-top: 16px;">
+              <div class="crm-card-header">
+                <div>
+                  <h2 class="crm-card-title">Morning Manager Digest (10:00 AM Summary)</h2>
+                  <p class="hint" style="margin:2px 0 0 0;">Quick daily pulse honoring your company working hours and holidays</p>
+                </div>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                  <span class="crm-pill is-blue" id="digest-cal-pill">Checking Hours...</span>
+                  <button type="button" id="digest-copy-btn" class="secondary-btn myday-btn-sm">Copy Summary</button>
+                  <button type="button" id="digest-save-btn" class="primary-btn myday-btn-sm">Save Morning Digest</button>
+                </div>
+              </div>
+              <div class="crm-card-body">
+                <pre id="digest-summary-text" class="digest-pre">Loading today's summary...</pre>
+              </div>
+            </div>
+
+            <div class="crm-card" style="margin-top: 16px;">
+              <div class="crm-card-header">
+                <div>
+                  <h2 class="crm-card-title">Business Performance &amp; Real Outcomes</h2>
+                  <p class="hint" style="margin:2px 0 0 0;">Track accuracy, speed, duplicate prevention, and confirmed CRM results</p>
+                </div>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                  <button type="button" id="rep-export-csv-btn" class="primary-btn myday-btn-sm">Download Excel CSV</button>
+                  <button type="button" id="rep-print-btn" class="secondary-btn myday-btn-sm">Print Report</button>
+                  <button type="button" id="rep-refresh-metrics-btn" class="secondary-btn myday-btn-sm">Refresh Numbers</button>
+                </div>
+              </div>
+              <div class="crm-card-body">
+                <div class="kpi-grid-4col" id="metrics-kpi-grid" style="margin-bottom: 14px;">
+                  <article class="kpi-card card-blue"><div class="kpi-header"><span class="kpi-title">Matched Right Record</span></div><div class="kpi-value" id="m-kpi-linked">0%</div><div class="kpi-footer"><span id="m-kpi-linked-sub">0 of 0 cases linked</span></div></article>
+                  <article class="kpi-card card-amber"><div class="kpi-header"><span class="kpi-title">PO Details Fixed</span></div><div class="kpi-value" id="m-kpi-fixes">0</div><div class="kpi-footer"><span>Manual edits made by team</span></div></article>
+                  <article class="kpi-card card-green"><div class="kpi-header"><span class="kpi-title">Completed Deals</span></div><div class="kpi-value" id="m-kpi-comp">0</div><div class="kpi-footer"><span id="m-kpi-blocked-sub">0 currently waiting/blocked</span></div></article>
+                  <article class="kpi-card card-cyan"><div class="kpi-header"><span class="kpi-title">Typical Finish Time</span></div><div class="kpi-value" id="m-kpi-speed">&mdash;</div><div class="kpi-footer"><span>Median case completion</span></div></article>
+                  <article class="kpi-card card-purple"><div class="kpi-header"><span class="kpi-title">Approval Wait Time</span></div><div class="kpi-value" id="m-kpi-wait">&mdash;</div><div class="kpi-footer"><span>Average business wait</span></div></article>
+                  <article class="kpi-card card-green"><div class="kpi-header"><span class="kpi-title">Duplicate Incidents</span></div><div class="kpi-value" id="m-kpi-dups">0</div><div class="kpi-footer"><span id="m-kpi-dups-sub">Safely verified before retry</span></div></article>
+                  <article class="kpi-card card-blue"><div class="kpi-header"><span class="kpi-title">Team Checks / Run</span></div><div class="kpi-value" id="m-kpi-touches">0</div><div class="kpi-footer"><span>Human approvals per case</span></div></article>
+                  <article class="kpi-card card-amber"><div class="kpi-header"><span class="kpi-title">Credits / Finished Deal</span></div><div class="kpi-value" id="m-kpi-cost">0</div><div class="kpi-footer"><span id="m-kpi-quota-sub">Monthly allowance status</span></div></article>
+                </div>
+
+                <div class="crm-split-grid">
+                  <div class="sla-policy-section">
+                    <div class="sla-section-title">Confirmed CRM Outcomes <span class="hint" id="m-outcomes-note" style="text-transform:none;font-weight:500;"></span></div>
+                    <div id="m-outcomes-list" class="stack">
+                      <p class="hint">Loading confirmed CRM results...</p>
+                    </div>
+                  </div>
+                  <div class="sla-policy-section">
+                    <div class="sla-section-title">Helpful Tips for Your Team</div>
+                    <div id="m-suggestions-list" class="stack">
+                      <p class="hint">Reviewing recent activity...</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="crm-card" id="reports-crm-feed-card" style="margin-top: 16px;">
+              <div class="crm-card-header">
+                <div>
+                  <h2 class="crm-card-title">Recent CRM Customer Messages &amp; Approvals</h2>
+                  <p class="hint" style="margin: 2px 0 0 0;">Live organization dispatches and pending action approvals synced from your CRM</p>
+                </div>
+                <span class="crm-pill is-slate" id="reports-crm-count-pill">Syncing...</span>
+              </div>
+              <div class="crm-card-body">
+                <div class="crm-ent-scroll">
+                  <table class="crm-ent-table" id="reports-crm-feed-table">
+                    <thead>
+                      <tr>
+                        <th>Channel / Source</th>
+                        <th>Customer / Record</th>
+                        <th>Summary</th>
+                        <th>Status</th>
+                        <th>Time</th>
+                      </tr>
+                    </thead>
+                    <tbody id="reports-crm-feed-body">
+                      <tr><td colspan="5" class="hint" style="padding:20px;text-align:center;">Loading recent CRM messages &amp; approvals...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div id="rep-feed-pagination" class="alog-pagination" hidden></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- MODAL 1: LOG / EDIT REFERRAL -->
+          <div id="rep-ref-modal" class="work-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="rep-ref-modal-title">
+            <div class="work-modal" style="max-width:580px;">
+              <div class="work-modal-head">
+                <div>
+                  <h3 id="rep-ref-modal-title" class="crm-card-title" style="margin:0;">Log Business Referral</h3>
+                  <p class="hint" style="margin:2px 0 0;">Record a referral given to a partner or received into your business.</p>
+                </div>
+                <button type="button" id="rep-rf-close" class="secondary-btn ap-btn-sm">Close</button>
+              </div>
+              <form id="rep-ref-form" class="work-modal-body ap-modal-form thin-scroll" style="max-height:80vh;overflow-y:auto;">
+                <div class="crm-lead-form-guide" style="margin:0 0 6px 0;">
+                  <i class="fas fa-info-circle" style="color:#0284C7;"></i>
+                  <span>Pick <strong>Given</strong> when you send business to someone, or <strong>Received</strong> when someone sends a lead to you. Deal value adds straight to your weekly revenue total.</span>
+                </div>
+                <input type="hidden" id="rep-rf-id" value="" />
+                <datalist id="rep-member-datalist"></datalist>
+                <datalist id="rep-partner-datalist"></datalist>
+                <div class="crm-inline-grid is-2col">
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="rep-rf-dir">Referral Type <span class="crm-field-req">*</span></label>
+                    <select id="rep-rf-dir" required>
+                      <option value="given">Referral Given (We Referred Someone)</option>
+                      <option value="received">Referral Received (Someone Referred to Us)</option>
+                    </select>
+                  </div>
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="rep-rf-member">Team Member</label>
+                    <input id="rep-rf-member" list="rep-member-datalist" maxlength="100" placeholder="Pick or type member name..." />
+                  </div>
+                </div>
+                <div class="crm-inline-grid is-2col">
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="rep-rf-partner">Partner / Chapter Member <span class="crm-field-req">*</span></label>
+                    <input id="rep-rf-partner" list="rep-partner-datalist" required maxlength="100" placeholder="e.g. Amit Shah" />
+                  </div>
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="rep-rf-group">Chapter / Partner Group</label>
+                    <input id="rep-rf-group" maxlength="50" value="BNI / Partner" placeholder="e.g. BNI Achievers / Surat Chamber" />
+                  </div>
+                </div>
+                <div class="crm-inline-grid is-2col">
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="rep-rf-prospect">Client / Prospect Name <span class="crm-field-req">*</span></label>
+                    <input id="rep-rf-prospect" required maxlength="100" placeholder="e.g. Vikram Desai" />
+                  </div>
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="rep-rf-company">Prospect Company</label>
+                    <input id="rep-rf-company" maxlength="120" placeholder="e.g. Apex Steel Pvt Ltd" />
+                  </div>
+                </div>
+                <div class="crm-inline-grid is-3col">
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="rep-rf-val">Deal Value (&#8377;)</label>
+                    <input id="rep-rf-val" type="number" min="0" step="100" value="0" />
+                  </div>
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="rep-rf-stage">Current Stage</label>
+                    <select id="rep-rf-stage">
+                      <option value="pending">Pending Intro</option>
+                      <option value="contacted">Contacted</option>
+                      <option value="quoted">Quoted</option>
+                      <option value="won">Closed Won</option>
+                      <option value="lost">Closed Lost</option>
+                    </select>
+                  </div>
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="rep-rf-lead">CRM Lead # (Optional)</label>
+                    <input id="rep-rf-lead" maxlength="30" placeholder="e.g. LD-1721" />
+                  </div>
+                </div>
+                <div class="ap-field">
+                  <label class="crm-field-label" for="rep-rf-notes">Notes</label>
+                  <textarea id="rep-rf-notes" rows="2" maxlength="320" placeholder="Context about this referral..."></textarea>
+                </div>
+                <div class="ap-modal-footer">
+                  <button type="button" id="rep-rf-cancel" class="secondary-btn ap-btn-uniform">Cancel</button>
+                  <button type="submit" id="rep-rf-save" class="primary-btn ap-btn-uniform"><i class="far fa-save"></i> Save Referral</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- MODAL 2: LOG / EDIT TRAINING SESSION -->
+          <div id="rep-trn-modal" class="work-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="rep-trn-modal-title">
+            <div class="work-modal" style="max-width:560px;">
+              <div class="work-modal-head">
+                <div>
+                  <h3 id="rep-trn-modal-title" class="crm-card-title" style="margin:0;">Log Training &amp; Attendance</h3>
+                  <p class="hint" style="margin:2px 0 0;">Record attended, missed, or upcoming training for member tracking.</p>
+                </div>
+                <button type="button" id="rep-tr-close" class="secondary-btn ap-btn-sm">Close</button>
+              </div>
+              <form id="rep-trn-form" class="work-modal-body ap-modal-form thin-scroll" style="max-height:80vh;overflow-y:auto;">
+                <div class="crm-lead-form-guide" style="margin:0 0 6px 0;">
+                  <i class="fas fa-graduation-cap" style="color:#4F46E5;"></i>
+                  <span>Tap any quick workshop chip below to pre-fill title &amp; category, pick a member, and choose <strong>Attended</strong> or <strong>Missed</strong>.</span>
+                </div>
+                <input type="hidden" id="rep-tr-id" value="" />
+                <div class="pitch-chip-row" style="margin-top:0;">
+                  <button type="button" class="pitch-ask-chip js-trn-preset" data-title="Member Success Program (MSP)" data-cat="MSP / Networking">+ MSP Orientation</button>
+                  <button type="button" class="pitch-ask-chip js-trn-preset" data-title="Weekly 30-Sec Presentation Skills" data-cat="Presentation Skills">+ 30s Pitch Skills</button>
+                  <button type="button" class="pitch-ask-chip js-trn-preset" data-title="Referral &amp; 1-2-1 Mastery Workshop" data-cat="CRM &amp; Sales">+ Referral Workshop</button>
+                </div>
+                <div class="ap-field">
+                  <label class="crm-field-label" for="rep-tr-title">Training Title <span class="crm-field-req">*</span></label>
+                  <input id="rep-tr-title" required maxlength="160" placeholder="e.g. Member Success Program (MSP) / Presentation Workshop" />
+                </div>
+                <div class="crm-inline-grid is-2col">
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="rep-tr-member">Member Name <span class="crm-field-req">*</span></label>
+                    <input id="rep-tr-member" list="rep-member-datalist" required maxlength="100" placeholder="Pick or type member..." />
+                  </div>
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="rep-tr-status">Attendance Status</label>
+                    <select id="rep-tr-status">
+                      <option value="attended">Attended</option>
+                      <option value="missed">Missed Training</option>
+                      <option value="upcoming">Scheduled / Upcoming</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="crm-inline-grid is-3col">
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="rep-tr-date">Date</label>
+                    <input id="rep-tr-date" type="date" />
+                  </div>
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="rep-tr-cat">Category</label>
+                    <select id="rep-tr-cat">
+                      <option value="MSP / Networking">MSP / Networking</option>
+                      <option value="Presentation Skills">Presentation Skills</option>
+                      <option value="CRM &amp; Sales">CRM &amp; Sales</option>
+                      <option value="Leadership">Leadership</option>
+                    </select>
+                  </div>
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="rep-tr-mins">Duration (min)</label>
+                    <input id="rep-tr-mins" type="number" min="15" max="480" value="60" />
+                  </div>
+                </div>
+                <div class="ap-field">
+                  <label class="crm-field-label" for="rep-tr-notes">Notes</label>
+                  <textarea id="rep-tr-notes" rows="2" maxlength="300" placeholder="Key takeaways or reason for absence..."></textarea>
+                </div>
+                <div class="ap-modal-footer">
+                  <button type="button" id="rep-tr-cancel" class="secondary-btn ap-btn-uniform">Cancel</button>
+                  <button type="submit" id="rep-tr-save" class="primary-btn ap-btn-uniform"><i class="far fa-save"></i> Save Training</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- MODAL 3: SUNDAY AUTOMATION & INACTIVITY SETTINGS -->
+          <div id="rep-set-modal" class="work-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="rep-set-modal-title">
+            <div class="work-modal" style="max-width:560px;">
+              <div class="work-modal-head">
+                <div>
+                  <h3 id="rep-set-modal-title" class="crm-card-title" style="margin:0;">Sunday Executive Report &amp; Inactivity Settings</h3>
+                  <p class="hint" style="margin:2px 0 0;">Configure automated Sunday weekly report generation &amp; inactive member thresholds.</p>
+                </div>
+                <button type="button" id="rep-st-close" class="secondary-btn ap-btn-sm">Close</button>
+              </div>
+              <form id="rep-set-form" class="work-modal-body ap-modal-form thin-scroll" style="max-height:80vh;overflow-y:auto;">
+                <div class="crm-lead-form-guide" style="margin:0 0 6px 0;">
+                  <i class="far fa-clock" style="color:#0284C7;"></i>
+                  <span>Every Sunday at your chosen hour, Wesal.ai automatically compiles the weekly report in the background. Add manager WhatsApp/Email below if you also want it auto-delivered.</span>
+                </div>
+                <label class="ref-toggle-row" style="padding:10px 12px;border:1px solid #E2E8F0;border-radius:10px;background:#F8FAFC;">
+                  <input type="checkbox" id="rep-st-enabled" checked />
+                  <span><strong>Enable 24x7 Automated Sunday Summary</strong> (runs every Sunday in your timezone)</span>
+                </label>
+                <div class="crm-inline-grid is-2col">
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="rep-st-hour">Sunday Summary Hour (Local Time)</label>
+                    <select id="rep-st-hour">
+                      <option value="9">9:00 AM</option>
+                      <option value="12">12:00 PM</option>
+                      <option value="18">6:00 PM</option>
+                      <option value="20" selected>8:00 PM (Recommended)</option>
+                      <option value="21">9:00 PM</option>
+                    </select>
+                  </div>
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="rep-st-days">Mark Member Inactive After (Days)</label>
+                    <input id="rep-st-days" type="number" min="3" max="90" value="14" />
+                  </div>
+                </div>
+                <div class="crm-inline-grid is-2col">
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="rep-st-mgr-name">Manager / Owner Name</label>
+                    <input id="rep-st-mgr-name" maxlength="100" placeholder="e.g. Harshad Sir" />
+                  </div>
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="rep-st-mgr-phone">Manager WhatsApp (Optional)</label>
+                    <input id="rep-st-mgr-phone" maxlength="40" placeholder="+91 98250 11223" />
+                  </div>
+                </div>
+                <div class="ap-field">
+                  <label class="crm-field-label" for="rep-st-mgr-email">Manager Email (Optional)</label>
+                  <input id="rep-st-mgr-email" type="email" maxlength="160" placeholder="founder@company.com" />
+                </div>
+                <div class="ap-set-toggles">
+                  <label class="ref-toggle-row"><input type="checkbox" id="rep-st-auto-wa" /> <span>Auto-send Sunday Summary to Manager <strong>WhatsApp</strong> when generated</span></label>
+                  <label class="ref-toggle-row"><input type="checkbox" id="rep-st-auto-em" /> <span>Auto-send Sunday Summary to Manager <strong>Email</strong> when generated</span></label>
+                </div>
+                <div class="ap-modal-footer">
+                  <button type="button" id="rep-st-cancel" class="secondary-btn ap-btn-uniform">Cancel</button>
+                  <button type="submit" id="rep-st-save" class="primary-btn ap-btn-uniform"><i class="far fa-save"></i> Save Settings</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- MODAL 4: SHARE SUNDAY REPORT VIA WHATSAPP / EMAIL -->
+          <div id="rep-share-modal" class="work-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="rep-sh-modal-title">
+            <div class="work-modal" style="max-width:600px;">
+              <div class="work-modal-head">
+                <div>
+                  <h3 id="rep-sh-modal-title" class="crm-card-title" style="margin:0;">Send Sunday Executive Summary</h3>
+                  <p class="hint" style="margin:2px 0 0;">Dispatch directly via connected CRM WhatsApp or Gmail.</p>
+                </div>
+                <button type="button" id="rep-sh-close" class="secondary-btn ap-btn-sm">Close</button>
+              </div>
+              <form id="rep-sh-form" class="work-modal-body ap-modal-form thin-scroll" style="max-height:80vh;overflow-y:auto;">
+                <div class="crm-lead-form-guide" style="margin:0 0 6px 0;">
+                  <i class="fas fa-paper-plane" style="color:#16A34A;"></i>
+                  <span>Review or edit the executive message below before sending via your connected CRM channel.</span>
+                </div>
+                <div class="ap-mom-send-pills" id="rep-sh-ch-pills" role="tablist" style="grid-template-columns:1fr 1fr;">
+                  <button type="button" class="ap-ch-pill is-wa is-active" data-rep-sh-ch="whatsapp"><i class="fab fa-whatsapp"></i> WhatsApp</button>
+                  <button type="button" class="ap-ch-pill is-em" data-rep-sh-ch="email"><i class="far fa-envelope"></i> Email / Gmail</button>
+                </div>
+                <input type="hidden" id="rep-sh-channel" value="whatsapp" />
+                <div class="crm-inline-grid is-2col">
+                  <div class="ap-field">
+                    <label class="crm-field-label" for="rep-sh-name">Recipient Name</label>
+                    <input id="rep-sh-name" maxlength="120" value="Manager" />
+                  </div>
+                  <div class="ap-field">
+                    <label class="crm-field-label" id="rep-sh-rec-label" for="rep-sh-recipient">WhatsApp Mobile <span class="crm-field-req">*</span></label>
+                    <input id="rep-sh-recipient" required maxlength="160" placeholder="+91 98250 11223" />
+                  </div>
+                </div>
+                <div class="ap-field" id="rep-sh-subj-wrap" hidden>
+                  <label class="crm-field-label" for="rep-sh-subject">Email Subject</label>
+                  <input id="rep-sh-subject" maxlength="200" />
+                </div>
+                <div class="ap-field">
+                  <label class="crm-field-label" for="rep-sh-body">Summary Message (Editable)</label>
+                  <textarea id="rep-sh-body" rows="8" maxlength="4000" required></textarea>
+                </div>
+                <div class="ap-modal-footer is-split">
+                  <button type="button" id="rep-sh-cancel" class="secondary-btn ap-btn-uniform">Cancel</button>
+                  <button type="submit" id="rep-sh-send-btn" class="fu-wa-send-btn is-lg is-theme-whatsapp"><i class="fab fa-whatsapp"></i> Confirm &amp; Send via WhatsApp</button>
+                </div>
+              </form>
             </div>
           </div>
         </section>

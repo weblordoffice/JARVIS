@@ -1,33 +1,336 @@
 <section class="panel live" id="live">
-          <div class="label" id="live-title">AI INBOX</div>
-          <div class="filters" id="inbox-filters">
-            <button type="button" data-inbox-filter="all" class="on">All</button>
-            <button type="button" data-inbox-filter="gmail">Gmail</button>
-            <button type="button" data-inbox-filter="whatsapp">WhatsApp</button>
-            <button type="button" data-inbox-filter="open">Needs you</button>
-            <button type="button" data-inbox-filter="history">History</button>
+          <div class="page-breadcrumb" style="margin-bottom: 14px;">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <h1 class="page-title" id="live-title" style="margin:0;">AI Inbox</h1>
+                <span class="crm-pill is-info" id="inbox-total-badge">0 Messages</span>
+              </div>
+              <p class="hint" id="module-note" style="margin: 3px 0 0;"></p>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <div class="breadcrumb-trail">
+                <span>Workspace</span>
+                <span>/</span>
+                <strong>AI Inbox</strong>
+              </div>
+              <button type="button" id="inbox-sync-gmail-btn" class="primary-btn" style="padding: 6px 12px; font-size: 12.5px;">
+                Check Gmail Now
+              </button>
+              <button type="button" id="inbox-auto-email-toggle" class="secondary-btn" aria-pressed="true" style="padding: 6px 12px; font-size: 12.5px;" title="Backend checks Gmail 24x7 automatically even when tab is closed">
+                Auto-Check (24x7): ON
+              </button>
+              <button type="button" id="inbox-auto-lead-toggle" class="secondary-btn" aria-pressed="true" style="padding: 6px 12px; font-size: 12.5px;" title="AI automatically creates CRM Leads when genuine buying enquiries arrive">
+                Auto-Create Leads: ON
+              </button>
+              <button type="button" id="inbox-referral-settings-btn" class="secondary-btn" style="padding: 6px 12px; font-size: 12.5px;" title="Configure your industry &amp; partner referral emails">
+                Referral Settings
+              </button>
+              <button type="button" id="toggle-log-modal" class="secondary-btn" style="padding: 6px 12px; font-size: 12.5px;">
+                <i class="fas fa-plus"></i> Log Test Message
+              </button>
+            </div>
           </div>
-          <input id="inbox-search" class="search" type="search" placeholder="Search messages" />
-          <p class="hint" id="control-hint"></p>
-          <p class="hint" id="module-note"></p>
-          <div class="tri">
-            <div id="inbox" class="stack"></div>
-            <div id="chat-pane"></div>
-            <div id="reply-pane"></div>
-          </div>
-          <div id="history-list" class="stack"></div>
-          <details>
-            <summary>Log a message</summary>
-            <form id="inbox-form" class="stack">
-              <input id="in-sender" placeholder="Sender" required maxlength="80" />
-              <input id="in-handle" placeholder="Email or phone" maxlength="120" />
-              <select id="in-channel">
-                <option value="gmail">Gmail</option>
-                <option value="whatsapp">WhatsApp</option>
-                <option value="notification">Alert</option>
-              </select>
-              <textarea id="in-body" placeholder="Paste the business message" required maxlength="4000"></textarea>
-              <button class="save" type="submit">Log message</button>
-            </form>
+
+          <details class="page-guide-box" open>
+            <summary>
+              <span>How AI Inbox Works (24x7 Gmail Check, AI Lead Creation &amp; 1-Tap Revert)</span>
+              <span class="page-guide-pill">Guide</span>
+            </summary>
+            <div class="page-guide-body">
+              <p>Wesal.ai runs a 24x7 background sync on both your <strong>Gmail Inbox &amp; Spam folder</strong> even when this page is closed. AI blocks real junk, rescues genuine buyer leads from Spam, detects <strong>Partner &amp; Networking Group Referrals</strong> (extracting the referred clients as CRM Leads and auto-thanking the referrer), and prepares client outreach ready for <strong>1-Tap Send</strong>.</p>
+            </div>
           </details>
+
+          <div id="inbox-email-sync-banner" class="email-sync-progress-card" hidden aria-live="polite"></div>
+
+          <div class="crm-toolbar-card">
+            <div class="crm-toolbar-row">
+              <div class="filters" id="inbox-filters" style="margin: 0; display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                <span class="crm-toolbar-label"><i class="fas fa-layer-group text-primary"></i> View:</span>
+                <button type="button" data-inbox-filter="all" class="crm-stage-pill on">All Inbox</button>
+                <button type="button" data-inbox-filter="pending" class="crm-stage-pill">Ready to Send</button>
+                <button type="button" data-inbox-filter="referral" class="crm-stage-pill">Referrals</button>
+                <button type="button" data-inbox-filter="held" class="crm-stage-pill">Need Review</button>
+                <button type="button" data-inbox-filter="enquiry" class="crm-stage-pill">Sales Enquiries</button>
+                <button type="button" data-inbox-filter="history" class="crm-stage-pill">Sent &amp; Done</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="crm-toolbar-card is-priority">
+            <div class="crm-toolbar-row">
+              <div id="inbox-priority-pills" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                <span class="crm-toolbar-label"><i class="fas fa-robot"></i> Priority:</span>
+                <button type="button" data-inbox-priority="all" class="crm-stage-pill on">All</button>
+                <button type="button" data-inbox-priority="urgent" class="crm-stage-pill is-urgent">Urgent</button>
+                <button type="button" data-inbox-priority="high" class="crm-stage-pill is-high">Sales Lead</button>
+                <button type="button" data-inbox-priority="normal" class="crm-stage-pill">Regular</button>
+              </div>
+              <div class="ws-filter-controls">
+                <select id="inbox-channel-filter" class="ws-select-sm" aria-label="Filter by channel">
+                  <option value="all">All Channels</option>
+                  <option value="gmail">Gmail</option>
+                  <option value="whatsapp">WhatsApp</option>
+                  <option value="notification">System Alerts</option>
+                </select>
+                <select id="inbox-identity-filter" class="ws-select-sm" aria-label="Filter by customer identity">
+                  <option value="all">All Senders</option>
+                  <option value="crm_or_approved">Known CRM Leads &amp; Contacts</option>
+                  <option value="unknown">New / Unknown Senders</option>
+                </select>
+                <select id="inbox-sort" class="ws-select-sm" aria-label="Sort messages">
+                  <option value="ready_newest">Ready Replies &amp; Newest First</option>
+                  <option value="newest">Newest First</option>
+                  <option value="priority">Urgent Priority First</option>
+                  <option value="oldest">Oldest First</option>
+                </select>
+                <input id="inbox-search" class="search" type="search" placeholder="Search customer, email, subject, reply..." style="max-width: 240px; padding-left: 12px !important;" />
+              </div>
+            </div>
+          </div>
+
+          <div id="inbox-manual-wrap" class="crm-toolbar-card" hidden>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+              <strong>Log a Business Message Manually (For Instant Testing)</strong>
+              <button type="button" id="close-log-modal" class="crm-drawer-close" aria-label="Close">&times;</button>
+            </div>
+            <form id="inbox-form" class="stack" style="max-width: 720px;">
+              <div class="row">
+                <input id="in-sender" placeholder="Customer or Sender Name" required maxlength="80" />
+                <input id="in-handle" placeholder="Email address or phone number (+91...)" maxlength="120" />
+                <select id="in-channel">
+                  <option value="whatsapp">WhatsApp</option>
+                  <option value="gmail">Gmail</option>
+                  <option value="notification">System Alert</option>
+                </select>
+              </div>
+              <textarea id="in-body" rows="2" placeholder="Paste customer message, quotation query, or PO note..." required maxlength="4000"></textarea>
+              <div>
+                <button class="save" type="submit">Add to AI Inbox</button>
+              </div>
+            </form>
+          </div>
+
+          <p class="hint" id="control-hint" style="margin-bottom: 8px;"></p>
+
+          <div class="crm-drawer-shell">
+            <div class="crm-table-wrap">
+              <div class="crm-table-scroll">
+                <table class="crm-table" id="inbox-table">
+                  <thead>
+                    <tr>
+                      <th style="width: 145px;">Priority &amp; Received</th>
+                      <th style="width: 22%;">Customer &amp; CRM Lead</th>
+                      <th style="width: 125px;">Topic</th>
+                      <th>Customer Email &amp; Ready AI Reply</th>
+                      <th style="width: 135px;">Status</th>
+                      <th style="width: 165px; text-align: right;">Quick Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="inbox"></tbody>
+                </table>
+              </div>
+              <div id="inbox-pagination" class="alog-pagination" style="padding: 10px 14px;" hidden></div>
+            </div>
+
+            <aside id="inbox-right-panel" class="crm-right-drawer" hidden>
+              <div class="crm-drawer-head">
+                <div style="min-width:0;">
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <strong id="drawer-customer-name" style="font-size:15px;color:#0f172a;">Customer</strong>
+                    <span id="drawer-priority-pill" class="crm-pill is-info">Normal</span>
+                  </div>
+                  <div id="drawer-customer-handle" class="hint" style="margin-top:2px;"></div>
+                </div>
+                <button type="button" id="inbox-drawer-close" class="crm-drawer-close" title="Close Panel" aria-label="Close detail panel">&times;</button>
+              </div>
+              <div class="crm-drawer-body">
+                <div id="inbox-identity-box" class="crm-identity-box">Loading customer identity...</div>
+                <div id="chat-pane"></div>
+                <div id="reply-pane"></div>
+              </div>
+            </aside>
+          </div>
+
+          <div id="history-list" class="stack" style="margin-top: 14px;"></div>
+
+          <div id="referral-settings-modal" class="work-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="referral-modal-title">
+            <div class="work-modal" style="max-width: 780px;">
+              <div class="work-modal-head">
+                <div>
+                  <h3 id="referral-modal-title" class="crm-card-title" style="margin: 0;">Referral Partner &amp; Industry Settings</h3>
+                  <p class="hint" style="margin: 2px 0 0 0;">Automatically extract referred clients from partner, networking group, or forwarded emails &amp; WhatsApp (even unstructured messages), create CRM Leads, and send Thank-You replies.</p>
+                </div>
+                <button type="button" id="ref-modal-close" class="secondary-btn" style="padding: 5px 11px;">Close</button>
+              </div>
+              <div class="work-modal-body" style="display:flex;flex-direction:column;gap:14px;">
+                <div class="crm-lead-form-guide" style="margin:0;">
+                  <strong>How Referral Automation Works:</strong>
+                  <div style="margin-top:4px;line-height:1.45;">
+                    1. Wesal.ai <strong>auto-detects your Industry &amp; Deals</strong> from your CRM organization &amp; live leads (zero manual setup needed — adjust anytime below).<br/>
+                    2. Optionally add <strong>Partner &amp; Networking Group Emails</strong> — even if someone is <em>not</em> in this list, AI still scans every incoming email &amp; WhatsApp when <em>Scan All</em> is ON.<br/>
+                    3. When a partner sends a referral (including messy Hinglish or forwarded chats), Wesal.ai creates the <strong>Referred Client(s)</strong> as CRM Leads (not the partner!), auto-sends a polite <strong>Thank-You</strong> reply with history preserved, and prepares an intro outreach draft for the client.
+                  </div>
+                </div>
+
+                <div class="ref-section-box">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                    <div class="ref-section-title" style="margin:0;">1. Your Industry &amp; Work Profile</div>
+                    <button type="button" id="ref-autodetect-btn" class="secondary-btn" style="padding:4px 10px;font-size:11.5px;" title="Analyze CRM organization name, live leads &amp; quotations to auto-fill industry &amp; deal types">Re-Detect with AI</button>
+                  </div>
+                  <div id="ref-auto-status-banner" style="margin-top:8px;padding:7px 10px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;font-size:12px;color:#334155;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <span class="crm-pill is-info" style="font-size:11px;">AI Profile</span>
+                    <span>Checking CRM organization profile...</span>
+                  </div>
+                  <div class="crm-inline-grid is-2col" style="margin-top:8px;">
+                    <div>
+                      <label for="ref-industry-select" class="crm-field-label">Your Industry Category</label>
+                      <select id="ref-industry-select" class="ws-select-sm" style="width:100%;height:36px;"></select>
+                    </div>
+                    <div id="ref-custom-industry-wrap" hidden>
+                      <label for="ref-industry-custom" class="crm-field-label">Custom Industry Name</label>
+                      <input id="ref-industry-custom" type="text" placeholder="e.g. Solar EPC &amp; Industrial Rooftop" maxlength="100" />
+                    </div>
+                  </div>
+                  <div style="margin-top:10px;">
+                    <span class="crm-field-label">Target Deal Types / Services You Want</span>
+                    <div id="ref-deal-chips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;"></div>
+                    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+                      <input id="ref-custom-deal-input" type="text" placeholder="Add custom deal type (e.g. Custom ERP, Solar AMC)..." maxlength="60" style="flex:1;min-width:200px;" />
+                      <button type="button" id="ref-add-deal-btn" class="secondary-btn" style="padding:6px 12px;font-size:12px;">+ Add Deal Type</button>
+                    </div>
+                  </div>
+                  <div style="margin-top:10px;">
+                    <label for="ref-work-desc" class="crm-field-label">How Your Company Works &amp; Ideal Client Deals</label>
+                    <textarea id="ref-work-desc" rows="2" placeholder="Describe what products/services you sell and what deals count as a genuine referral..." maxlength="800"></textarea>
+                  </div>
+                </div>
+
+                <div class="ref-section-box">
+                  <div class="ref-section-title">2. Partner &amp; Networking Group Emails (Optional Priority List)</div>
+                  <p class="hint" style="margin:4px 0 8px 0;">Save emails or WhatsApp numbers of BNI, Rotary, Chamber, JITO, TiE, or business partners who pass you leads. Unlisted senders are also scanned automatically below.</p>
+                  <div class="crm-inline-grid is-3col" style="gap:8px;align-items:end;">
+                    <div>
+                      <label for="ref-partner-emails-input" class="crm-field-label">Partner Email(s) or Mobile</label>
+                      <input id="ref-partner-emails-input" type="text" placeholder="Comma separated, e.g. amit@mfg.in, partner@group.com" maxlength="400" />
+                    </div>
+                    <div>
+                      <label for="ref-partner-name-input" class="crm-field-label">Partner Name (Optional)</label>
+                      <input id="ref-partner-name-input" type="text" placeholder="e.g. Amit Patel" maxlength="80" />
+                    </div>
+                    <div>
+                      <label for="ref-partner-group-input" class="crm-field-label">Group / Tag</label>
+                      <input id="ref-partner-group-input" type="text" placeholder="Group e.g. BNI, Rotary, Client" value="Partner Referral" maxlength="50" />
+                    </div>
+                  </div>
+                  <div style="margin-top:8px;">
+                    <button type="button" id="ref-add-partner-btn" class="secondary-btn" style="padding:6px 12px;font-size:12px;">+ Add Partner Email(s)</button>
+                  </div>
+                  <div id="ref-partner-list" style="display:flex;flex-direction:column;gap:6px;margin-top:10px;"></div>
+                </div>
+
+                <div class="ref-section-box">
+                  <div class="ref-section-title">3. Automation &amp; Safety Rules</div>
+                  <label class="ref-toggle-row"><input type="checkbox" id="ref-enabled" checked /> <span><strong>Enable Referral Auto-Detection</strong> across Gmail Inbox, Spam &amp; WhatsApp</span></label>
+                  <label class="ref-toggle-row"><input type="checkbox" id="ref-scan-all" checked /> <span><strong>Scan ALL Incoming Emails &amp; Chats</strong> (even senders not saved in partner list above)</span></label>
+                  <label class="ref-toggle-row"><input type="checkbox" id="ref-auto-leads" checked /> <span><strong>Auto-Create CRM Lead(s)</strong> for extracted referred clients matching your industry</span></label>
+                  <label class="ref-toggle-row"><input type="checkbox" id="ref-auto-thank" checked /> <span><strong>Auto-Send Thank-You Reply</strong> back to the referrer &amp; preserve full message history</span></label>
+                  <label class="ref-toggle-row"><input type="checkbox" id="ref-auto-outreach" checked /> <span><strong>Prepare Intro Message Draft</strong> for the referred client (1-Tap approval before sending)</span></label>
+                </div>
+
+                <div style="display:flex;justify-content:flex-end;gap:8px;padding-top:4px;">
+                  <button type="button" id="ref-cancel-btn" class="secondary-btn">Cancel</button>
+                  <button type="button" id="ref-save-btn" class="primary-btn">Save Referral Settings</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="inbox-book-modal" class="work-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="inbox-book-title">
+            <div class="work-modal" style="max-width: 680px;">
+              <div class="work-modal-head">
+                <div>
+                  <h3 id="inbox-book-title" class="crm-card-title" style="margin: 0;">Book 1-2-1 Appointment from AI Inbox</h3>
+                  <p class="hint" style="margin: 2px 0 0 0;">Automatically links CRM Lead, creates Google Calendar + Meet invite (when connected), and sends confirmation.</p>
+                </div>
+                <button type="button" id="inbox-book-close" class="secondary-btn" style="padding: 5px 11px;">Close</button>
+              </div>
+              <form id="inbox-book-form" class="work-modal-body" style="display:flex;flex-direction:column;gap:12px;">
+                <input type="hidden" id="inbox-book-item-id" value="" />
+                <div id="inbox-book-ai-banner" class="crm-lead-form-guide" style="margin:0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                  <div>
+                    <strong>AI Slot Suggestion:</strong>
+                    <span id="inbox-book-ai-text">Finding calmest open slot on Google Calendar...</span>
+                  </div>
+                  <button type="button" id="inbox-book-use-ai" class="secondary-btn" style="padding:5px 10px;font-size:11.5px;" hidden>Use AI Best Slot</button>
+                </div>
+
+                <div class="crm-inline-grid is-2col">
+                  <div>
+                    <label for="inbox-book-name" class="crm-field-label">Customer Name *</label>
+                    <input id="inbox-book-name" type="text" required maxlength="120" />
+                  </div>
+                  <div>
+                    <label for="inbox-book-company" class="crm-field-label">Company</label>
+                    <input id="inbox-book-company" type="text" maxlength="120" placeholder="Optional" />
+                  </div>
+                </div>
+
+                <div class="crm-inline-grid is-2col">
+                  <div>
+                    <label for="inbox-book-email" class="crm-field-label">Email Address (receives Meet invite)</label>
+                    <input id="inbox-book-email" type="email" maxlength="160" />
+                  </div>
+                  <div>
+                    <label for="inbox-book-phone" class="crm-field-label">WhatsApp Number</label>
+                    <input id="inbox-book-phone" type="text" maxlength="40" placeholder="+91..." />
+                  </div>
+                </div>
+
+                <div class="crm-inline-grid is-3col">
+                  <div>
+                    <label for="inbox-book-title-input" class="crm-field-label">Meeting Subject *</label>
+                    <input id="inbox-book-title-input" type="text" required maxlength="160" value="1-2-1 Business Discussion" />
+                  </div>
+                  <div>
+                    <label for="inbox-book-type" class="crm-field-label">Meeting Type</label>
+                    <select id="inbox-book-type" class="ws-select-sm" style="width:100%;height:36px;">
+                      <option value="1-2-1">1-2-1 Discussion</option>
+                      <option value="demo">Product Demo</option>
+                      <option value="quotation_review">Quotation Review</option>
+                      <option value="discovery">Discovery Call</option>
+                      <option value="follow_up">Follow-up Call</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="inbox-book-date" class="crm-field-label">Meeting Date *</label>
+                    <input id="inbox-book-date" type="date" required />
+                  </div>
+                </div>
+
+                <div>
+                  <span class="crm-field-label">Available Open Time Slots</span>
+                  <div id="inbox-book-slots-wrap" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
+                    <span class="hint">Select a date to load open slots...</span>
+                  </div>
+                  <input type="hidden" id="inbox-book-start-utc" value="" />
+                </div>
+
+                <div>
+                  <label for="inbox-book-note" class="crm-field-label">Agenda / Context Note</label>
+                  <textarea id="inbox-book-note" rows="2" maxlength="800" placeholder="Key points to cover in this 1-2-1..."></textarea>
+                </div>
+
+                <label class="ref-toggle-row" style="margin:0;">
+                  <input type="checkbox" id="inbox-book-send-confirm" checked />
+                  <span><strong>Auto-send Booking Confirmation + Google Meet link</strong> to customer via connected WhatsApp &amp; Email</span>
+                </label>
+
+                <div style="display:flex;justify-content:flex-end;gap:8px;padding-top:4px;">
+                  <button type="button" id="inbox-book-cancel" class="secondary-btn">Cancel</button>
+                  <button type="submit" id="inbox-book-submit" class="primary-btn">Confirm &amp; Book 1-2-1</button>
+                </div>
+              </form>
+            </div>
+          </div>
         </section>

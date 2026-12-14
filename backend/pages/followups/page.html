@@ -1,0 +1,276 @@
+<section class="panel extra" id="followups">
+          <div class="page-breadcrumb" style="margin-bottom: 10px;">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <h1 class="page-title" style="margin:0;">WhatsApp Follow-Ups</h1>
+                <span class="crm-pill is-warning" id="fu-due-badge">0 Due Today</span>
+                <span class="crm-pill is-slate" id="fu-today-date">Today</span>
+              </div>
+              <p class="hint" style="margin: 3px 0 0;">Live follow-up sheet synced from your CRM leads, quotations, and tasks — preview every WhatsApp message before sending.</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="fu-sync-btn" class="primary-btn" style="padding: 6px 12px; font-size: 12.5px;"><i class="fas fa-sync-alt"></i> Refresh Sheet</button>
+              <button type="button" id="fu-settings-btn" class="secondary-btn" style="padding: 6px 12px; font-size: 12.5px;"><i class="fas fa-sliders-h"></i> Sheet Settings</button>
+              <button type="button" id="fu-export-btn" class="secondary-btn" style="padding: 6px 12px; font-size: 12.5px;"><i class="fas fa-file-excel"></i> Download Excel (.xlsx)</button>
+            </div>
+          </div>
+
+          <details class="page-guide-box" open>
+            <summary>
+              <span>Simple Guide: How Your WhatsApp Follow-Up Sheet Works</span>
+              <span class="page-guide-pill">Easy Guide</span>
+            </summary>
+            <div class="page-guide-body">
+              <p>This page replaces manual Excel trackers for daily WhatsApp follow-ups — and whenever you need to share or analyze offline, click <strong>Download Excel (.xlsx)</strong> to get a richly formatted workbook.</p>
+              <div class="page-guide-steps">
+                <span class="page-guide-step"><strong>1. Pick Your Layout:</strong> Switch between <em>Sheet View</em> (fast grid), <em>Focus Reader</em> (large reading studio), or <em>Status Board</em> (grouped pipeline).</span>
+                <span class="page-guide-step"><strong>2. Read &amp; Customize Message:</strong> Click any highlighted green <em>AI Ready Message</em> cell to read, rewrite, or edit comfortably.</span>
+                <span class="page-guide-step"><strong>3. Preview Before Send:</strong> Clicking <em>Send</em> opens a full WhatsApp Message Preview first so you verify the exact message and phone number before sending via CRM.</span>
+              </div>
+            </div>
+          </details>
+
+          <div id="fu-channel-alert" class="crm-deliv-alert is-error" hidden style="margin-bottom: 10px; justify-content: space-between; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <div>
+              <strong>WhatsApp Business Is Not Connected in CRM Yet</strong>
+              <div id="fu-channel-alert-msg" style="margin-top: 2px;">Connect your official WhatsApp Business number in CRM Settings once so you can send follow-ups directly from this sheet.</div>
+            </div>
+            <a id="fu-connect-crm-link" class="fu-wa-send-btn" href="#" target="_blank" rel="noopener" style="text-decoration:none;"><i class="fab fa-whatsapp"></i> Connect WhatsApp in CRM</a>
+          </div>
+
+          <div class="org-kpi-strip fu-compact-kpis">
+            <article class="kpi-card card-blue">
+              <div class="kpi-header">
+                <span class="kpi-title">Due Today</span>
+                <span class="kpi-icon-box"><i class="far fa-clock"></i></span>
+              </div>
+              <div class="kpi-value" id="fu-kpi-due">0</div>
+              <div class="kpi-footer"><span id="fu-kpi-urgent-sub">0 urgent task or quote due</span></div>
+            </article>
+            <article class="kpi-card card-green">
+              <div class="kpi-header">
+                <span class="kpi-title">Ready Templates</span>
+                <span class="kpi-icon-box"><i class="far fa-file-alt"></i></span>
+              </div>
+              <div class="kpi-value" id="fu-kpi-templates">0</div>
+              <div class="kpi-footer"><span>Approved formats synced from CRM</span></div>
+            </article>
+            <article class="kpi-card card-amber">
+              <div class="kpi-header">
+                <span class="kpi-title">Sent Today</span>
+                <span class="kpi-icon-box"><i class="far fa-paper-plane"></i></span>
+              </div>
+              <div class="kpi-value" id="fu-kpi-sent">0</div>
+              <div class="kpi-footer"><span>Delivered &amp; logged to CRM timeline</span></div>
+            </article>
+            <article class="kpi-card card-purple">
+              <div class="kpi-header">
+                <span class="kpi-title">Replied Today</span>
+                <span class="kpi-icon-box"><i class="fab fa-whatsapp"></i></span>
+              </div>
+              <div class="kpi-value" id="fu-kpi-replied">0</div>
+              <div class="kpi-footer"><span>Customers who messaged back</span></div>
+            </article>
+          </div>
+
+          <div class="crm-toolbar-card fu-toolbar-card">
+            <div class="fu-toolbar-top">
+              <div class="fu-view-switcher" id="fu-view-switcher" role="tablist" aria-label="Choose follow-up layout view">
+                <button type="button" class="fu-view-tab is-active" data-fu-view="sheet" role="tab" aria-selected="true" title="Spreadsheet grid with inline date, template, and message">
+                  <i class="fas fa-table"></i> Sheet View
+                </button>
+                <button type="button" class="fu-view-tab" data-fu-view="focus" role="tab" aria-selected="false" title="Side-by-side customer list and full readable WhatsApp editor">
+                  <i class="fas fa-columns"></i> Focus Reader
+                </button>
+                <button type="button" class="fu-view-tab" data-fu-view="board" role="tab" aria-selected="false" title="Visual pipeline grouped by Urgent, Due, Sent, and Replied">
+                  <i class="fas fa-th-large"></i> Status Board
+                </button>
+              </div>
+
+              <div class="fu-toolbar-right-controls">
+                <select id="fu-urgency-filter" class="ws-select-sm" aria-label="Filter by priority">
+                  <option value="all">All Priorities</option>
+                  <option value="urgent">Urgent Tasks First</option>
+                  <option value="high">Pending Quotes &amp; Active</option>
+                </select>
+                <input id="fu-search" class="search fu-toolbar-search" type="search" placeholder="Search customer, phone, quote #..." />
+              </div>
+            </div>
+
+            <div id="fu-status-filters" class="fu-filter-pills-row">
+              <span class="crm-toolbar-label">Show:</span>
+              <button type="button" data-fu-filter="due" class="crm-stage-pill on">Due Today (<span data-fu-count="due">0</span>)</button>
+              <button type="button" data-fu-filter="all" class="crm-stage-pill">All Leads (<span data-fu-count="all">0</span>)</button>
+              <button type="button" data-fu-filter="sent" class="crm-stage-pill">Sent Today (<span data-fu-count="sent">0</span>)</button>
+              <button type="button" data-fu-filter="replied" class="crm-stage-pill">Customer Replied (<span data-fu-count="replied">0</span>)</button>
+              <button type="button" data-fu-filter="snoozed" class="crm-stage-pill">Later / Done (<span data-fu-count="snoozed">0</span>)</button>
+            </div>
+
+            <div id="fu-batch-bar" class="fu-batch-bar" hidden>
+              <span class="fu-batch-count"><i class="fab fa-whatsapp"></i> <span id="fu-selected-count">0</span> customer(s) selected</span>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" id="fu-batch-clear-btn" class="secondary-btn" style="padding:5px 11px;font-size:12px;">Clear Selection</button>
+                <button type="button" id="fu-batch-send-btn" class="fu-wa-send-btn"><i class="fab fa-whatsapp"></i> Preview &amp; Send Selected</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- VIEW 1 (MAIN DEFAULT): CLEAN CRM SHEET VIEW -->
+          <div id="fu-view-sheet" class="fu-sheet-shell">
+            <div class="fu-sheet-topbar">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="fu-sheet-dot"></span>
+                <strong style="font-size:13px;color:#0F172A;">Today's Follow-Up Sheet</strong>
+                <span id="fu-save-indicator" class="crm-pill is-slate" style="font-size:11px;">Synced with CRM</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <span class="hint" style="margin:0;font-size:11.5px;">Tip: Click any highlighted green message cell to read or edit. Click <strong>Send</strong> to preview before sending.</span>
+                <label class="fu-rows-label" for="fu-page-size">Rows:
+                  <select id="fu-page-size" class="fu-rows-select" aria-label="Rows per sheet page">
+                    <option value="15" selected>15</option>
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+
+            <div class="fu-sheet-viewport">
+              <table class="fu-grid-table" id="fu-sheet-table">
+                <thead>
+                  <tr>
+                    <th class="fu-col-idx">
+                      <div class="fu-idx-head">
+                        <input type="checkbox" id="fu-select-all" aria-label="Select all visible rows" />
+                        <span>#</span>
+                      </div>
+                    </th>
+                    <th class="fu-col-customer">Customer / Company</th>
+                    <th class="fu-col-phone">WhatsApp Number</th>
+                    <th class="fu-col-reason">Why Today</th>
+                    <th class="fu-col-date">Follow-Up Date</th>
+                    <th class="fu-col-tpl">Message Format</th>
+                    <th class="fu-col-ai"><span class="fu-ai-head-pill">&#10024; AI Ready Message</span></th>
+                    <th class="fu-col-status">Status</th>
+                    <th class="fu-col-action">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="fu-sheet-body">
+                  <tr><td colspan="9" class="hint" style="padding:26px;text-align:center;">Loading today's CRM follow-up sheet...</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div id="fu-sheet-footer" class="fu-sheet-footer">
+              <span id="fu-sheet-summary" class="hint" style="margin:0;">0 rows</span>
+              <div id="fu-pagination" style="display:flex;align-items:center;gap:8px;" hidden></div>
+            </div>
+          </div>
+
+          <!-- VIEW 2: FOCUS READER (SPLIT LEAD QUEUE + FULL WHATSAPP PREVIEW STUDIO) -->
+          <div id="fu-view-focus" class="fu-focus-shell" hidden>
+            <div class="fu-focus-list-pane">
+              <div class="fu-focus-pane-head">
+                <strong>Customer Queue</strong>
+                <span class="hint" id="fu-focus-queue-count" style="margin:0;">0 leads</span>
+              </div>
+              <div id="fu-focus-list" class="fu-focus-list"></div>
+            </div>
+            <div class="fu-focus-studio-pane" id="fu-focus-detail">
+              <div class="hint" style="padding:30px;text-align:center;">Select a customer on the left to read and send their WhatsApp follow-up.</div>
+            </div>
+          </div>
+
+          <!-- VIEW 3: STATUS BOARD (4-COLUMN VISUAL PIPELINE) -->
+          <div id="fu-view-board" class="fu-board-wrap" hidden>
+            <div id="fu-board-columns" class="fu-board-grid"></div>
+          </div>
+
+          <!-- DETAILED WHATSAPP SEND PREVIEW & CONFIRMATION MODAL -->
+          <div id="fu-send-preview-modal" class="work-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="fu-prev-title">
+            <div class="work-modal" style="max-width: 680px;">
+              <div class="work-modal-head" style="background: linear-gradient(135deg, #0F3D2E 0%, #15803D 100%); color: #FFFFFF;">
+                <div>
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <i class="fab fa-whatsapp" style="font-size:18px;color:#86EFAC;"></i>
+                    <h3 id="fu-prev-title" class="crm-card-title" style="margin:0;color:#FFFFFF;">Preview WhatsApp Message Before Sending</h3>
+                  </div>
+                  <p id="fu-prev-sub" class="hint" style="margin:3px 0 0 0;color:#DCFCE7;">Verify recipient, message text, and template details — nothing is sent until you confirm below.</p>
+                </div>
+                <button type="button" id="fu-prev-close" class="secondary-btn" style="padding: 5px 11px;">Close</button>
+              </div>
+              <div class="work-modal-body" style="display:flex;flex-direction:column;gap:12px;">
+                <div id="fu-prev-recipient-bar" class="fu-prev-meta-grid"></div>
+
+                <div id="fu-prev-single-wrap" style="display:flex;flex-direction:column;gap:10px;">
+                  <div class="fu-wa-chat-canvas">
+                    <div class="fu-wa-chat-label"><i class="fab fa-whatsapp"></i> Exact Message Customer Will Receive on WhatsApp</div>
+                    <div class="fu-wa-bubble-preview" id="fu-prev-bubble-text"></div>
+                  </div>
+                  <div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px;">
+                      <label for="fu-prev-edit-textarea" class="crm-field-label" style="margin:0;">Need a quick edit before sending? (Live preview updates above)</label>
+                      <span id="fu-prev-char-meta" class="hint" style="margin:0;">0 chars</span>
+                    </div>
+                    <textarea id="fu-prev-edit-textarea" class="crm-draft-expand-textarea" style="min-height:115px;font-size:13.5px;" rows="4" maxlength="2000"></textarea>
+                  </div>
+                </div>
+
+                <div id="fu-prev-batch-wrap" hidden style="display:flex;flex-direction:column;gap:8px;max-height:360px;overflow-y:auto;"></div>
+
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:8px;border-top:1px solid #E2E8F0;">
+                  <button type="button" id="fu-prev-cancel" class="secondary-btn">Cancel</button>
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <button type="button" id="fu-prev-save-only" class="secondary-btn">Save Edit Only</button>
+                    <button type="button" id="fu-prev-confirm-send" class="fu-wa-send-btn is-lg"><i class="fab fa-whatsapp"></i> Confirm &amp; Send WhatsApp</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- FOLLOW-UP SHEET SETTINGS MODAL -->
+          <div id="fu-settings-modal" class="work-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="fu-settings-title">
+            <div class="work-modal" style="max-width: 560px;">
+              <div class="work-modal-head">
+                <div>
+                  <h3 id="fu-settings-title" class="crm-card-title" style="margin: 0;">Follow-Up Sheet Settings</h3>
+                  <p class="hint" style="margin: 2px 0 0 0;">Choose how Wesal.ai prepares your daily WhatsApp follow-up list.</p>
+                </div>
+                <button type="button" id="fu-settings-close" class="secondary-btn" style="padding: 5px 11px;">Close</button>
+              </div>
+              <div class="work-modal-body" style="display:flex;flex-direction:column;gap:12px;">
+                <div class="crm-inline-grid is-2col">
+                  <div>
+                    <label for="fu-set-stale-days" class="crm-field-label">Remind on Open Quotes After (Days)</label>
+                    <input id="fu-set-stale-days" type="number" min="0" max="30" value="2" />
+                  </div>
+                  <div>
+                    <label for="fu-set-daily-limit" class="crm-field-label">Safe Daily Send Limit</label>
+                    <input id="fu-set-daily-limit" type="number" min="1" max="200" value="50" />
+                  </div>
+                </div>
+                <div class="crm-inline-grid is-2col">
+                  <div>
+                    <label for="fu-set-template" class="crm-field-label">Default WhatsApp Template</label>
+                    <select id="fu-set-template" class="ws-select-sm" style="width:100%;height:36px;"></select>
+                  </div>
+                  <div>
+                    <label for="fu-set-language" class="crm-field-label">Default Message Language</label>
+                    <select id="fu-set-language" class="ws-select-sm" style="width:100%;height:36px;">
+                      <option value="auto">Auto (Smart Match)</option>
+                      <option value="english">Simple Business English</option>
+                      <option value="hinglish">Friendly Hinglish</option>
+                    </select>
+                  </div>
+                </div>
+                <label class="ref-toggle-row"><input type="checkbox" id="fu-set-include-new" checked /> <span>Include <strong>New Leads</strong> automatically in Today's Sheet</span></label>
+                <label class="ref-toggle-row"><input type="checkbox" id="fu-set-auto-morning" checked /> <span>Prepare ready WhatsApp messages automatically every morning</span></label>
+                <div style="display:flex;justify-content:flex-end;gap:8px;padding-top:6px;">
+                  <button type="button" id="fu-settings-cancel" class="secondary-btn">Cancel</button>
+                  <button type="button" id="fu-settings-save" class="primary-btn">Save Settings</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>

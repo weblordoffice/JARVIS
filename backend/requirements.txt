@@ -3,3 +3,6 @@ uvicorn
 python-dotenv
 openai
 pymongo
+httpx
+openpyxl>=3.1.0
+edge-tts>=7.0.0

@@ -1,21 +1,64 @@
 <section class="panel" id="profile">
-          <div class="label">PROFILE</div>
+          <div class="page-breadcrumb" style="margin-bottom: 14px;">
+            <div>
+              <h1 class="page-title">Your Account &amp; Organization</h1>
+              <p class="hint" style="margin: 0;">View which CRM account, company workspace, and role permissions are active</p>
+            </div>
+            <div class="breadcrumb-trail">
+              <span>Account</span>
+              <span>/</span>
+              <strong>Profile</strong>
+            </div>
+          </div>
+
+          <details class="page-guide-box" open>
+            <summary>
+              <span>About Your Signed-In Account</span>
+              <span class="page-guide-pill">Guide</span>
+            </summary>
+            <div class="page-guide-body">
+              <p>When you open Wesal.ai from CRM, your name, organization, and job role permissions sync automatically so you only see the records and tools meant for your company.</p>
+            </div>
+          </details>
+
           <div class="profile-card">
-            <div class="avatar lg" id="profile-avatar">J</div>
+            <div class="avatar lg" id="profile-avatar">W</div>
             <div>
               <h1 id="profile-heading">Account</h1>
               <p id="profile-mail"></p>
             </div>
           </div>
+
           <dl class="facts">
-            <div><dt>Name</dt><dd id="profile-detail-name">—</dd></div>
-            <div><dt>Email</dt><dd id="profile-detail-email">—</dd></div>
-            <div><dt>Login</dt><dd>This computer only</dd></div>
-            <div><dt>Google</dt><dd>Not connected</dd></div>
+            <div><dt>Full Name</dt><dd id="profile-detail-name">—</dd></div>
+            <div><dt>Email Address</dt><dd id="profile-detail-email">—</dd></div>
+            <div><dt>Organization</dt><dd id="profile-detail-workspace">Standalone Workspace</dd></div>
+            <div><dt>CRM Role &amp; Access</dt><dd id="profile-detail-role">Workspace Owner</dd></div>
+            <div><dt>Connection Status</dt><dd id="profile-detail-connection">Standalone Mode</dd></div>
+            <div><dt>Plan &amp; Monthly Allowance</dt><dd id="profile-detail-entitlement">—</dd></div>
           </dl>
+
+          <div class="sla-policy-section" style="margin-top: 16px;">
+            <div class="sla-holiday-head">
+              <span class="sla-section-title" style="margin:0;">Monthly Usage &amp; Safety Status</span>
+              <span id="conn-policy-status" class="crm-pill is-slate">Rules Paused</span>
+            </div>
+            <div class="sla-wait-head">
+              <strong id="conn-quota-label" style="font-size:13px;">0 of 500 monthly credits used</strong>
+              <span class="hint" id="conn-daily-label">0 today</span>
+            </div>
+            <div class="sla-progress-track" aria-hidden="true">
+              <div class="sla-progress-fill" id="conn-quota-bar" style="width:0%;"></div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+              <a class="secondary-btn" href="/admin/rules" style="text-decoration:none;padding:6px 12px;font-size:12px;">Automation Rules</a>
+              <button type="button" id="conn-emergency-toggle" class="clear" style="padding:6px 12px;font-size:12px;">Pause All Automation (Emergency Stop)</button>
+            </div>
+          </div>
+
           <div class="profile-actions">
             <a href="/privacy">Privacy Policy</a>
-            <a href="/delete-account">Delete account</a>
-            <button id="profile-sign-out" type="button">Sign out</button>
+            <a href="/delete-account">Delete Workspace Data</a>
+            <button id="profile-sign-out" class="clear" type="button">Sign Out</button>
           </div>
         </section>

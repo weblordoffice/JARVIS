@@ -1,11 +1,95 @@
 <section class="panel extra" id="health">
-          <div class="label">SYSTEM HEALTH</div>
+          <div class="page-breadcrumb" style="margin-bottom: 14px;">
+            <div>
+              <h1 class="page-title">System Status &amp; Diagnostics</h1>
+              <p class="hint" style="margin: 0;">Real-time health of Wesal.ai Assistant, MongoDB storage, CRM API bridge, and messaging channels</p>
+            </div>
+            <div class="breadcrumb-trail" style="gap: 8px;">
+              <span>Settings</span>
+              <span>/</span>
+              <strong>System Status</strong>
+              <button type="button" id="health-refresh-btn" class="secondary-btn" style="padding: 5px 10px; font-size: 12px;">Run Diagnostics</button>
+            </div>
+          </div>
+
+          <details class="page-guide-box" open>
+            <summary>
+              <span>How to Read This Status Page</span>
+              <span class="page-guide-pill">Guide</span>
+            </summary>
+            <div class="page-guide-body">
+              <p>If every card shows green or normal response times, your Wesal.ai workspace, storage, CRM connection, and messaging channels are healthy.</p>
+            </div>
+          </details>
+
           <div class="health-grid">
-            <article class="health-card"><div class="label">BACKEND</div><h2 id="health-backend">Checking</h2><p class="hint">This API process.</p></article>
-            <article class="health-card"><div class="label">DATABASE</div><h2 id="health-db">MongoDB</h2><p class="hint" id="health-db-hint">Contacts, inbox, and settings are stored in MongoDB.</p></article>
-            <article class="health-card"><div class="label">API RESPONSE</div><h2 id="health-ms">—</h2><p class="hint">Time for the last overview request from this page.</p></article>
-            <article class="health-card"><div class="label">CPU / RAM</div><h2>Not measured</h2><p class="hint">This page does not read processor or memory gauges.</p></article>
-            <article class="health-card"><div class="label">UPTIME</div><h2 id="health-uptime">—</h2><p class="hint">Since this API process started.</p></article>
-            <article class="health-card"><div class="label">LAST ERROR</div><h2 id="health-error">None</h2></article>
+            <article class="kpi-card card-green">
+              <div class="kpi-header"><span class="kpi-title">Assistant Service</span></div>
+              <div class="kpi-value" id="health-backend" style="font-size: 24px;">Checking</div>
+              <div class="kpi-footer"><span>Availability</span><span class="kpi-pill">Live</span></div>
+            </article>
+
+            <article class="kpi-card card-blue">
+              <div class="kpi-header"><span class="kpi-title">Workspace Storage</span></div>
+              <div class="kpi-value" id="health-db" style="font-size: 24px;">Connected</div>
+              <div class="kpi-footer"><span id="health-db-hint">Saving history &amp; settings safely</span></div>
+            </article>
+
+            <article class="kpi-card card-cyan">
+              <div class="kpi-header"><span class="kpi-title">Response Speed</span></div>
+              <div class="kpi-value" id="health-ms" style="font-size: 24px;">—</div>
+              <div class="kpi-footer"><span>Last check timing</span><span class="kpi-pill">ms</span></div>
+            </article>
+
+            <article class="kpi-card card-amber">
+              <div class="kpi-header"><span class="kpi-title">Active Uptime</span></div>
+              <div class="kpi-value" id="health-uptime" style="font-size: 24px;">—</div>
+              <div class="kpi-footer"><span>Running continuously</span><span class="kpi-pill">Online</span></div>
+            </article>
+
+            <article class="kpi-card card-blue">
+              <div class="kpi-header"><span class="kpi-title">Recent Issues</span></div>
+              <div class="kpi-value" id="health-error" style="font-size: 20px;">None</div>
+              <div class="kpi-footer"><span>Latest status check</span><span class="kpi-pill">Clear</span></div>
+            </article>
+          </div>
+
+          <div class="health-service-grid" id="health-services-grid">
+            <article class="health-service-card">
+              <div class="crm-card-head">
+                <h3 class="crm-card-title">CRM API Bridge</h3>
+                <span class="crm-pill is-slate" id="health-crm-pill">Checking</span>
+              </div>
+              <p class="hint" id="health-crm-detail">Verifying company CRM connection and SSO token validity...</p>
+            </article>
+            <article class="health-service-card">
+              <div class="crm-card-head">
+                <h3 class="crm-card-title">Messaging Channels</h3>
+                <span class="crm-pill is-slate" id="health-channels-pill">Checking</span>
+              </div>
+              <p class="hint" id="health-channels-detail">Inspecting Email &amp; WhatsApp connection status in CRM...</p>
+            </article>
+            <article class="health-service-card">
+              <div class="crm-card-head">
+                <h3 class="crm-card-title">Monthly AI Credits</h3>
+                <span class="crm-pill is-slate" id="health-quota-pill">Checking</span>
+              </div>
+              <p class="hint" id="health-quota-detail">Reading organization monthly and daily usage allowance...</p>
+            </article>
+          </div>
+
+          <div class="crm-card" id="health-selffix-card" style="margin-top: 16px;">
+            <div class="crm-card-header">
+              <div>
+                <h2 class="crm-card-title">System Diagnostic Checks &amp; Quick Fixes</h2>
+                <p class="hint" id="health-selffix-summary" style="margin: 2px 0 0 0;">Automatic checks for channels, holidays, SLA limits, and storage</p>
+              </div>
+              <span class="crm-pill is-green" id="health-selffix-badge">Monitoring</span>
+            </div>
+            <div class="crm-card-body">
+              <div id="health-selffix-list" class="selffix-grid">
+                <div class="selffix-card"><div><div class="myday-step-title">Checking workspace readiness...</div><div class="hint">Running diagnostics safely.</div></div></div>
+              </div>
+            </div>
           </div>
         </section>

@@ -3,101 +3,652 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>JARVIS Admin</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%233ce7ff' stroke-width='2'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="/assets/css/admin.css" />
-
+  <title>Wesal.ai | CRM Business Process Agent</title>
+  <link rel="icon" type="image/png" href="/assets/img/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+  <link rel="stylesheet" href="/assets/css/admin.css?v=71" />
+  <link rel="stylesheet" href="/assets/css/copilot-cards.css?v=32" />
+  <link rel="stylesheet" href="/assets/css/wesal-tour.css?v=1" />
 </head>
 <body>
-  <main id="gate">
-    <section class="gate-hero">
-      <img src="/login-art.jpg?v=2" alt="JARVIS admin" />
-    </section>
-    <section class="gate-card">
-      <div class="gate-badge">J</div>
-      <h1 id="gate-title">Admin <span>Login</span></h1>
-      <p class="lede">Sign in to access JARVIS Control Center</p>
-      <form id="gate-form">
-        <input id="gate-name" type="text" placeholder="Name" hidden />
-        <input id="gate-email" type="email" placeholder="Email Address" autocomplete="username" required />
-        <input id="gate-password" type="password" placeholder="Password" autocomplete="current-password" minlength="5" required />
-        <div class="gate-row">
-          <label><input id="gate-remember" type="checkbox" checked /> Remember Me</label>
-          <button id="gate-forgot" type="button">Forgot Password?</button>
+  <!-- Global Progressive CRM Sync Indicator -->
+  <div id="ws-global-progress" class="ws-global-progress" aria-hidden="true">
+    <div id="ws-global-progress-fill" class="ws-global-progress-fill"></div>
+  </div>
+  <div id="ws-global-sync-pill" class="ws-global-sync-pill" role="status" aria-live="polite" hidden>
+    <span class="ws-global-sync-spin" aria-hidden="true"></span>
+    <span id="ws-global-sync-label" class="ws-global-sync-label">Syncing with CRM...</span>
+    <span id="ws-global-sync-pct" class="ws-global-sync-pct">0%</span>
+  </div>
+
+  <!-- Auth Gate (Enterprise Dual-Brand Wesal Ecosystem Login; hidden by default to prevent navigation flashes) -->
+  <main id="gate" hidden>
+    <div class="wb-gate-watermark" aria-hidden="true">
+      <img src="/assets/img/wesal-ai-logo.png" alt="" />
+    </div>
+    <div class="wb-login-shell">
+      <aside class="wb-eco-panel">
+        <span class="wb-eco-eyebrow">A Product of Wesal</span>
+        <h2 class="wb-eco-heading">Wesal CRM Process Agent</h2>
+        <p class="wb-eco-sub">
+          Connected directly to your Wesal CRM workspace &mdash; automating inbox triage, lead qualification, appointments, follow-ups, and approvals.
+        </p>
+
+        <div class="wb-eco-stack" aria-label="Connected Wesal CRM and Wesal.ai ecosystem">
+          <div class="wb-eco-node">
+            <div class="wb-eco-node-logo">
+              <img src="/assets/img/logo.png" alt="Wesal CRM" />
+            </div>
+            <div class="wb-eco-node-meta">
+              <strong>Wesal CRM</strong>
+              <span>Core Workspace &middot; Identity &amp; Live CRM Data</span>
+            </div>
+            <span class="wb-eco-pill">Source</span>
+          </div>
+
+          <div class="wb-eco-bridge" aria-hidden="true">
+            <span class="wb-eco-bridge-track"><i class="wb-eco-bridge-beam"></i></span>
+            <span class="wb-eco-bridge-tag"><i class="fas fa-link"></i> Live Sync &middot; Single CRM Account</span>
+          </div>
+
+          <div class="wb-eco-node is-active">
+            <div class="wb-eco-node-logo">
+              <img src="/assets/img/wesal-ai-logo.png" alt="Wesal.ai" />
+            </div>
+            <div class="wb-eco-node-meta">
+              <strong>Wesal.ai</strong>
+              <span>CRM Process Agent &middot; 24x7 Autonomous Execution</span>
+            </div>
+            <span class="wb-eco-pill is-live">Connected</span>
+          </div>
         </div>
-        <p id="gate-error"></p>
-        <button id="gate-submit" type="submit">Login</button>
-        <div class="gate-or">or</div>
-        <button id="gate-google" type="button">Continue with Google</button>
-        <button id="gate-switch" type="button">Naya account banao</button>
-      </form>
-    </section>
-  </main>
-  <div class="app" hidden>
-    <aside class="side">
-      <div class="brand">
-        <div class="mark">J</div>
-        <div>
-          <strong>JARVIS</strong>
-          <span>COMMAND CENTER</span>
+
+        <div class="wb-trust-row wb-trust-row-left">
+          <span class="wb-trust-item"><span class="info">&#10003;</span> 256-Bit Encrypted</span>
+          <span class="wb-trust-item"><span class="ok">&#9679;</span> Private Company CRM Sync</span>
         </div>
+      </aside>
+
+      <div class="wb-login-container">
+        <section class="gate-card">
+          <div class="wb-card-dual-logos">
+            <img src="/assets/img/logo.png" alt="Wesal CRM" class="wb-card-logo-crm" />
+            <span class="wb-card-link-dot" aria-hidden="true"><i class="fas fa-exchange-alt"></i></span>
+            <img src="/assets/img/wesal-ai-logo.png" alt="Wesal.ai" class="wb-card-logo-ai" />
+          </div>
+          <div class="wb-product-ribbon">
+            <span class="wb-ribbon-dot" aria-hidden="true"></span>
+            <span>A Product of Wesal &middot; Wesal CRM Process Agent</span>
+          </div>
+          <h1 id="gate-title">Sign In to <span>Wesal.ai</span></h1>
+          <p class="lede">Sign in using your authorized <strong>Wesal CRM account</strong> to open your workspace.</p>
+          <form id="gate-form">
+            <label class="wb-gate-field">
+              <span class="wb-gate-field-label">Wesal CRM Email</span>
+              <input id="gate-email" type="email" placeholder="name@yourcompany.com" autocomplete="username" required />
+            </label>
+            <label class="wb-gate-field">
+              <span class="wb-gate-field-label">CRM Account Password</span>
+              <input id="gate-password" type="password" placeholder="Enter your Wesal CRM password" autocomplete="current-password" minlength="5" required />
+            </label>
+            <div class="gate-row">
+              <label><input id="gate-remember" type="checkbox" checked /> Remember Me</label>
+              <button id="gate-forgot" type="button">Forgot Password?</button>
+            </div>
+            <p id="gate-error"></p>
+            <button id="gate-submit" type="submit">Sign In with Wesal CRM &rarr;</button>
+            <div class="gate-or">or launch directly from CRM</div>
+            <button id="gate-google" type="button"><i class="fas fa-external-link-alt"></i> Continue with Wesal CRM Account</button>
+            <div class="wb-crm-only-note">
+              <i class="fas fa-shield-alt"></i>
+              <span>CRM-Only Access &mdash; Accounts are provisioned inside Wesal CRM by your organization administrator.</span>
+            </div>
+          </form>
+        </section>
       </div>
-      <a class="nav" href="/admin" data-screen="home">Main Dashboard</a>
-      <a class="nav" href="/admin/inbox" data-screen="inbox">AI Inbox</a>
-      <a class="nav" href="/admin/approval" data-screen="approval">Approval <em id="nav-pending" hidden></em></a>
-      <a class="nav" href="/admin/channels" data-screen="channels">Gmail & WhatsApp</a>
-      <a class="nav" href="/admin/rules" data-screen="rules">Automation</a>
-      <a class="nav" href="/admin/brain" data-screen="brain">AI Brain</a>
-      <a class="nav" href="/admin/security" data-screen="security">Security</a>
-      <a class="nav" href="/admin/devices" data-screen="devices">Devices</a>
-      <a class="nav" href="/admin/health" data-screen="health">System Health</a>
-      <a class="nav" href="/admin/people" data-screen="people">Contacts</a>
-      <a class="nav" href="/admin/leads" data-screen="leads">Leads</a>
-      <a class="nav" href="/admin/work" data-screen="work">Work</a>
-      <a class="nav" href="/admin/desk" data-screen="desk">Desk</a>
-      <div class="voice">
-        <div class="label">VOICE STATUS</div>
-        <p id="voice-state">Standby</p>
-        <button type="button" id="focus-talk">Tap to speak</button>
+    </div>
+  </main>
+
+  <!-- Main CRM App Shell (CRM #0070C0 Azure Sidebar + #FFFFFF Navbar Header) -->
+  <div class="app" id="app-shell" hidden>
+    <script>
+      (function () {
+        try {
+          var hasSso = window.location.search.indexOf("sso_token=") !== -1;
+          var tok = localStorage.getItem("wesal_token") || sessionStorage.getItem("wesal_token")
+            || localStorage.getItem("jarvis_token") || sessionStorage.getItem("jarvis_token");
+          var gateEl = document.getElementById("gate");
+          var appEl = document.getElementById("app-shell");
+          var progEl = document.getElementById("ws-global-progress");
+          var fillEl = document.getElementById("ws-global-progress-fill");
+          var pillEl = document.getElementById("ws-global-sync-pill");
+          var lblEl = document.getElementById("ws-global-sync-label");
+          var pctEl = document.getElementById("ws-global-sync-pct");
+          var navTarget = "";
+          try {
+            navTarget = sessionStorage.getItem("wesal_nav_target") || "";
+            sessionStorage.removeItem("wesal_nav_target");
+          } catch (_e) {}
+          if (hasSso) {
+            if (gateEl) gateEl.hidden = true;
+            if (appEl) appEl.hidden = false;
+            if (progEl) progEl.classList.add("is-active");
+            if (fillEl) fillEl.style.width = "35%";
+            if (pillEl) { pillEl.hidden = false; pillEl.classList.add("is-visible"); }
+            if (lblEl) lblEl.textContent = "Connecting CRM Workspace...";
+            if (pctEl) pctEl.textContent = "35%";
+          } else if (tok) {
+            if (gateEl) gateEl.hidden = true;
+            if (appEl) appEl.hidden = false;
+            if (progEl) progEl.classList.add("is-active");
+            if (fillEl) fillEl.style.width = "28%";
+            if (pillEl) { pillEl.hidden = false; pillEl.classList.add("is-visible"); }
+            if (lblEl) lblEl.textContent = navTarget ? ("Loading " + navTarget + " · Syncing with CRM...") : "Syncing with CRM...";
+            if (pctEl) pctEl.textContent = "28%";
+          } else {
+            if (gateEl) gateEl.hidden = false;
+            if (appEl) appEl.hidden = true;
+          }
+        } catch (_err) {
+          var g = document.getElementById("gate");
+          if (g) g.hidden = false;
+        }
+      })();
+    </script>
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+    <aside class="side crm-matched-sidebar" id="sidebar">
+      <div class="brand">
+        <img src="/assets/img/wesal-ai-logo.png" alt="Wesal.ai" class="brand-full-logo" />
+        <img src="/assets/img/wesal-ai-mark.png" alt="Wesal.ai" class="brand-mini-mark" />
+        <span class="brand-copy-pill">Agent</span>
+      </div>
+
+      <div class="side-scroll">
+        <a class="side-user-card" href="/admin/profile" data-screen="profile">
+          <span class="avatar" id="side-mark">W</span>
+          <div class="side-user-meta">
+            <strong id="side-name">Workspace User</strong>
+            <small id="side-company">CRM Connected Workspace</small>
+          </div>
+        </a>
+
+        <nav class="side-nav-list" aria-label="Main navigation">
+          <div class="nav-section-label">Daily Workspace</div>
+          <a class="nav" href="/admin" data-screen="home">
+            <span class="nav-icon"><i class="fas fa-th-large"></i></span><span class="nav-label">Main Dashboard</span>
+          </a>
+          <a class="nav" href="/admin/desk" data-screen="desk">
+            <span class="nav-icon"><i class="fas fa-robot"></i></span><span class="nav-label">Command Desk</span>
+          </a>
+          <a class="nav" href="/admin/inbox" data-screen="inbox">
+            <span class="nav-icon"><i class="fas fa-inbox"></i></span><span class="nav-label">AI Inbox</span>
+          </a>
+          <a class="nav" href="/admin/followups" data-screen="followups">
+            <span class="nav-icon"><i class="fab fa-whatsapp"></i></span><span class="nav-label">WhatsApp Follow-Ups</span><em id="nav-followups" hidden></em>
+          </a>
+          <a class="nav" href="/admin/appointments" data-screen="appointments">
+            <span class="nav-icon"><i class="far fa-calendar-check"></i></span><span class="nav-label">Appointments &amp; 1-2-1s</span><em id="nav-appointments" hidden></em>
+          </a>
+          <a class="nav" href="/admin/pitch" data-screen="pitch">
+            <span class="nav-icon"><i class="fas fa-microphone-alt"></i></span><span class="nav-label">30-Sec Pitch</span><em id="nav-pitch" hidden></em>
+          </a>
+          <a class="nav" href="/admin/videos" data-screen="videos">
+            <span class="nav-icon"><i class="fas fa-video"></i></span><span class="nav-label">Daily Gita Videos</span><em id="nav-videos" hidden></em>
+          </a>
+          <a class="nav" href="/admin/reports" data-screen="reports">
+            <span class="nav-icon"><i class="fas fa-chart-line"></i></span><span class="nav-label">Referrals &amp; Reports</span>
+          </a>
+          <a class="nav" href="/admin/cases" data-screen="cases">
+            <span class="nav-icon"><i class="fas fa-file-invoice"></i></span><span class="nav-label">Cases &amp; PO Checker</span>
+          </a>
+          <a class="nav" href="/admin/approval" data-screen="approval">
+            <span class="nav-icon"><i class="fas fa-check-circle"></i></span><span class="nav-label">Approvals Center</span><em id="nav-pending" hidden></em>
+          </a>
+          <a class="nav" href="/admin/guide" data-screen="guide">
+            <span class="nav-icon"><i class="fas fa-question-circle"></i></span><span class="nav-label">User Guide</span>
+          </a>
+
+          <button class="nav-more-toggle" id="side-more-toggle" type="button" aria-expanded="false" aria-controls="side-more-group" title="Show or hide extra CRM tools">
+            <span class="nav-icon"><i class="fas fa-layer-group"></i></span>
+            <span class="nav-label" id="side-more-label">More Tools (10)</span>
+            <span class="nav-more-chevron"><i class="fas fa-chevron-down"></i></span>
+          </button>
+
+          <div class="nav-more-group" id="side-more-group" hidden>
+            <div class="nav-section-label">Queues &amp; Follow-ups</div>
+            <a class="nav" href="/admin/monitoring" data-screen="monitoring">
+              <span class="nav-icon"><i class="fas fa-stopwatch"></i></span><span class="nav-label">SLA Monitoring</span>
+            </a>
+            <a class="nav" href="/admin/exceptions" data-screen="exceptions">
+              <span class="nav-icon"><i class="fas fa-life-ring"></i></span><span class="nav-label">Exceptions</span><em id="nav-exceptions" hidden></em>
+            </a>
+            <a class="nav" href="/admin/leads" data-screen="leads">
+              <span class="nav-icon"><i class="fas fa-user-tag"></i></span><span class="nav-label">Leads Board</span>
+            </a>
+            <a class="nav" href="/admin/work" data-screen="work">
+              <span class="nav-icon"><i class="fas fa-tasks"></i></span><span class="nav-label">Work &amp; Follow-ups</span>
+            </a>
+
+            <div class="nav-section-label">CRM Controls &amp; Safety</div>
+            <a class="nav" href="/admin/people" data-screen="people">
+              <span class="nav-icon"><i class="fas fa-address-book"></i></span><span class="nav-label">Customers &amp; Contacts</span>
+            </a>
+            <a class="nav" href="/admin/channels" data-screen="channels">
+              <span class="nav-icon"><i class="fas fa-plug"></i></span><span class="nav-label">Gmail &amp; WhatsApp</span>
+            </a>
+            <a class="nav" href="/admin/rules" data-screen="rules">
+              <span class="nav-icon"><i class="fas fa-sliders-h"></i></span><span class="nav-label">Automation Rules</span>
+            </a>
+            <a class="nav" href="/admin/brain" data-screen="brain">
+              <span class="nav-icon"><i class="fas fa-history"></i></span><span class="nav-label">Memory &amp; Drafts</span>
+            </a>
+            <a class="nav" href="/admin/security" data-screen="security">
+              <span class="nav-icon"><i class="fas fa-shield-alt"></i></span><span class="nav-label">Security &amp; Stop</span>
+            </a>
+            <a class="nav" href="/admin/health" data-screen="health">
+              <span class="nav-icon"><i class="fas fa-heartbeat"></i></span><span class="nav-label">System Status</span>
+            </a>
+          </div>
+        </nav>
       </div>
     </aside>
+
     <div class="main">
       <header class="top">
-        <input id="search" class="search" type="search" placeholder="Search log" />
-        <div class="clock">
-          <small id="clock-date"></small>
-          <div id="clock-time"></div>
+        <div class="top-left">
+          <button type="button" class="btn-sidebar-toggle" id="sidebar-toggle" title="Toggle Navigation" aria-label="Toggle Navigation">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div class="search-wrap">
+            <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="search" class="search" type="search" placeholder="Search activity logs, replies..." />
+          </div>
+          <button type="button" id="quick-jump-btn" class="secondary-btn myday-btn-sm" title="Quick Jump Menu (Ctrl+K)">
+            <i class="fas fa-bolt"></i> Quick Jump <kbd class="ws-kbd">Ctrl+K</kbd>
+          </button>
+          <button type="button" id="ws-tour-launch-btn" class="secondary-btn myday-btn-sm ws-tour-topbar-btn" title="Interactive Glowing Feature Tour">
+            <i class="fas fa-magic"></i> Tour
+          </button>
         </div>
         <div class="top-right">
-          <div class="status">
+          <div class="clock" title="Local workspace time">
+            <small id="clock-date"></small>
+            <span id="clock-time"></span>
+          </div>
+          <div class="top-bell-wrap" id="top-bell-wrap">
+            <button type="button" class="top-bell" id="top-bell-btn" aria-haspopup="true" aria-expanded="false" title="Notifications &amp; Pending Alerts">
+              <i class="fas fa-bell"></i>
+              <em id="top-pending" hidden></em>
+            </button>
+            <div class="top-bell-popover" id="top-bell-popover" hidden>
+              <div class="top-bell-pop-head">
+                <strong>Notifications</strong>
+                <button type="button" class="secondary-btn myday-btn-sm" id="top-bell-refresh">Refresh</button>
+              </div>
+              <div class="top-bell-pop-body" id="top-bell-items">
+                <p class="hint">Checking approvals and urgent delays...</p>
+              </div>
+              <div class="top-bell-pop-foot">
+                <a href="/admin/approval" data-screen="approval" id="top-bell-open-appr">Open Approvals Center &rarr;</a>
+              </div>
+            </div>
+          </div>
+          <div class="status" id="status-pill">
             <span id="dot" class="dot"></span>
-            <span>SYSTEM · <span id="status-label">CHECKING</span></span>
+            <span>SYSTEM &middot; <span id="status-label">CHECKING</span></span>
           </div>
           <a class="head-who" href="/admin/profile" data-screen="profile">
-            <span class="avatar" id="head-mark">J</span>
-            <span>
+            <span class="avatar" id="head-mark">W</span>
+            <span class="head-who-meta">
               <strong id="head-name">Account</strong>
               <small id="head-email"></small>
             </span>
           </a>
         </div>
       </header>
+
       <div id="error" class="error"></div>
       <div id="saved" class="saved">Settings saved.</div>
+
       <div class="board">
 <!--PAGE-->
       </div>
+
       <footer class="talk" id="talk">
-        <span class="eq">⌁ ⌁ ⌁</span>
-        <form id="form">
-          <input id="text" name="text" placeholder="TALK TO JARVIS" autocomplete="off" required />
-          <button class="send" id="voice-command" type="button">Speak</button>
-          <button class="send" type="submit">Send</button>
-        </form>
-        <span class="eq">⌁ ⌁ ⌁</span>
+        <div class="talk-composer-wrap" id="talk-composer-wrap">
+          <div class="talk-redirect-hint" id="talk-redirect-hint" hidden>
+            <i class="fas fa-bolt"></i>
+            <span>Press Send &mdash; opens Command Desk &amp; answers live</span>
+          </div>
+          <div class="desk-slash-menu" id="desk-slash-menu" hidden></div>
+          <form id="form">
+            <input id="text" name="text" placeholder="Ask Wesal.ai anything, speak Hinglish, or type / for quick actions..." autocomplete="off" required />
+            <button class="btn-voice btn-voice-live" id="voice-command" type="button" title="Open Live Voice Assistant (Alt+V)">
+              <span class="mini-siri-orb" aria-hidden="true"></span>
+              <span>Voice Assistant</span>
+            </button>
+            <button class="send" type="submit">Send &rarr;</button>
+          </form>
+        </div>
       </footer>
+      <nav class="mobile-bottom-dock" id="mobile-bottom-dock" aria-label="Mobile quick actions">
+        <a href="/admin" data-screen="home"><i class="fas fa-th-large"></i><span>My Day</span></a>
+        <a href="/admin/desk" data-screen="desk"><i class="fas fa-robot"></i><span>Desk</span></a>
+        <a href="/admin/inbox" data-screen="inbox"><i class="fas fa-inbox"></i><span>Inbox</span></a>
+        <a href="/admin/approval" data-screen="approval"><i class="fas fa-check-circle"></i><span>Approve</span></a>
+      </nav>
     </div>
   </div>
-  <script src="/assets/js/admin.js"></script>
+
+  <!-- Day 15: Ctrl+K Quick-Jump Palette Modal -->
+  <div class="crm-modal-backdrop" id="quick-jump-modal" hidden>
+    <div class="crm-modal-card" style="max-width:520px;" role="dialog" aria-modal="true" aria-labelledby="quick-jump-title">
+      <div class="crm-modal-head">
+        <strong id="quick-jump-title" style="font-size:15px;color:#0f172a;">Quick Jump to Page or Action</strong>
+        <button type="button" id="quick-jump-close" class="crm-drawer-close" aria-label="Close Quick Jump">&times;</button>
+      </div>
+      <div class="crm-modal-body">
+        <input id="quick-jump-input" type="search" class="desk-search-input" style="width:100%;box-sizing:border-box;margin-bottom:10px;" placeholder="Type page name (e.g. PO Checker, Approvals, Templates, Reports)..." />
+        <div id="quick-jump-results" class="quick-jump-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Real-Time Message Delivery & Error Handling Modal -->
+  <div class="crm-modal-backdrop" id="delivery-progress-modal" hidden>
+    <div class="crm-modal-card" role="dialog" aria-modal="true" aria-labelledby="deliv-modal-title">
+      <div class="crm-modal-head">
+        <div>
+          <strong id="deliv-modal-title" style="font-size:15.5px;color:#0f172a;">Sending Reply</strong>
+          <div id="deliv-modal-sub" class="hint" style="margin-top:2px;">Preparing CRM delivery...</div>
+        </div>
+        <button type="button" id="deliv-modal-close" class="crm-drawer-close" aria-label="Close delivery window">&times;</button>
+      </div>
+      <div class="crm-modal-body">
+        <div class="crm-progress-head">
+          <span id="deliv-step-label">Checking safety rules...</span>
+          <strong id="deliv-percent">0%</strong>
+        </div>
+        <div class="crm-progress-track">
+          <div class="crm-progress-fill" id="deliv-progress-bar" style="width:0%;"></div>
+        </div>
+
+        <div class="crm-deliv-steps" id="deliv-steps">
+          <div class="crm-deliv-step" data-deliv-step="validate">
+            <span class="crm-deliv-icon"><i class="fas fa-circle"></i></span>
+            <span>Checking safety rules &amp; recipient format</span>
+          </div>
+          <div class="crm-deliv-step" data-deliv-step="channel_check">
+            <span class="crm-deliv-icon"><i class="fas fa-circle"></i></span>
+            <span>Verifying connected Gmail / WhatsApp channel in CRM</span>
+          </div>
+          <div class="crm-deliv-step" data-deliv-step="dispatch">
+            <span class="crm-deliv-icon"><i class="fas fa-circle"></i></span>
+            <span>Sending message via CRM integration</span>
+          </div>
+        </div>
+
+        <div id="deliv-result-box" class="crm-deliv-alert" hidden></div>
+      </div>
+      <div class="crm-modal-footer" id="deliv-modal-footer">
+        <span class="hint" id="deliv-sending-note">Sending in real time, please wait...</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a id="deliv-connect-btn" class="primary-btn" href="#" target="_blank" rel="noopener" hidden>Connect Channel in CRM</a>
+          <button type="button" id="deliv-retry-btn" class="secondary-btn" hidden>Retry Sending</button>
+          <button type="button" id="deliv-done-btn" class="secondary-btn" hidden>Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shared Fullscreen-Style Readable Draft Composer Modal -->
+  <div id="draft-expand-modal" class="work-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="draft-expand-title">
+    <div class="work-modal" style="max-width: 780px;">
+      <div class="work-modal-head">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <h3 id="draft-expand-title" class="crm-card-title" style="margin: 0;">Read &amp; Edit Message Draft</h3>
+            <span id="draft-expand-channel-pill" class="crm-pill is-info" style="font-size:11px;">Draft</span>
+          </div>
+          <p id="draft-expand-sub" class="hint" style="margin: 3px 0 0 0;">Review full message carefully before sending via CRM.</p>
+        </div>
+        <button type="button" id="draft-expand-close" class="secondary-btn" style="padding: 5px 11px;">Close</button>
+      </div>
+      <div class="work-modal-body" style="display:flex;flex-direction:column;gap:12px;">
+        <div id="draft-expand-subject-wrap" hidden>
+          <label for="draft-expand-subject" class="crm-field-label">Email Subject</label>
+          <input id="draft-expand-subject" type="text" maxlength="250" placeholder="Email subject line..." />
+        </div>
+        <div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+            <label for="draft-expand-textarea" class="crm-field-label" style="margin:0;">Full Message Preview &amp; Editor</label>
+            <button type="button" id="draft-expand-copy-btn" class="secondary-btn" style="padding:3px 10px;font-size:11.5px;">Copy Text</button>
+          </div>
+          <textarea id="draft-expand-textarea" class="crm-draft-expand-textarea" rows="12" maxlength="2000" placeholder="Write or edit your message..."></textarea>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;">
+            <span id="draft-expand-meta" class="hint" style="margin:0;">0 chars · 0 words</span>
+            <span class="hint" style="margin:0;">Changes sync cleanly back to your composer.</span>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:6px;border-top:1px solid #e2e8f0;">
+          <button type="button" id="draft-expand-cancel-btn" class="secondary-btn">Cancel</button>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="draft-expand-apply-btn" class="secondary-btn">Save &amp; Close</button>
+            <div id="draft-expand-send-slot" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Flagship Dark-Studio Real-Time Voice Call Modal (#wesal-voice-hud) -->
+  <div class="wesal-voice-backdrop" id="wesal-voice-hud" data-voice-state="idle" hidden>
+    <div class="wesal-voice-modal wesal-studio-modal" role="dialog" aria-modal="true" aria-labelledby="wesal-voice-title">
+      <!-- Top Header -->
+      <div class="wesal-studio-top">
+        <div class="wesal-studio-brand">
+          <img src="/assets/img/favicon.png" alt="Wesal.ai" class="wesal-studio-logo" />
+          <div>
+            <strong id="wesal-voice-title" class="wesal-studio-name">Wesal Voice</strong>
+            <div id="wesal-voice-mode-sub" class="wesal-studio-sub">Real-time workspace</div>
+          </div>
+        </div>
+        <div class="wesal-studio-top-right">
+          <span class="wesal-studio-timer">
+            <span class="wesal-timer-dot" aria-hidden="true"></span>
+            <span id="wesal-voice-timer">00:00</span>
+          </span>
+          <button type="button" id="wesal-voice-min-btn" class="wesal-studio-icon-btn" title="Minimize call" aria-label="Minimize call">
+            <i class="fas fa-minus"></i>
+          </button>
+          <button type="button" id="wesal-voice-more-btn" class="wesal-studio-icon-btn" title="Voice & audio options" aria-label="Voice options">
+            <i class="fas fa-ellipsis-h"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Hero Soundwave & State Stage -->
+      <div class="wesal-studio-stage" id="wesal-voice-orb" role="button" tabindex="0" aria-label="Voice visualizer — tap to interrupt or mute">
+        <div class="wesal-studio-pill-row">
+          <div class="wesal-user-mic-pulse" id="wesal-user-mic-pulse" aria-hidden="true">
+            <span class="wesal-mic-ripple-wrap">
+              <span class="wesal-mic-ripple"></span>
+              <span class="wesal-mic-badge"><i class="fas fa-microphone"></i></span>
+            </span>
+            <span class="wesal-mic-live-txt">You're speaking</span>
+          </div>
+          <button type="button" id="wesal-voice-pill-btn" class="wesal-voice-selector-pill" aria-haspopup="true" aria-expanded="false">
+            <i class="fas fa-volume-up"></i>
+            <span id="wesal-voice-pill-name">Coral</span>
+            <i class="fas fa-chevron-down" style="font-size:10px;opacity:0.7;"></i>
+          </button>
+        </div>
+
+        <!-- Floating Dark Studio Voice Gallery Popover -->
+        <div class="wesal-studio-gallery-popover" id="wesal-voice-gallery-popover" hidden>
+          <div class="wesal-voice-gallery-label">Choose Voice Persona</div>
+          <div class="wesal-voice-gallery" id="wesal-voice-gallery" role="radiogroup" aria-label="Voice Persona Gallery">
+            <button type="button" class="wesal-voice-card is-selected" data-voice-persona="coral" role="radio" aria-checked="true">
+              <img src="/assets/img/voices/coral.png" alt="Coral voice avatar" class="wesal-voice-avatar" />
+              <span class="wesal-voice-card-name">Coral</span>
+              <span class="wesal-voice-card-tag">Warm</span>
+            </button>
+            <button type="button" class="wesal-voice-card" data-voice-persona="sage" role="radio" aria-checked="false">
+              <img src="/assets/img/voices/sage.png" alt="Sage voice avatar" class="wesal-voice-avatar" />
+              <span class="wesal-voice-card-name">Sage</span>
+              <span class="wesal-voice-card-tag">Calm</span>
+            </button>
+            <button type="button" class="wesal-voice-card" data-voice-persona="verse" role="radio" aria-checked="false">
+              <img src="/assets/img/voices/verse.png" alt="Verse voice avatar" class="wesal-voice-avatar" />
+              <span class="wesal-voice-card-name">Verse</span>
+              <span class="wesal-voice-card-tag">Lively</span>
+            </button>
+            <button type="button" class="wesal-voice-card" data-voice-persona="alloy" role="radio" aria-checked="false">
+              <img src="/assets/img/voices/alloy.png" alt="Alloy voice avatar" class="wesal-voice-avatar" />
+              <span class="wesal-voice-card-name">Alloy</span>
+              <span class="wesal-voice-card-tag">Crisp</span>
+            </button>
+          </div>
+        </div>
+
+        <canvas id="wesal-voice-wave" class="wesal-studio-eq-canvas" width="240" height="60"></canvas>
+        <div id="wesal-voice-state" class="wesal-studio-headline">Connecting live voice...</div>
+        <div id="wesal-voice-substate" class="wesal-studio-substate">Speak anytime to interrupt</div>
+
+        <div class="wesal-studio-stage-actions">
+          <button type="button" id="wesal-voice-stop-btn" class="wesal-stop-resp-btn" hidden>
+            <span class="wesal-stop-square" aria-hidden="true"></span> Stop response
+          </button>
+          <button type="button" id="wesal-voice-audio-unlock" class="wesal-stop-resp-btn" hidden>
+            <i class="fas fa-volume-up"></i> Enable Speaker
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Captions / Session Notes / History Panel -->
+      <div class="wesal-studio-tabs-card">
+        <div class="wesal-studio-tabs-head">
+          <div class="wesal-studio-tabs-left">
+            <button type="button" class="wesal-studio-tab is-active" data-voice-tab="captions">Live captions</button>
+            <button type="button" class="wesal-studio-tab" data-voice-tab="notes">Session notes</button>
+          </div>
+          <button type="button" class="wesal-studio-history-btn" data-voice-tab="history">
+            <i class="fas fa-history"></i> History
+          </button>
+        </div>
+
+        <div class="wesal-studio-tab-body">
+          <div id="wesal-voice-captions-view" class="wesal-studio-view">
+            <div id="wesal-captions-empty" class="wesal-studio-empty">Speak naturally &mdash; live captions appear here as you talk.</div>
+            <div id="wesal-captions-live" class="wesal-captions-feed" hidden></div>
+          </div>
+
+          <div id="wesal-voice-notes-view" class="wesal-studio-view" hidden>
+            <div id="wesal-notes-empty" class="wesal-studio-empty">Key CRM findings and action items from this session will collect here.</div>
+            <ul id="wesal-notes-list" class="wesal-notes-list" hidden></ul>
+          </div>
+
+          <div id="wesal-voice-history-view" class="wesal-studio-view" hidden>
+            <div id="wesal-history-empty" class="wesal-studio-empty">No completed voice turns yet in this call.</div>
+            <div id="wesal-history-list" class="wesal-history-list" hidden></div>
+          </div>
+        </div>
+
+        <!-- Dynamic Real CRM Action/Draft Summary Card (hidden unless real data/draft exists) -->
+        <div id="wesal-voice-action-card" class="wesal-studio-action-card" hidden>
+          <div class="wesal-action-left">
+            <div class="wesal-action-doc-icon"><i class="far fa-file-alt"></i></div>
+            <div>
+              <div id="wesal-action-title" class="wesal-action-title">CRM Action Ready</div>
+              <div id="wesal-action-sub" class="wesal-action-sub">Synced to Command Desk</div>
+            </div>
+          </div>
+          <button type="button" id="wesal-action-review-btn" class="wesal-action-review-btn">Review &#8599;</button>
+        </div>
+
+        <div id="wesal-voice-confirm-bar" class="wesal-voice-confirm-bar" hidden></div>
+
+        <!-- Optional Hidden Keyboard Input Drawer (opened ONLY via Type dock button) -->
+        <form id="wesal-voice-type-drawer" class="wesal-studio-type-drawer" hidden>
+          <input id="wesal-voice-type-input" type="text" placeholder="Type a quick follow-up or reference code..." autocomplete="off" />
+          <button type="submit" class="wesal-action-review-btn">Send</button>
+        </form>
+      </div>
+
+      <!-- Language & Microphone Meta Row -->
+      <div class="wesal-studio-meta-row">
+        <label class="wesal-meta-picker">
+          <i class="fas fa-globe"></i>
+          <select id="wesal-voice-lang-select" class="wesal-meta-select" aria-label="Voice language mode">
+            <option value="auto" selected>Auto language</option>
+            <option value="hi-IN">Hindi / Hinglish</option>
+            <option value="en-IN">English</option>
+          </select>
+        </label>
+        <label class="wesal-meta-picker">
+          <i class="fas fa-microphone"></i>
+          <select id="wesal-voice-mic-select" class="wesal-meta-select" aria-label="Microphone device">
+            <option value="default" selected>Default microphone</option>
+          </select>
+        </label>
+      </div>
+
+      <audio id="wesal-voice-remote-audio" autoplay playsinline style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;"></audio>
+
+      <!-- Bottom Dark Call Dock (4 Circle Buttons + Live Mic Status) -->
+      <div class="wesal-studio-dock-wrap">
+        <div class="wesal-studio-dock" role="toolbar" aria-label="Voice call controls">
+          <div class="wesal-dock-item">
+            <button type="button" id="wesal-voice-mute-btn" class="wesal-dock-btn is-studio-circle" aria-pressed="false" aria-label="Mute microphone">
+              <i class="fas fa-microphone"></i>
+            </button>
+            <span class="wesal-dock-caption" id="wesal-voice-mute-caption">Mute</span>
+          </div>
+          <div class="wesal-dock-item">
+            <button type="button" id="wesal-voice-type-btn" class="wesal-dock-btn is-studio-circle" aria-pressed="false" aria-label="Type message">
+              <i class="far fa-keyboard"></i>
+            </button>
+            <span class="wesal-dock-caption">Type</span>
+          </div>
+          <div class="wesal-dock-item">
+            <button type="button" id="wesal-voice-audio-btn" class="wesal-dock-btn is-studio-circle" aria-pressed="false" aria-label="Audio and voice persona">
+              <i class="fas fa-sliders-h"></i>
+            </button>
+            <span class="wesal-dock-caption">Audio</span>
+          </div>
+          <div class="wesal-dock-item">
+            <button type="button" id="wesal-voice-close" class="wesal-dock-btn is-end" aria-label="End voice call">
+              <i class="fas fa-phone-slash"></i>
+            </button>
+            <span class="wesal-dock-caption">End</span>
+          </div>
+        </div>
+        <div id="wesal-voice-mic-footer" class="wesal-studio-mic-footer">
+          <span class="wesal-mic-dot" aria-hidden="true"></span>
+          <span id="wesal-voice-mic-footer-text">Microphone on</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Minimized Call Pill (keeps live call active across screens) -->
+  <div id="wesal-voice-mini-bar" class="wesal-voice-mini-bar" hidden>
+    <span class="wesal-timer-dot" aria-hidden="true"></span>
+    <span class="wesal-mini-title">Wesal Voice</span>
+    <span id="wesal-voice-mini-timer" class="wesal-mini-timer">00:00</span>
+    <button type="button" id="wesal-voice-expand-btn" class="wesal-mini-btn">Expand</button>
+    <button type="button" id="wesal-voice-mini-end" class="wesal-mini-btn is-danger" aria-label="End call">
+      <i class="fas fa-phone-slash"></i>
+    </button>
+  </div>
+
+  <!--ENV-->
+  <script src="/assets/js/copilot-cards.js?v=4"></script>
+  <script src="/assets/js/admin.js?v=109"></script>
+  <script src="/assets/js/voice-assistant.js?v=10"></script>
+  <script src="/assets/js/wesal-tour.js?v=1"></script>
 </body>
 </html>

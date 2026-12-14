@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Book a 1-2-1 Appointment</title>
+  <link rel="icon" type="image/png" href="/assets/img/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+  <style>
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(155deg, #EEF2FF 0%, #E0E7FF 42%, #F1F5F9 100%);
+      color: #0F172A;
+      min-height: 100vh;
+      padding: 20px 14px 44px;
+    }
+    .book-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      background: #F8FAFC;
+      border: 1px solid #CBD5E1;
+      border-radius: 18px;
+      box-shadow: 0 24px 58px rgba(10, 37, 64, 0.12);
+      overflow: hidden;
+    }
+
+    /* Enterprise Deep Navy Header Matching CRM */
+    .book-head {
+      background: linear-gradient(125deg, #06162E 0%, #0D2D5B 55%, #16488D 100%);
+      color: #FFFFFF;
+      padding: 20px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+      position: relative;
+      overflow: hidden;
+    }
+    .book-head::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 82% 20%, rgba(96, 165, 250, 0.16), transparent 55%);
+      pointer-events: none;
+    }
+    .book-head-left {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      min-width: 0;
+      flex: 1 1 380px;
+      position: relative;
+      z-index: 1;
+    }
+    .book-head-brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 0;
+    }
+    .book-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: #93C5FD;
+      flex-shrink: 0;
+    }
+    .book-head h1 {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      color: #FFFFFF;
+    }
+    .book-head-org-accent { color: #60A5FA; }
+    .book-head p {
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      color: #CBD5E1;
+    }
+    .book-head-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .book-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #F1F5F9;
+      white-space: nowrap;
+    }
+    .book-pill.is-live {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(52, 211, 153, 0.4);
+      color: #ECFDF5;
+    }
+    .book-live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22C55E;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.28);
+      display: inline-block;
+    }
+
+    /* Right-Side Glass Organization Branding Card */
+    .book-org-brand-right {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: 10px 15px;
+      border-radius: 14px;
+      max-width: 350px;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 1;
+      box-shadow: 0 8px 24px rgba(2, 6, 23, 0.22);
+    }
+    .book-org-logo-wrap {
+      width: 58px;
+      height: 58px;
+      border-radius: 11px;
+      background: #FFFFFF;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(2, 6, 23, 0.2);
+      overflow: hidden;
+    }
+    .book-org-logo-img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .book-org-logo-fallback {
+      font-size: 22px;
+      font-weight: 800;
+      color: #0B2545;
+    }
+    .book-org-brand-meta { min-width: 0; text-align: left; }
+    .book-org-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .book-org-name {
+      font-size: 16px;
+      font-weight: 800;
+      color: #FFFFFF;
+      line-height: 1.2;
+      word-break: break-word;
+    }
+    .book-org-tagline {
+      display: block;
+      font-size: 11.5px;
+      color: #CBD5E1;
+      margin-top: 3px;
+      line-height: 1.3;
+    }
+    .book-org-ext {
+      color: #93C5FD;
+      font-size: 11.5px;
+      text-decoration: none;
+      margin-left: 2px;
+    }
+
+    /* Step Guide + Timezone Bar */
+    .book-meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 11px 26px;
+      background: #FFFFFF;
+      border-bottom: 1px solid #E2E8F0;
+    }
+    .guide-steps {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: #334155;
+    }
+    .guide-step { display: inline-flex; align-items: center; gap: 7px; font-weight: 500; }
+    .guide-step strong { color: #0F172A; font-weight: 700; }
+    .guide-num {
+      width: 21px;
+      height: 21px;
+      border-radius: 999px;
+      background: #1E40AF;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .guide-num.is-muted {
+      background: #E2E8F0;
+      color: #334155;
+    }
+    .tz-picker-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #475569;
+      font-weight: 600;
+    }
+    .tz-auto-badge {
+      padding: 5px 11px;
+      border: 1px solid #DBEAFE;
+      border-radius: 999px;
+      background: #EFF6FF;
+      color: #1E40AF;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* AI Best-Time Recommendations Panel */
+    .ai-concierge-band {
+      margin: 18px 24px 0;
+      background: #FFFFFF;
+      border: 1px solid #DBEAFE;
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+    .ai-concierge-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .ai-concierge-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #0F172A;
+    }
+    .ai-sparkle-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      box-shadow: 0 3px 8px rgba(37, 99, 235, 0.25);
+    }
+    .ai-cal-summary {
+      font-size: 11.5px;
+      color: #475569;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ai-picks-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 11px;
+    }
+    .ai-pick-card {
+      text-align: left;
+      background: #F8FAFC;
+      border: 1px solid #DBEAFE;
+      border-radius: 11px;
+      padding: 11px 13px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+    .ai-pick-card:hover {
+      border-color: #2563EB;
+      background: #FFFFFF;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.1);
+      transform: translateY(-1px);
+    }
+    .ai-pick-card.is-top {
+      border: 1.5px solid #F59E0B;
+      background: linear-gradient(180deg, #FFFBEB 0%, #FFFFFF 48%);
+    }
+    .ai-pick-card.is-chosen {
+      border: 1.5px solid #16A34A;
+      background: #F0FDF4;
+      box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.14);
+    }
+    .ai-pick-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .ai-pick-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #FEF3C7;
+      color: #92400E;
+    }
+    .ai-pick-fit {
+      background: #DBEAFE;
+      color: #1E40AF;
+    }
+    .ai-pick-card.is-chosen .ai-pick-badge {
+      background: #DCFCE7;
+      color: #166534;
+    }
+    .ai-match-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #15803D;
+    }
+    .ai-pick-when {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #0F172A;
+      margin-top: 2px;
+    }
+    .ai-pick-meta-line {
+      font-size: 11px;
+      color: #475569;
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      line-height: 1.35;
+    }
+    .ai-pick-meta-line i { color: #64748B; margin-top: 2px; font-size: 10.5px; }
+
+    /* Main 2-Column Workspace */
+    .book-body {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 18px;
+      padding: 18px 24px 26px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .ai-picks-grid { grid-template-columns: 1fr; }
+      .book-body { grid-template-columns: 1fr; padding: 14px 16px 20px; }
+      .ai-concierge-band { margin: 14px 16px 0; }
+      .book-head, .book-meta-bar { padding: 14px 16px; }
+      .book-org-brand-right { width: 100%; max-width: none; }
+    }
+    .panel-box {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      padding: 17px 18px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+    }
+    .section-lbl {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #0F172A;
+      margin: 0 0 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .section-lbl-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .section-lbl-left i { color: #334155; }
+    .tz-chip {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: none;
+      letter-spacing: 0;
+      color: #1D4ED8;
+      background: #EFF6FF;
+      border: 1px solid #DBEAFE;
+      padding: 3px 9px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Date Grid (CRM Navy Active Tile) */
+    .day-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 18px;
+      max-height: 186px;
+      overflow-y: auto;
+      padding: 2px 4px 2px 0;
+      scrollbar-width: thin;
+      scrollbar-color: #CBD5E1 transparent;
+    }
+    @media (max-width: 520px) {
+      .day-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .day-grid::-webkit-scrollbar,
+    .slot-grid::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    .day-grid::-webkit-scrollbar-thumb,
+    .slot-grid::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 999px;
+    }
+    .day-btn {
+      position: relative;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #0F172A;
+      border-radius: 10px;
+      padding: 8px 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: all 0.14s ease;
+    }
+    .day-btn .day-wk { font-size: 10px; color: #64748B; text-transform: uppercase; font-weight: 700; }
+    .day-btn .day-num { font-size: 13px; font-weight: 700; }
+    .day-btn .day-check {
+      position: absolute;
+      top: 5px;
+      right: 6px;
+      font-size: 10px;
+      color: #FFFFFF;
+      display: none;
+    }
+    .day-btn:hover:not(:disabled):not(.is-active) {
+      border-color: #2563EB;
+      background: #EFF6FF;
+    }
+    .day-btn:disabled { opacity: 0.42; cursor: not-allowed; background: #F8FAFC; }
+    .day-btn.is-active {
+      background: linear-gradient(180deg, #0D2F62 0%, #0A2540 100%);
+      color: #FFFFFF;
+      border-color: #0A2540;
+      box-shadow: 0 5px 12px rgba(10, 37, 64, 0.24);
+    }
+    .day-btn.is-active .day-wk { color: #93C5FD; }
+    .day-btn.is-active .day-check { display: inline-block; }
+
+    /* Day Insight Pill */
+    .day-insight-pill {
+      background: linear-gradient(90deg, #EFF6FF 0%, #F8FAFC 100%);
+      border: 1px solid #BFDBFE;
+      color: #1E3A8A;
+      border-radius: 9px;
+      padding: 8px 11px;
+      font-size: 11.5px;
+      font-weight: 600;
+      margin-bottom: 11px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      line-height: 1.35;
+    }
+
+    /* Period Filter Tabs */
+    .period-tabs {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-bottom: 11px;
+    }
+    .period-tab {
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #334155;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.14s ease;
+    }
+    .period-tab:hover { border-color: #2563EB; color: #1D4ED8; }
+    .period-tab.is-active {
+      background: #0D3B73;
+      color: #FFFFFF;
+      border-color: #0D3B73;
+    }
+
+    /* Slot Cards */
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      max-height: 256px;
+      overflow-y: auto;
+      padding: 2px 4px 4px 0;
+      scrollbar-width: thin;
+      scrollbar-color: #CBD5E1 transparent;
+    }
+    @media (max-width: 480px) {
+      .slot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .slot-btn {
+      position: relative;
+      border: 1px solid #CBD5E1;
+      background: #F8FAFC;
+      color: #0F172A;
+      border-radius: 10px;
+      padding: 9px 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-height: 52px;
+      transition: all 0.14s ease;
+    }
+    .slot-btn.is-ai-best {
+      border: 1.5px solid #F59E0B;
+      background: linear-gradient(180deg, #FFFBEB 0%, #FFFFFF 100%);
+    }
+    .slot-ai-tag {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #B45309;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .slot-sub {
+      font-size: 10px;
+      font-weight: 500;
+      color: #64748B;
+    }
+    .slot-btn:hover:not(.is-active) {
+      border-color: #2563EB;
+      background: #FFFFFF;
+    }
+    .slot-btn.is-active,
+    .slot-btn.is-active:hover {
+      background: linear-gradient(180deg, #0D2F62 0%, #0A2540 100%);
+      color: #FFFFFF;
+      border-color: #0A2540;
+      box-shadow: 0 5px 12px rgba(10, 37, 64, 0.24);
+    }
+    .slot-btn.is-active .slot-sub,
+    .slot-btn.is-active .slot-ai-tag { color: #FDE68A; }
+
+    /* Right Panel: CRM Brand Strip + Contact Form with Icons */
+    .book-right-host-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(125deg, #F8FAFC 0%, #EFF6FF 100%);
+      border: 1px solid #DBEAFE;
+      border-radius: 11px;
+      padding: 10px 13px;
+      margin-bottom: 14px;
+    }
+    .book-right-host-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .book-right-logo-sm {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      padding: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+    }
+    .book-right-logo-sm img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+    .verified-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #DCFCE7;
+      border: 1px solid #86EFAC;
+      color: #166534;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .prefill-banner {
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      border-radius: 9px;
+      padding: 8px 11px;
+      font-size: 12px;
+      color: #1E40AF;
+      font-weight: 500;
+      margin-bottom: 11px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      line-height: 1.35;
+    }
+    .prefill-banner i { margin-top: 2px; }
+    .selected-slot-banner {
+      background: #F0FDF4;
+      border: 1px solid #86EFAC;
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 12px;
+      color: #166534;
+      font-weight: 600;
+      margin-bottom: 11px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      line-height: 1.35;
+    }
+    .selected-slot-banner i { margin-top: 2px; color: #16A34A; }
+
+    .form-field { margin-bottom: 11px; }
+    .form-field label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+    .input-icon-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .input-icon-wrap > i {
+      position: absolute;
+      left: 11px;
+      font-size: 13px;
+      color: #64748B;
+      pointer-events: none;
+    }
+    .input-icon-wrap > i.is-wa { color: #16A34A; }
+    .input-icon-wrap.is-textarea > i { top: 11px; }
+    .form-field input, .form-field select, .form-field textarea {
+      width: 100%;
+      padding: 8.5px 11px 8.5px 33px;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      color: #0F172A;
+      background: #FFFFFF;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .form-field input:focus, .form-field select:focus, .form-field textarea:focus {
+      outline: none;
+      border-color: #2563EB;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    /* Royal Blue Enterprise Submit CTA */
+    .submit-btn {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.24);
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.2s ease;
+    }
+    .submit-btn.is-ready {
+      background: linear-gradient(135deg, #0D2F62 0%, #15803D 100%);
+      box-shadow: 0 6px 18px rgba(21, 128, 61, 0.26);
+    }
+    .submit-btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .submit-btn:disabled { opacity: 0.65; cursor: not-allowed; box-shadow: none; }
+    .status-msg { font-size: 12.5px; margin-top: 8px; font-weight: 600; }
+    .status-msg.is-err { color: #B91C1C; }
+
+    .confirm-box {
+      padding: 40px 24px;
+      text-align: center;
+      max-width: 580px;
+      margin: 0 auto;
+    }
+    .confirm-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: #DCFCE7;
+      color: #15803D;
+      font-size: 26px;
+      margin-bottom: 14px;
+    }
+    .confirm-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+    .confirm-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      border: 1px solid #CBD5E1;
+      color: #0F172A;
+      background: #FFFFFF;
+      cursor: pointer;
+    }
+    .confirm-btn.is-primary {
+      background: #15803D;
+      border-color: #15803D;
+      color: #FFFFFF;
+    }
+  </style>
+</head>
+<body>
+  <main class="book-shell">
+    <header class="book-head">
+      <div class="book-head-left">
+        <div class="book-head-brand">
+          <span class="book-avatar"><i class="far fa-calendar-alt"></i></span>
+          <div>
+            <h1 id="book-org-title">Loading Calendar...</h1>
+            <p id="book-subtitle">AI finds the calmest open slots on Google Calendar — instant confirmation &amp; Google Meet</p>
+          </div>
+        </div>
+        <div class="book-head-pills">
+          <div class="book-pill"><i class="far fa-clock"></i> <span id="book-duration">30 min</span></div>
+          <div class="book-pill is-live" id="book-gcal-badge"><span class="book-live-dot"></span> Smart Slots</div>
+          <div class="book-pill"><i class="fas fa-video"></i> Host: <span id="book-tz">IST</span></div>
+        </div>
+      </div>
+
+      <!-- RIGHT SIDE CRM ORGANIZATION BRANDING + LOGO -->
+      <div class="book-org-brand-right" id="book-org-brand-right">
+        <div class="book-org-logo-wrap" id="book-org-logo-wrap">
+          <img id="book-org-logo" class="book-org-logo-img" alt="Organization Logo" hidden />
+          <span id="book-org-avatar" class="book-org-logo-fallback">W</span>
+        </div>
+        <div class="book-org-brand-meta">
+          <div class="book-org-name-row">
+            <span class="book-org-name" id="book-org-name-badge">Our Organization</span>
+            <i class="fas fa-check-circle" style="color:#60A5FA;font-size:13px;" title="Verified Organization"></i>
+            <a id="book-org-website" class="book-org-ext" href="#" target="_blank" rel="noopener" hidden aria-label="Organization Website"><i class="fas fa-external-link-alt"></i></a>
+          </div>
+          <span class="book-org-tagline" id="book-org-tagline">Verified 1-2-1 Scheduling</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="book-meta-bar">
+      <div class="guide-steps">
+        <span class="guide-step"><span class="guide-num">1</span> <strong>Review AI Best Picks</strong> (or pick any date)</span>
+        <span style="color:#94A3B8;">&rarr;</span>
+        <span class="guide-step"><span class="guide-num is-muted">2</span> <strong>Choose Free Slot</strong></span>
+        <span style="color:#94A3B8;">&rarr;</span>
+        <span class="guide-step"><span class="guide-num is-muted">3</span> <strong>Confirm &amp; Get Meet Link</strong></span>
+      </div>
+      <div class="tz-picker-wrap">
+        <span><i class="fas fa-globe"></i> Your Timezone:</span>
+        <span id="book-cust-tz" class="tz-auto-badge" title="Automatically detected from your device">Detecting...</span>
+      </div>
+    </div>
+
+    <!-- AI RECOMMENDED BEST TIMES BAND -->
+    <section class="ai-concierge-band" id="book-ai-picks-card" hidden>
+      <div class="ai-concierge-head">
+        <div class="ai-concierge-title">
+          <span class="ai-sparkle-icon"><i class="fas fa-sparkles"></i></span>
+          <span>AI Best Time Recommendations</span>
+        </div>
+        <span class="ai-cal-summary" id="book-ai-cal-summary"><i class="far fa-calendar"></i> Analyzing calendar availability...</span>
+      </div>
+      <div class="ai-picks-grid" id="book-ai-picks-grid"></div>
+    </section>
+
+    <div id="book-main-grid" class="book-body">
+      <div class="panel-box">
+        <div class="section-lbl">
+          <span class="section-lbl-left"><i class="far fa-calendar"></i> 1. Select Date</span>
+          <span class="tz-chip" id="book-hours-chip"><i class="far fa-clock"></i> Office Hours</span>
+        </div>
+        <div id="book-days" class="day-grid"></div>
+
+        <div class="section-lbl">
+          <span class="section-lbl-left"><i class="far fa-clock"></i> 2. Select Available Time (<span id="book-tz-label"></span>)</span>
+          <span class="tz-chip" id="book-local-tz-chip"><i class="fas fa-map-marker-alt"></i> Your Time: Auto</span>
+        </div>
+
+        <div id="book-day-insight" class="day-insight-pill" hidden>
+          <i class="fas fa-sparkles" style="color:#2563EB;"></i>
+          <span id="book-day-insight-txt"></span>
+        </div>
+
+        <div class="period-tabs" id="book-period-tabs" hidden>
+          <button type="button" class="period-tab is-active" data-period="all">All Times</button>
+          <button type="button" class="period-tab" data-period="morning"><i class="far fa-sun"></i> Morning</button>
+          <button type="button" class="period-tab" data-period="afternoon"><i class="fas fa-sun"></i> Afternoon</button>
+          <button type="button" class="period-tab" data-period="evening"><i class="far fa-moon"></i> Evening</button>
+        </div>
+
+        <div id="book-slots" class="slot-grid"></div>
+        <p id="book-slot-note" style="font-size:12px;color:#64748B;margin:10px 0 0;"></p>
+      </div>
+
+      <form id="book-form" class="panel-box">
+        <!-- Personal Organization Host Branding on Right Side -->
+        <div class="book-right-host-card" id="book-right-host-card">
+          <div class="book-right-host-left">
+            <span class="book-right-logo-sm" id="book-right-logo-sm">
+              <img id="book-right-logo-img" alt="Host Logo" hidden />
+              <span id="book-right-logo-fallback" style="font-weight:800;font-size:12px;color:#0B2545;">W</span>
+            </span>
+            <div style="min-width:0;">
+              <div style="font-size:14px;font-weight:800;color:#0F172A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="book-right-org-name">Our Team</div>
+              <div style="font-size:11px;color:#475569;" id="book-right-org-sub">Official CRM Booking</div>
+            </div>
+          </div>
+          <span class="verified-badge"><i class="fas fa-check-circle"></i> Verified</span>
+        </div>
+
+        <div class="section-lbl">
+          <span class="section-lbl-left"><i class="far fa-user"></i> 3. Your Contact Details</span>
+        </div>
+        <div id="bk-prefill-note" class="prefill-banner" hidden>
+          <i class="fas fa-info-circle"></i>
+          <span id="bk-prefill-text">Your details are pre-filled — edit anything anytime before confirming.</span>
+        </div>
+        <div id="bk-selected-banner" class="selected-slot-banner" hidden>
+          <i class="fas fa-check-circle"></i>
+          <span id="bk-selected-text"></span>
+        </div>
+        <div class="form-field">
+          <label for="bk-name">Full Name *</label>
+          <div class="input-icon-wrap">
+            <i class="far fa-user"></i>
+            <input id="bk-name" required maxlength="120" placeholder="e.g., Rohan Verma" />
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="bk-phone">WhatsApp Number *</label>
+          <div class="input-icon-wrap">
+            <i class="fab fa-whatsapp is-wa"></i>
+            <input id="bk-phone" required maxlength="40" placeholder="e.g., +91 98250 11223" />
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="bk-email">Email Address (receives Google Meet &amp; Calendar Invite)</label>
+          <div class="input-icon-wrap">
+            <i class="far fa-envelope"></i>
+            <input id="bk-email" type="email" maxlength="160" placeholder="you@company.com" />
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="bk-company">Company Name</label>
+          <div class="input-icon-wrap">
+            <i class="far fa-building"></i>
+            <input id="bk-company" maxlength="120" placeholder="Company / Organization" />
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="bk-type">Meeting Purpose</label>
+          <div class="input-icon-wrap">
+            <i class="fas fa-bullseye"></i>
+            <select id="bk-type">
+              <option value="1-2-1">1-2-1 Business Discussion</option>
+              <option value="demo">Product Demo</option>
+              <option value="quotation_review">Quotation / Proposal Review</option>
+              <option value="discovery">Intro Discovery Call</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="bk-note">Discussion Note (Optional)</label>
+          <div class="input-icon-wrap is-textarea">
+            <i class="far fa-sticky-note"></i>
+            <textarea id="bk-note" rows="2" maxlength="500" placeholder="Anything specific you'd like to discuss..."></textarea>
+          </div>
+        </div>
+        <button type="submit" id="bk-submit" class="submit-btn" disabled>
+          <i class="far fa-calendar-check"></i> <span>Select a Date &amp; Time Slot First</span>
+        </button>
+        <div id="bk-err" class="status-msg is-err"></div>
+      </form>
+    </div>
+
+    <div id="book-confirm" class="confirm-box" hidden>
+      <div class="confirm-badge"><i class="fas fa-check"></i></div>
+      <h2 style="margin:0 0 8px;">1-2-1 Booking Confirmed!</h2>
+      <p id="bk-confirm-summary" style="color:#334155;font-size:14.5px;margin:0 0 12px;line-height:1.55;"></p>
+      <div id="bk-confirm-ref" style="display:inline-block;padding:6px 14px;background:#EFF6FF;color:#1D4ED8;border-radius:999px;font-weight:700;font-size:13px;"></div>
+      <div class="confirm-actions">
+        <a id="bk-confirm-meet-link" class="confirm-btn is-primary" href="#" target="_blank" rel="noopener" hidden><i class="fas fa-video"></i> Join Google Meet</a>
+        <a id="bk-confirm-add-gcal" class="confirm-btn" href="#" target="_blank" rel="noopener" hidden><i class="far fa-calendar-plus"></i> Add to Google Calendar</a>
+        <button type="button" class="confirm-btn" id="bk-book-another"><i class="fas fa-redo"></i> Book Another Call</button>
+      </div>
+      <p id="bk-confirm-sent-note" style="font-size:12.5px;color:#047857;font-weight:600;margin:14px 0 0;" hidden></p>
+    </div>
+  </main>
+
+  <script>
+    (async function () {
+      const slug = window.location.pathname.split("/").filter(Boolean).pop() || "";
+      const urlParams = new URLSearchParams(window.location.search);
+      const inviteToken = (urlParams.get("inv") || "").trim();
+      let customerTz = Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Kolkata";
+      let hostTimezone = "Asia/Kolkata";
+      let selectedDate = "";
+      let selectedDateLabel = "";
+      let selectedSlot = null;
+      let currentPeriodFilter = "all";
+      let currentDaySlots = [];
+      let gcalConnected = false;
+
+      function el(id) { return document.getElementById(id); }
+      function esc(val) {
+        return String(val == null ? "" : val)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+      function normTz(tz) {
+        const s = String(tz || "").trim();
+        const aliases = {
+          "Asia/Calcutta": "Asia/Kolkata",
+          "US/Eastern": "America/New_York",
+          "US/Pacific": "America/Los_Angeles",
+          "US/Central": "America/Chicago",
+          "US/Mountain": "America/Denver",
+          "Europe/Kiev": "Europe/Kyiv",
+          "Etc/UTC": "UTC",
+          "GMT": "UTC",
+        };
+        return aliases[s] || s;
+      }
+      function tzDiffers() {
+        return Boolean(customerTz && hostTimezone && normTz(customerTz) !== normTz(hostTimezone));
+      }
+      function formatInTz(isoUtc, tzName) {
+        try {
+          return new Intl.DateTimeFormat([], {
+            timeZone: tzName,
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: true,
+          }).format(new Date(isoUtc));
+        } catch (_e) {
+          return "";
+        }
+      }
+      function toGcalStamp(isoUtc) {
+        return new Date(isoUtc).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+      }
+
+      function applyOrgLogo(logoUrl, initialChar) {
+        const pair = [
+          { img: el("book-org-logo"), fb: el("book-org-avatar") },
+          { img: el("book-right-logo-img"), fb: el("book-right-logo-fallback") },
+        ];
+        pair.forEach(({ img, fb }) => {
+          if (fb) fb.textContent = initialChar;
+          if (!img) return;
+          if (logoUrl) {
+            img.src = logoUrl;
+            img.hidden = false;
+            if (fb) fb.hidden = true;
+            img.onerror = () => {
+              img.hidden = true;
+              if (fb) fb.hidden = false;
+            };
+          } else {
+            img.hidden = true;
+            if (fb) fb.hidden = false;
+          }
+        });
+      }
+
+      customerTz = normTz(customerTz);
+      const tzBadgeEl = el("book-cust-tz");
+      if (tzBadgeEl) {
+        let shortName = "";
+        try {
+          const parts = new Intl.DateTimeFormat("en", { timeZone: customerTz, timeZoneName: "short" }).formatToParts(new Date());
+          shortName = (parts.find((p) => p.type === "timeZoneName") || {}).value || "";
+        } catch (_e) {}
+        const label = shortName && !customerTz.includes(shortName) ? `${customerTz} (${shortName})` : customerTz;
+        tzBadgeEl.innerHTML = `<i class="fas fa-check-circle" style="color:#16A34A;"></i> ${esc(label)} &middot; Auto`;
+      }
+
+      function applySlotSelection(slotObj, dateLabelOverride) {
+        if (!slotObj) return;
+        selectedSlot = slotObj.start_utc;
+        const dLbl = dateLabelOverride || selectedDateLabel || selectedDate;
+        const custTime = formatInTz(selectedSlot, customerTz) || slotObj.customer_label || slotObj.label;
+        const hostNote = tzDiffers() ? ` (Host: ${slotObj.label} ${hostTimezone})` : ` (${hostTimezone})`;
+        const meetHint = gcalConnected ? " · Google Meet link generated automatically" : "";
+        el("bk-selected-text").textContent = `Selected: ${dLbl} at ${custTime}${hostNote}${meetHint}`;
+        el("bk-selected-banner").hidden = false;
+        const btn = el("bk-submit");
+        btn.disabled = false;
+        btn.classList.add("is-ready");
+        btn.innerHTML = '<i class="far fa-calendar-check"></i> <span>Confirm 1-2-1 Booking</span>';
+        renderSlotGrid();
+        document.querySelectorAll(".ai-pick-card").forEach((c) => {
+          c.classList.toggle("is-chosen", c.getAttribute("data-start") === selectedSlot);
+        });
+      }
+
+      function renderSlotGrid() {
+        const filtered = currentPeriodFilter === "all"
+          ? currentDaySlots
+          : currentDaySlots.filter((s) => s.period === currentPeriodFilter);
+
+        if (!filtered.length) {
+          el("book-slots").innerHTML = "<span style='font-size:12px;color:#64748B;grid-column:1/-1;'>No open slots in this time window. Try All Times or another date.</span>";
+          return;
+        }
+        const diffTz = tzDiffers();
+        el("book-slots").innerHTML = filtered
+          .map((s) => {
+            const custTime = diffTz ? formatInTz(s.start_utc, customerTz) : s.label;
+            const hostSub = diffTz ? `<span class="slot-sub">Host: ${esc(s.label)}</span>` : "";
+            const aiTag = s.ai_recommended ? '<span class="slot-ai-tag">&#9733; AI Best Pick</span>' : "";
+            const cls = ["slot-btn", s.ai_recommended ? "is-ai-best" : "", selectedSlot === s.start_utc ? "is-active" : ""].filter(Boolean).join(" ");
+            return `<button type="button" class="${cls}" data-start="${esc(s.start_utc)}" title="${esc(s.ai_reason || "")}">${aiTag}<span>${esc(custTime)}</span>${hostSub}</button>`;
+          })
+          .join("");
+
+        el("book-slots").querySelectorAll(".slot-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const st = btn.getAttribute("data-start");
+            const obj = currentDaySlots.find((s) => s.start_utc === st);
+            applySlotSelection(obj);
+          });
+        });
+      }
+
+      async function loadAiPicks() {
+        try {
+          const r = await fetch(`/api/public/book/${encodeURIComponent(slug)}/ai-picks?customer_tz=${encodeURIComponent(customerTz)}`);
+          const data = await r.json();
+          if (!r.ok || !Array.isArray(data.picks) || !data.picks.length) {
+            el("book-ai-picks-card").hidden = true;
+            return;
+          }
+          el("book-ai-picks-card").hidden = false;
+          el("book-ai-cal-summary").innerHTML = `<i class="far fa-calendar"></i> ${esc(data.calendar_summary || "Live calendar analyzed")}`;
+          const diffTz = tzDiffers();
+          el("book-ai-picks-grid").innerHTML = data.picks.map((p, idx) => {
+            const custTime = formatInTz(p.start_utc, customerTz) || p.customer_label || p.label;
+            const timeMeta = diffTz ? `Host time: ${p.label} ${hostTimezone}` : `Host time: ${p.label} ${hostTimezone}`;
+            return `<button type="button" class="ai-pick-card ${idx === 0 ? "is-top" : ""}" data-date="${esc(p.date_iso)}" data-date-lbl="${esc(p.date_label)}" data-start="${esc(p.start_utc)}">
+              <div class="ai-pick-top-row">
+                <span class="ai-pick-badge ${idx === 0 ? "" : "ai-pick-fit"}">${idx === 0 ? "&#9733; AI Top Pick" : "<i class='fas fa-bolt'></i> Strong Fit"}</span>
+                <span class="ai-match-pill"><i class="fas fa-check-circle"></i> ${esc(String(p.ai_score || 95))}% match</span>
+              </div>
+              <div class="ai-pick-when">${esc(p.date_label)} &middot; ${esc(custTime)}</div>
+              <div class="ai-pick-meta-line"><i class="far fa-clock"></i> <span>${esc(timeMeta)}</span></div>
+              <div class="ai-pick-meta-line"><i class="far fa-calendar-check"></i> <span>${esc(p.ai_reason || "")}</span></div>
+            </button>`;
+          }).join("");
+
+          el("book-ai-picks-grid").querySelectorAll(".ai-pick-card").forEach((card) => {
+            card.addEventListener("click", async () => {
+              const dIso = card.getAttribute("data-date");
+              const dLbl = card.getAttribute("data-date-lbl");
+              const sUtc = card.getAttribute("data-start");
+              const dayBtn = el("book-days").querySelector(`[data-iso="${dIso}"]`);
+              el("book-days").querySelectorAll(".day-btn").forEach((b) => b.classList.remove("is-active"));
+              if (dayBtn) dayBtn.classList.add("is-active");
+              currentPeriodFilter = "all";
+              await loadSlots(dIso, dLbl, sUtc);
+              el("bk-name")?.focus();
+            });
+          });
+        } catch (_e) {
+          el("book-ai-picks-card").hidden = true;
+        }
+      }
+
+      async function loadSlots(dateIso, dateLabel, preselectStartUtc = null) {
+        selectedDate = dateIso;
+        selectedDateLabel = dateLabel || dateIso;
+        if (!preselectStartUtc) {
+          selectedSlot = null;
+          el("bk-selected-banner").hidden = true;
+          const btn = el("bk-submit");
+          btn.disabled = true;
+          btn.classList.remove("is-ready");
+          btn.innerHTML = '<i class="far fa-calendar-check"></i> <span>Select a Date &amp; Time Slot First</span>';
+        }
+        el("book-slots").innerHTML = "<span style='font-size:12px;color:#64748B;grid-column:1/-1;'>Analyzing calendar & checking free slots...</span>";
+        const res = await fetch(
+          `/api/public/book/${encodeURIComponent(slug)}/slots?date_iso=${encodeURIComponent(dateIso)}&customer_tz=${encodeURIComponent(customerTz)}`
+        );
+        const data = await res.json();
+        if (!res.ok) {
+          currentDaySlots = [];
+          el("book-slots").innerHTML = "";
+          el("book-day-insight").hidden = true;
+          el("book-slot-note").textContent = data.detail || "Could not load slots.";
+          return;
+        }
+        currentDaySlots = Array.isArray(data.slots) ? data.slots : [];
+        if (data.day_insight) {
+          el("book-day-insight-txt").textContent = data.day_insight;
+          el("book-day-insight").hidden = false;
+        } else {
+          el("book-day-insight").hidden = true;
+        }
+
+        const pTabs = el("book-period-tabs");
+        if (pTabs) {
+          pTabs.hidden = currentDaySlots.length < 4;
+          pTabs.querySelectorAll(".period-tab").forEach((t) => {
+            t.classList.toggle("is-active", t.getAttribute("data-period") === currentPeriodFilter);
+          });
+        }
+
+        el("book-slot-note").textContent = data.closed_reason
+          ? `Closed: ${data.closed_reason}`
+          : (data.google_calendar_synced ? "Busy meetings from Google Calendar are hidden in real time." : "");
+
+        if (!currentDaySlots.length) {
+          el("book-slots").innerHTML = "<span style='font-size:12px;color:#64748B;grid-column:1/-1;'>No open slots on this date. Pick an AI Recommended slot above or another date.</span>";
+          return;
+        }
+        renderSlotGrid();
+
+        if (preselectStartUtc) {
+          const found = currentDaySlots.find((s) => s.start_utc === preselectStartUtc);
+          if (found) applySlotSelection(found, dateLabel);
+        }
+      }
+
+      if (el("book-period-tabs")) {
+        el("book-period-tabs").addEventListener("click", (ev) => {
+          const tab = ev.target.closest("[data-period]");
+          if (!tab) return;
+          currentPeriodFilter = tab.getAttribute("data-period") || "all";
+          el("book-period-tabs").querySelectorAll(".period-tab").forEach((t) => t.classList.remove("is-active"));
+          tab.classList.add("is-active");
+          renderSlotGrid();
+        });
+      }
+
+      try {
+        const cfgQs = inviteToken ? `?inv=${encodeURIComponent(inviteToken)}` : "";
+        const cfgRes = await fetch(`/api/public/book/${encodeURIComponent(slug)}/config${cfgQs}`);
+        const cfg = await cfgRes.json();
+        if (!cfgRes.ok) throw new Error(cfg.detail || "Calendar unavailable");
+        hostTimezone = normTz(cfg.host_timezone || "Asia/Kolkata");
+        gcalConnected = Boolean(cfg.google_calendar_connected);
+        const orgName = String(cfg.organization_name || "Our Team").trim();
+        const orgTagline = String(cfg.organization_tagline || "").trim();
+        const initChar = (orgName[0] || "W").toUpperCase();
+
+        applyOrgLogo(cfg.organization_logo_url || "", initChar);
+        el("book-org-title").innerHTML = `${esc(cfg.meeting_title_default)} &middot; <span class="book-head-org-accent">${esc(orgName)}</span>`;
+        el("book-org-name-badge").textContent = orgName;
+        el("book-org-tagline").textContent = orgTagline || "Verified 1-2-1 Scheduling";
+        el("book-right-org-name").textContent = orgName;
+        el("book-right-org-sub").textContent = orgTagline || "Official CRM Booking";
+        if (cfg.organization_website) {
+          const wA = el("book-org-website");
+          if (wA) {
+            wA.href = cfg.organization_website;
+            wA.hidden = false;
+          }
+        }
+
+        el("book-duration").textContent = `${cfg.duration_mins} min`;
+        el("book-tz").textContent = hostTimezone;
+        el("book-tz-label").textContent = tzDiffers() ? customerTz : hostTimezone;
+        el("book-local-tz-chip").innerHTML = `<i class="fas fa-map-marker-alt"></i> Your Time: ${esc(customerTz)}`;
+        if (cfg.working_hours_label) {
+          el("book-hours-chip").innerHTML = `<i class="far fa-clock"></i> Hours: ${esc(cfg.working_hours_label)}`;
+        }
+        const gBadge = el("book-gcal-badge");
+        if (gBadge) {
+          gBadge.innerHTML = gcalConnected
+            ? '<span class="book-live-dot"></span> Google Calendar Live &middot; Auto Meet'
+            : '<span class="book-live-dot"></span> Smart Office Hours';
+        }
+
+        // Auto-fill customer details when arriving from a personalized invite (?inv=...)
+        const pf = cfg.prefill || {};
+        if (pf.personalized) {
+          if (pf.attendee_name) el("bk-name").value = pf.attendee_name;
+          if (pf.attendee_phone) el("bk-phone").value = pf.attendee_phone;
+          if (pf.attendee_email) el("bk-email").value = pf.attendee_email;
+          if (pf.attendee_company) el("bk-company").value = pf.attendee_company;
+          if (pf.meeting_type && [...el("bk-type").options].some((o) => o.value === pf.meeting_type)) {
+            el("bk-type").value = pf.meeting_type;
+          }
+          const first = String(pf.attendee_name || "there").split(" ")[0];
+          el("bk-prefill-text").textContent = `Welcome ${first}! Your details are pre-filled (edit anytime before confirming).`;
+          el("bk-prefill-note").hidden = false;
+        }
+
+        const days = cfg.upcoming_days || [];
+        el("book-days").innerHTML = days
+          .map((d) => {
+            const parts = String(d.label || "").split(", ");
+            const wk = parts[0] || "";
+            const dm = parts[1] || d.date_iso;
+            return `<button type="button" class="day-btn" data-iso="${esc(d.date_iso)}" data-lbl="${esc(d.label)}" ${d.is_open ? "" : "disabled title='Closed / Holiday'"}>
+              <i class="fas fa-check-circle day-check"></i>
+              <span class="day-wk">${esc(wk)}</span>
+              <span class="day-num">${esc(dm)}</span>
+            </button>`;
+          })
+          .join("");
+
+        const firstOpen = days.find((d) => d.is_open);
+        el("book-days").querySelectorAll(".day-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            el("book-days").querySelectorAll(".day-btn").forEach((b) => b.classList.remove("is-active"));
+            btn.classList.add("is-active");
+            currentPeriodFilter = "all";
+            loadSlots(btn.getAttribute("data-iso"), btn.getAttribute("data-lbl"));
+          });
+        });
+
+        await loadAiPicks();
+        if (firstOpen) {
+          const btn = el("book-days").querySelector(`[data-iso="${firstOpen.date_iso}"]`);
+          if (btn) btn.classList.add("is-active");
+          await loadSlots(firstOpen.date_iso, firstOpen.label);
+        }
+      } catch (err) {
+        el("book-org-title").textContent = "Booking Link Unavailable";
+        el("bk-err").textContent = (err && err.message) || "Unable to load calendar.";
+      }
+
+      el("book-form").addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        if (!selectedSlot) return;
+        el("bk-err").textContent = "";
+        const btn = el("bk-submit");
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <span>Confirming &amp; Creating Meet...</span>';
+        try {
+          const resp = await fetch(`/api/public/book/${encodeURIComponent(slug)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              attendee_name: el("bk-name").value.trim(),
+              attendee_phone: el("bk-phone").value.trim(),
+              attendee_email: el("bk-email").value.trim(),
+              attendee_company: el("bk-company").value.trim(),
+              attendee_timezone: customerTz,
+              meeting_type: el("bk-type").value,
+              start_utc: selectedSlot,
+              note: el("bk-note").value.trim(),
+              invite_token: inviteToken,
+            }),
+          });
+          const data = await resp.json();
+          if (!resp.ok) throw new Error(data.detail || "Could not book slot.");
+          const ap = data.appointment || {};
+          el("book-ai-picks-card").hidden = true;
+          el("book-main-grid").hidden = true;
+          el("book-confirm").hidden = false;
+          const isIntl = Boolean(ap.is_international || tzDiffers());
+          const custDisp = ap.attendee_display_time || (ap.start_utc ? formatInTz(ap.start_utc, customerTz) : "");
+          el("bk-confirm-summary").textContent = isIntl && custDisp
+            ? `${ap.title || "1-2-1 Discussion"} is confirmed! Your time: ${custDisp} (${ap.attendee_timezone || customerTz}) · Our time: ${ap.host_display_time} (${ap.host_timezone}).`
+            : `${ap.title || "1-2-1 Discussion"} is booked for ${ap.host_display_time} (${ap.host_timezone}).`;
+          el("bk-confirm-ref").textContent = `Booking Ref: ${data.booking_ref}`;
+          if (ap.meeting_url) {
+            el("bk-confirm-meet-link").href = ap.meeting_url;
+            el("bk-confirm-meet-link").hidden = false;
+          }
+          if (ap.start_utc && ap.end_utc) {
+            const gUrl = new URL("https://calendar.google.com/calendar/render");
+            gUrl.searchParams.set("action", "TEMPLATE");
+            gUrl.searchParams.set("text", ap.title || "1-2-1 Meeting");
+            gUrl.searchParams.set("dates", `${toGcalStamp(ap.start_utc)}/${toGcalStamp(ap.end_utc)}`);
+            gUrl.searchParams.set("details", `Booking Ref: ${data.booking_ref}${ap.meeting_url ? `\nJoin Link: ${ap.meeting_url}` : ""}`);
+            el("bk-confirm-add-gcal").href = gUrl.toString();
+            el("bk-confirm-add-gcal").hidden = false;
+          }
+          if (Array.isArray(ap.confirmation_sent_via) && ap.confirmation_sent_via.length) {
+            el("bk-confirm-sent-note").textContent = `Instant confirmation sent via ${ap.confirmation_sent_via.join(" & ")}.`;
+            el("bk-confirm-sent-note").hidden = false;
+          }
+        } catch (err) {
+          el("bk-err").textContent = (err && err.message) || "Booking failed.";
+          btn.disabled = false;
+          btn.classList.add("is-ready");
+          btn.innerHTML = '<i class="far fa-calendar-check"></i> <span>Confirm 1-2-1 Booking</span>';
+        }
+      });
+
+      if (el("bk-book-another")) {
+        el("bk-book-another").addEventListener("click", () => window.location.reload());
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: Ruff Lint & Security Check
+        entry: ruff check
+        language: system
+        types: [python]
+        exclude: ^backend/__pycache__/
+
+      - id: python-syntax-check
+        name: Python AST Syntax Verification
+        entry: python -m py_compile
+        language: system
+        types: [python]
+
+      - id: utf8-json-check
+        name: Validate JSON Files (UTF-8)
+        entry: python scripts/precommit_checks.py json
+        language: system
+        types: [json]
+
+      - id: block-secrets-and-tokens
+        name: Block Hardcoded Secrets & Tokens
+        entry: python scripts/precommit_checks.py secrets
+        language: system
+        types: [text]
+        exclude: ^(docs/|roadmap/|AGENTS\.md|scripts/precommit_checks\.py|\.pre-commit-config\.yaml)$
+
+      - id: check-merge-conflict
+        name: Check Merge Conflict Markers
+        entry: python scripts/precommit_checks.py conflicts
+        language: system
+        types: [text]
+        exclude: ^(scripts/precommit_checks\.py|\.pre-commit-config\.yaml)$
+
+      - id: pytest-suite
+        name: Pytest Unit & Acceptance Suite
+        entry: python scripts/precommit_checks.py pytest
+        language: system
+        pass_filenames: false
+        always_run: true
