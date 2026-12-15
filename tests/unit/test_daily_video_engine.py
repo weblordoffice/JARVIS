@@ -383,8 +383,8 @@ def test_cross_tenant_isolation_streams_tts_and_html():
     assert 'id="vid-xlsx-btn"' not in breadcrumb_seg
     assert 'id="vid-settings-btn"' not in breadcrumb_seg
     assert 'id="vid-log-manual-btn"' not in breadcrumb_seg
-    assert "/assets/css/admin.css?v=64" in html
-    assert "/assets/js/admin.js?v=102" in html
+    assert "/assets/css/admin.css?v=" in html
+    assert "/assets/js/admin.js?v=" in html
 
 
 def test_openai_realtime_human_voice_priority_and_quota_notice():

@@ -7,11 +7,14 @@ import csv
 import hashlib
 import hmac
 import io
+import ipaddress
 import json
 import logging
 import os
 import re
 import secrets
+import socket
+import time as _time
 from collections.abc import Callable
 from datetime import UTC, date, datetime, time, timedelta
 from typing import Any
@@ -191,6 +194,54 @@ def get_booking_settings(company_id: int, *, organization_name: str = "") -> dic
     return defaults
 
 
+def _is_safe_external_url(url: str, *, resolve_dns: bool = False) -> bool:
+    """Validate URL is external HTTP(S) and reject loopback/private/link-local/metadata SSRF targets."""
+    clean = str(url or "").strip()
+    if not clean:
+        return True
+    parsed = urlparse(clean)
+    if parsed.scheme.lower() not in {"http", "https"} or not parsed.netloc:
+        return False
+    host = (parsed.hostname or "").strip().lower()
+    if not host or host in {"localhost", "localhost.localdomain", "metadata.google.internal"}:
+        return False
+    if host.endswith((".local", ".internal", ".localhost")):
+        return False
+
+    def _ip_is_public(ip_str: str) -> bool:
+        try:
+            addr = ipaddress.ip_address(ip_str.split("%", 1)[0])
+        except ValueError:
+            return False
+        if (
+            addr.is_private
+            or addr.is_loopback
+            or addr.is_link_local
+            or addr.is_multicast
+            or addr.is_reserved
+            or addr.is_unspecified
+        ):
+            return False
+        return True
+
+    try:
+        ipaddress.ip_address(host.split("%", 1)[0])
+        return _ip_is_public(host)
+    except ValueError:
+        pass
+
+    if resolve_dns:
+        try:
+            infos = socket.getaddrinfo(host, None)
+        except OSError:
+            return False
+        for info in infos:
+            sock_ip = info[4][0] if info and len(info) > 4 and info[4] else ""
+            if sock_ip and not _ip_is_public(sock_ip):
+                return False
+    return True
+
+
 def upsert_booking_settings(
     company_id: int,
     updates: dict[str, Any],
@@ -220,6 +271,9 @@ def upsert_booking_settings(
         if "google_ics_url" in updates
         else str(cur.get("google_ics_url") or "")
     )
+    for ext_url in (calendly_url, google_schedule_url, google_ics_url):
+        if ext_url and not _is_safe_external_url(ext_url):
+            raise ValueError("External calendar URLs must point to valid public http/https hosts.")
 
     calendly_pat = str(cur.get("calendly_pat") or "")
     if "calendly_pat" in updates and str(updates["calendly_pat"] or "").strip():
@@ -239,6 +293,9 @@ def upsert_booking_settings(
     buf = max(0, min(60, int(updates.get("buffer_mins", cur.get("buffer_mins", 10)))))
     slug_raw = str(updates.get("booking_slug") or cur.get("booking_slug") or "").strip().lower()
     clean_slug = re.sub(r"[^a-z0-9-]+", "-", slug_raw).strip("-")[:48] or str(cur["booking_slug"])
+    existing_slug_owner = store.booking_settings.find_one({"booking_slug": clean_slug})
+    if existing_slug_owner and int(existing_slug_owner.get("company_id") or 0) not in {0, cid}:
+        clean_slug = f"{clean_slug[:40]}-{cid}"
 
     next_doc = {
         **cur,
@@ -364,7 +421,11 @@ def resolve_company_by_booking_slug(company_slug: str) -> dict[str, Any] | None:
     m_team = re.fullmatch(r"team-(\d+)", clean)
     if m_team:
         cid = int(m_team.group(1))
-        if cid > 0:
+        if cid > 0 and (
+            store.booking_settings.find_one({"company_id": cid})
+            or store.workspaces.find_one({"company_id": cid})
+            or store.workspace_members.find_one({"company_id": cid})
+        ):
             return get_booking_settings(cid)
     return None
 
@@ -379,11 +440,11 @@ def create_booking_invite_token(
     attendee_company: str = "",
     meeting_type: str = "1-2-1",
 ) -> str:
-    """Create a short opaque booking invite token holding customer details for 1-click auto-fill."""
+    """Create a high-entropy single-use booking invite token holding customer details for 1-click auto-fill."""
     cid = int(company_id or 0)
     if cid <= 0:
         return ""
-    tok = re.sub(r"[^A-Za-z0-9]", "", secrets.token_urlsafe(9))[:10]
+    tok = re.sub(r"[^A-Za-z0-9]", "", secrets.token_urlsafe(18))[:22]
     now = _utc_now()
     doc = {
         "company_id": cid,
@@ -394,6 +455,7 @@ def create_booking_invite_token(
         "attendee_email": str(attendee_email or "").strip()[:160],
         "attendee_company": str(attendee_company or "").strip()[:120],
         "meeting_type": str(meeting_type or "1-2-1").strip().lower() or "1-2-1",
+        "used_at": None,
         "created_at": now.isoformat(),
         "expires_at": (now + timedelta(days=30)).isoformat(),
     }
@@ -402,12 +464,12 @@ def create_booking_invite_token(
 
 
 def resolve_booking_invite(company_id: int, invite_token: str) -> dict[str, Any]:
-    """Safely resolve a tokenized booking invite to prefill fields (scoped to company_id)."""
+    """Safely resolve a single-use tokenized booking invite to prefill fields (scoped to company_id)."""
     tok = re.sub(r"[^A-Za-z0-9_-]", "", str(invite_token or "").strip())
     if len(tok) < 6:
         return {"personalized": False}
     doc = store.booking_invites.find_one({"company_id": int(company_id or 0), "invite_token": tok})
-    if not doc:
+    if not doc or doc.get("used_at"):
         return {"personalized": False}
     exp = _parse_iso_dt(doc.get("expires_at"))
     if exp and exp < _utc_now():
@@ -421,6 +483,17 @@ def resolve_booking_invite(company_id: int, invite_token: str) -> dict[str, Any]
         "attendee_company": str(doc.get("attendee_company") or ""),
         "meeting_type": str(doc.get("meeting_type") or "1-2-1"),
     }
+
+
+def consume_booking_invite(company_id: int, invite_token: str) -> None:
+    """Mark a personalized booking invite token as consumed once the booking succeeds."""
+    tok = re.sub(r"[^A-Za-z0-9_-]", "", str(invite_token or "").strip())
+    if len(tok) < 6:
+        return
+    store.booking_invites.update_one(
+        {"company_id": int(company_id or 0), "invite_token": tok},
+        {"$set": {"used_at": _utc_now().isoformat()}},
+    )
 
 
 _TZ_ALIASES = {
@@ -1036,7 +1109,7 @@ async def _sync_appointment_to_crm(
             )
             if logged:
                 updates["crm_activity_logged"] = True
-            if cfg.get("auto_move_stage_meeting"):
+            if cfg.get("auto_move_stage_meeting") and not appt.get("is_public_unverified"):
                 await client.update_lead(
                     int(lead_id),
                     {"status": "Meeting"},
@@ -1606,6 +1679,7 @@ async def create_or_update_appointment(
         "status": status_val,
         "lead_id": payload.get("lead_id") if payload.get("lead_id") is not None else (existing or {}).get("lead_id"),
         "lead_code": str(payload.get("lead_code") or (existing or {}).get("lead_code") or ""),
+        "is_public_unverified": bool(payload.get("is_public_unverified", (existing or {}).get("is_public_unverified", False))),
         "note": str(payload.get("note") if payload.get("note") is not None else (existing or {}).get("note") or "")[
             :800
         ],
@@ -1773,10 +1847,10 @@ def _decorate_appointment_row(
 
 
 def verify_calendly_signature(signing_key: str, header_value: str, raw_body: bytes) -> bool:
-    """Verify Calendly-Webhook-Signature header (`t=<ts>,v1=<hex_sig>`)."""
+    """Verify Calendly-Webhook-Signature header (`t=<ts>,v1=<hex_sig>`) with fail-closed key & 300s replay check."""
     key = str(signing_key or "").strip()
     if not key:
-        return True  # optional signing key not configured
+        return False
     hdr = str(header_value or "").strip()
     if not hdr:
         return False
@@ -1784,6 +1858,13 @@ def verify_calendly_signature(signing_key: str, header_value: str, raw_body: byt
     ts = parts.get("t", "").strip()
     sig = parts.get("v1", "").strip()
     if not ts or not sig:
+        return False
+    try:
+        ts_int = int(ts)
+    except ValueError:
+        return False
+    now_ts = int(_time.time())
+    if abs(now_ts - ts_int) > 300:
         return False
     signed_payload = f"{ts}.".encode() + raw_body
     expected = hmac.new(key.encode("utf-8"), signed_payload, hashlib.sha256).hexdigest()
@@ -2063,8 +2144,12 @@ async def sync_external_calendars(
 
     ics_url = str(cfg.get("google_ics_url") or "").strip()
     if ics_url:
+        if not _is_safe_external_url(ics_url, resolve_dns=True):
+            notes.append("Google ICS blocked: external URL failed SSRF validation")
+            ics_url = ""
+    if ics_url:
         try:
-            async with httpx.AsyncClient(timeout=10.0) as http:
+            async with httpx.AsyncClient(timeout=10.0, follow_redirects=False) as http:
                 resp = await http.get(ics_url)
                 if resp.status_code == 200:
                     parsed_evs = parse_ics_events(resp.text, default_tz=host_tz)
@@ -3427,6 +3512,8 @@ async def generate_ai_appointment_reminder(
         ai_body = str(parsed["body"]).strip()[:1800]
         if meet_url and meet_url not in ai_body:
             ai_body = f"{ai_body}\nJoin Link: {meet_url}"
+        if booking_ref and booking_ref not in ai_body:
+            ai_body = f"{ai_body}\nRef: {booking_ref}"
         return {"subject": ai_subj, "body": ai_body, "source": "ai"}
     except Exception as exc:
         _LOG.debug("AI reminder generation fallback triggered: %s", exc)

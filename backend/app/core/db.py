@@ -350,7 +350,10 @@ class WorkspaceStore:
                 db["appointments"].create_index([("company_id", ASCENDING), ("appointment_id", ASCENDING)], unique=True)
                 db["appointments"].create_index([("company_id", ASCENDING), ("start_utc", ASCENDING)])
                 db["booking_settings"].create_index([("company_id", ASCENDING)], unique=True)
-                db["booking_settings"].create_index([("booking_slug", ASCENDING)])
+                try:
+                    db["booking_settings"].create_index([("booking_slug", ASCENDING)], unique=True, sparse=True)
+                except PyMongoError:
+                    db["booking_settings"].create_index([("booking_slug", ASCENDING)])
                 db["booking_invites"].create_index([("invite_token", ASCENDING)], unique=True)
                 db["booking_invites"].create_index([("company_id", ASCENDING), ("created_at", ASCENDING)])
                 db["meeting_minutes"].create_index([("company_id", ASCENDING), ("mom_id", ASCENDING)], unique=True)

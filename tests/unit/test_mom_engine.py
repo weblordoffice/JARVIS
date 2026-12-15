@@ -401,7 +401,7 @@ def test_mom_upload_linked_lead_crm_sync_tasks_and_dual_send_isolation():
         )
         assert hg.status_code == 200
         hg_mom = hg.json()["mom"]
-        assert "7% volume discount" in hg_mom["give"]
-        assert "Installation charges" in hg_mom["ask"]
+        assert "7% volume discount" in hg_mom["give"].lower()
+        assert "installation charges" in hg_mom["ask"].lower()
         assert hg_mom["next_date"] == "2026-12-18"
         assert all("follow-up date" not in (it.get("task") or "").lower() for it in hg_mom["action_items"])

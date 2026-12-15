@@ -345,7 +345,8 @@ def exchange_crm_sso_token(sso_token: str) -> dict[str, Any]:
         detail = str(body.get("detail") or "Invalid or expired CRM SSO token.")
         raise HTTPException(status_code=response.status_code if response.status_code >= 400 else 401, detail=detail)
 
-    return _create_session_from_context(body["context"], crm_token=sso_token)
+    session_crm_token = str(body.get("crm_token") or sso_token)
+    return _create_session_from_context(body["context"], crm_token=session_crm_token)
 
 
 def _doc_to_public_account(doc: dict[str, Any]) -> dict[str, Any]:

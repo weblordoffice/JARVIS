@@ -26,6 +26,7 @@ from app.core.utils import role_tier
 from app.services.appointments import (
     build_appointments_tracker,
     build_booking_invite_draft,
+    consume_booking_invite,
     create_booking_invite_token,
     create_or_update_appointment,
     export_appointments_csv,
@@ -58,7 +59,7 @@ from app.services.mom_engine import (
     record_mom_sent,
     update_mom_fields,
 )
-from app.services.sla_monitor import get_sla_policy
+from app.services.sla_monitor import _parse_hhmm, _parse_iso_dt, _resolve_tz, get_sla_policy
 
 _LOG = logging.getLogger(__name__)
 _STATIC_DIR = Path(__file__).resolve().parents[3] / "static"
@@ -875,8 +876,9 @@ async def generate_mom_stream_endpoint(
                     progress_cb=_progress,
                 )
                 await q.put({"type": "done", "progress": 100, "step": "done", "mom": mom})
-            except Exception as exc:
-                await q.put({"type": "error", "message": str(exc) or "Could not format Minutes of Meeting."})
+            except Exception:
+                _LOG.exception("MoM generation failed")
+                await q.put({"type": "error", "message": "Could not format Minutes of Meeting. Please check your transcript or file and try again."})
             finally:
                 await q.put(None)
 
@@ -1156,6 +1158,56 @@ async def public_booking_config(company_slug: str, inv: str = "") -> dict[str, A
     }
 
 
+def _sanitize_public_slots_payload(res: dict[str, Any]) -> dict[str, Any]:
+    """Strip internal busy-count telemetry from unauthenticated public slot responses."""
+    out = dict(res)
+    out.pop("day_busy_count", None)
+    out.pop("busy_blocked_count", None)
+    insight = str(out.get("day_insight") or "")
+    if "Calendar has " in insight and "scheduled event(s)" in insight:
+        parts = insight.split("·", 1)
+        out["day_insight"] = parts[1].strip().capitalize() if len(parts) > 1 else "Available 1-2-1 slots"
+    return out
+
+
+def _validate_public_date_window(target_day: date) -> None:
+    today = date.today()
+    if target_day < today - timedelta(days=1) or target_day > today + timedelta(days=60):
+        raise HTTPException(
+            status_code=422,
+            detail="Please choose a date within the next 60 days.",
+        )
+
+
+def _is_on_host_schedule_grid(cid: int, start_dt: datetime) -> bool:
+    """Return True if start_dt aligns with a working-day schedule grid slot in host timezone."""
+    from datetime import time as dt_time
+
+    cfg = get_booking_settings(cid)
+    sla = get_sla_policy(cid)
+    host_tz = _resolve_tz(str(sla.get("timezone") or "Asia/Kolkata"))
+    work_days = {int(d) for d in (sla.get("working_days") or [0, 1, 2, 3, 4, 5])}
+    holidays = {str(h).strip()[:10] for h in (sla.get("holidays") or [])}
+    local_start = start_dt.astimezone(host_tz)
+    target_day = local_start.date()
+    if target_day.isoformat() in holidays or target_day.weekday() not in work_days:
+        return False
+    start_tm = _parse_hhmm(str(sla.get("work_start_hhmm") or "09:30"), dt_time(9, 30))
+    end_tm = _parse_hhmm(str(sla.get("work_end_hhmm") or "18:30"), dt_time(18, 30))
+    dur_mins = max(15, int(cfg.get("default_duration_mins") or 30))
+    buf_mins = max(0, int(cfg.get("buffer_mins") or 0))
+    cursor = datetime.combine(target_day, start_tm, tzinfo=host_tz)
+    day_end = datetime.combine(target_day, end_tm, tzinfo=host_tz)
+    req_utc = start_dt.astimezone(UTC)
+    if req_utc < datetime.now(UTC) + timedelta(minutes=14):
+        return False
+    while cursor + timedelta(minutes=dur_mins) <= day_end:
+        if cursor.astimezone(UTC) == req_utc:
+            return True
+        cursor += timedelta(minutes=dur_mins + buf_mins)
+    return False
+
+
 @public_router.get("/api/public/book/{company_slug}/slots")
 async def public_booking_slots(
     company_slug: str,
@@ -1167,11 +1219,17 @@ async def public_booking_slots(
         raise HTTPException(status_code=404, detail="Booking calendar not found.")
     target = date_iso.strip() or date.today().isoformat()
     try:
-        return await get_available_slots_live(
+        parsed_day = date.fromisoformat(target[:10])
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail="Invalid date format (expected YYYY-MM-DD).") from exc
+    _validate_public_date_window(parsed_day)
+    try:
+        res = await get_available_slots_live(
             int(cfg["company_id"]),
-            target,
+            parsed_day.isoformat(),
             customer_tz=customer_tz.strip(),
         )
+        return _sanitize_public_slots_payload(res)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
@@ -1184,10 +1242,18 @@ async def public_booking_ai_picks(
     cfg = resolve_company_by_booking_slug(company_slug)
     if not cfg:
         raise HTTPException(status_code=404, detail="Booking calendar not found.")
-    return await get_ai_best_slot_picks(
+    res = await get_ai_best_slot_picks(
         int(cfg["company_id"]),
         customer_tz=customer_tz.strip(),
     )
+    out = dict(res)
+    sanitized_picks: list[dict[str, Any]] = []
+    for p in out.get("picks") or []:
+        p_copy = dict(p)
+        p_copy.pop("day_busy_count", None)
+        sanitized_picks.append(p_copy)
+    out["picks"] = sanitized_picks
+    return out
 
 
 @public_router.post("/api/public/book/{company_slug}")
@@ -1196,6 +1262,24 @@ async def public_booking_submit(company_slug: str, body: PublicBookingSubmitIn, 
     if not cfg:
         raise HTTPException(status_code=404, detail="Booking calendar not found.")
     cid = int(cfg["company_id"])
+
+    start_dt = _parse_iso_dt(body.start_utc)
+    if not start_dt:
+        raise HTTPException(status_code=422, detail="Please choose a valid appointment start date and time.")
+
+    sla = get_sla_policy(cid)
+    host_tz = _resolve_tz(str(sla.get("timezone") or "Asia/Kolkata"))
+    slot_day = start_dt.astimezone(host_tz).date()
+    _validate_public_date_window(slot_day)
+
+    live_day = await get_available_slots_live(cid, slot_day.isoformat(), customer_tz=body.attendee_timezone)
+    req_iso = start_dt.astimezone(UTC).isoformat()
+    open_starts = {str(s.get("start_utc") or "") for s in (live_day.get("slots") or [])}
+    if req_iso not in open_starts:
+        if live_day.get("closed_reason") or not _is_on_host_schedule_grid(cid, start_dt):
+            raise HTTPException(status_code=422, detail="Selected slot is outside available booking hours.")
+        raise HTTPException(status_code=409, detail="That time slot was just booked. Please select another slot.")
+
     estop = is_emergency_stop_active(request, cid)
     inv_data = resolve_booking_invite(cid, body.invite_token)
     try:
@@ -1213,6 +1297,7 @@ async def public_booking_submit(company_slug: str, body: PublicBookingSubmitIn, 
                 "start_utc": body.start_utc,
                 "duration_minutes": int(cfg.get("default_duration_mins") or 30),
                 "lead_id": inv_data.get("lead_id"),
+                "is_public_unverified": not bool(inv_data.get("lead_id")),
                 "status": "confirmed",
                 "note": body.note,
             },
@@ -1225,6 +1310,9 @@ async def public_booking_submit(company_slug: str, body: PublicBookingSubmitIn, 
         msg = str(exc)
         code = 409 if "just booked" in msg.lower() else 422
         raise HTTPException(status_code=code, detail=msg) from exc
+
+    if body.invite_token and inv_data.get("personalized"):
+        consume_booking_invite(cid, body.invite_token)
 
     return {
         "status": "ok",

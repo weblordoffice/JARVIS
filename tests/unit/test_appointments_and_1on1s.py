@@ -8,6 +8,7 @@ import hmac
 import io
 import json
 import sys
+import time
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -253,7 +254,7 @@ def test_calendly_webhook_google_ics_crm_sync_and_xlsx_export():
     assert bad_wh.status_code == 401
 
     # Valid Calendly webhook adds booking into tracker cleanly
-    ts = "1733820000"
+    ts = str(int(time.time()))
     sig = hmac.new(b"wh_hmac_secret_12345", f"{ts}.".encode() + wh_payload, hashlib.sha256).hexdigest()
     ok_wh = client.post(
         f"/api/v1/crm/appointments/webhook/calendly/{wh_token}",
@@ -465,14 +466,21 @@ def test_google_calendar_freebusy_auto_meet_and_sync():
         assert pub_cfg.json()["google_calendar_connected"] is True
         assert "working_hours_label" in pub_cfg.json()
 
-        # Public slots endpoint subtracts Google Calendar busy interval automatically & includes AI best slot
+        # Public slots endpoint subtracts Google Calendar busy interval without leaking internal busy count
         slots_res = client.get(
             f"/api/public/book/{slug}/slots?date_iso={open_day.isoformat()}&customer_tz=Europe/London"
         )
         assert slots_res.status_code == 200
         sdata = slots_res.json()
         assert sdata["google_calendar_synced"] is True
-        assert sdata["busy_blocked_count"] == 1
+        assert "busy_blocked_count" not in sdata
+        assert "day_busy_count" not in sdata
+        auth_slots = client.get(
+            f"/api/v1/crm/appointments/slots?date_iso={open_day.isoformat()}&customer_tz=Europe/London",
+            headers=mgr_hdr,
+        )
+        assert auth_slots.status_code == 200
+        assert auth_slots.json()["busy_blocked_count"] == 1
         assert all(s["start_utc"] != busy_start_utc for s in sdata["slots"])
         assert len(sdata["slots"]) >= 1
         assert sdata["ai_best_slot"] is not None
@@ -1649,3 +1657,69 @@ def test_full_crm_lead_activity_sync_across_booking_lifecycle():
         )
         assert comp.status_code == 200
         assert any("Meeting Completed" in a["title"] for a in captured_activities)
+
+
+def test_booking_and_webhook_security_hardening() -> None:
+    """Verify Calendly fail-closed signature & replay, non-existent team-id lock, SSRF guard, slot grid & single-use invites."""
+    from app.services.appointments import (
+        create_booking_invite_token,
+        resolve_booking_invite,
+        upsert_booking_settings,
+        verify_calendly_signature,
+    )
+
+    body = b'{"event":"invitee.created"}'
+    now_ts = str(int(time.time()))
+    assert verify_calendly_signature("", f"t={now_ts},v1=deadbeef", body) is False
+
+    stale_ts = str(int(time.time()) - 1000)
+    stale_sig = hmac.new(b"k123", f"{stale_ts}.".encode() + body, hashlib.sha256).hexdigest()
+    assert verify_calendly_signature("k123", f"t={stale_ts},v1={stale_sig}", body) is False
+
+    fresh_sig = hmac.new(b"k123", f"{now_ts}.".encode() + body, hashlib.sha256).hexdigest()
+    assert verify_calendly_signature("k123", f"t={now_ts},v1={fresh_sig}", body) is True
+
+    store.booking_settings.delete_many({"company_id": 999999})
+    client = TestClient(app)
+    res_404 = client.get("/api/public/book/team-999999/config")
+    assert res_404.status_code == 404
+    assert store.booking_settings.find_one({"company_id": 999999}) is None
+
+    with pytest.raises(ValueError):
+        upsert_booking_settings(96, {"google_ics_url": "http://127.0.0.1:8080/internal.ics"})
+    with pytest.raises(ValueError):
+        upsert_booking_settings(96, {"calendly_url": "http://169.254.169.254/latest/meta-data"})
+
+    upsert_sla_policy(96, {"working_days": [0, 1, 2, 3, 4, 5, 6]})
+    s96 = upsert_booking_settings(96, {"booking_slug": "sec-hardening-96"})
+    tok = create_booking_invite_token(company_id=96, lead_id=101, attendee_name="Sec Guest")
+    assert len(tok) >= 20
+    assert resolve_booking_invite(96, tok)["personalized"] is True
+
+    # Off-hours arbitrary 03:17 AM UTC timestamp should be rejected with 422
+    open_day = _next_work_day()
+    bad_slot = f"{open_day.isoformat()}T03:17:00+00:00"
+    off_hours = client.post(
+        f"/api/public/book/{s96['booking_slug']}",
+        json={
+            "attendee_name": "Attacker",
+            "attendee_phone": "9811111111",
+            "start_utc": bad_slot,
+            "invite_token": tok,
+        },
+    )
+    assert off_hours.status_code == 422
+
+    # Valid slot consumes single-use invite token
+    slots = client.get(f"/api/public/book/{s96['booking_slug']}/slots?date_iso={open_day.isoformat()}").json()["slots"]
+    ok_book = client.post(
+        f"/api/public/book/{s96['booking_slug']}",
+        json={
+            "attendee_name": "Sec Guest",
+            "attendee_phone": "9811111111",
+            "start_utc": slots[0]["start_utc"],
+            "invite_token": tok,
+        },
+    )
+    assert ok_book.status_code == 200
+    assert resolve_booking_invite(96, tok)["personalized"] is False

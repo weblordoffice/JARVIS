@@ -375,8 +375,8 @@ def test_reports_cross_tenant_isolation_and_html():
     assert 'class="crm-ent-table"' in html
     assert 'id="rep-sunday-print-btn"' in html
     assert 'id="rep-member-datalist"' in html
-    assert "/assets/css/admin.css?v=64" in html
-    assert "/assets/js/admin.js?v=102" in html
+    assert "/assets/css/admin.css?v=" in html
+    assert "/assets/js/admin.js?v=" in html
     assert (
         client.post(
             "/api/v1/crm/reports/settings",

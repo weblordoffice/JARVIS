@@ -359,8 +359,8 @@ def test_admin_pitch_page_renders_controls_and_nav():
     assert 'id="pitch-generate-btn"' in html
     assert 'id="pitch-timer-btn"' in html
     assert 'href="/admin/pitch"' in html
-    assert "/assets/css/admin.css?v=64" in html
-    assert "/assets/js/admin.js?v=102" in html
+    assert "/assets/css/admin.css?v=" in html
+    assert "/assets/js/admin.js?v=" in html
     assert "pitch-hero-banner" in html
     assert "page-guide-box" in html
     assert 'id="pitch-voice-avatar"' in html

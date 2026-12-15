@@ -203,21 +203,23 @@ _RATE_LIMITED_PATHS = (
     "/api/account/login",
     "/api/account/register",
     "/api/v1/auth/sso-exchange",
-    "/api/v1/public/booking/",
+    "/api/public/book/",
 )
 
 
 @app.middleware("http")
 async def _security_headers_and_rate_limit(request: Request, call_next: Callable):
     path = request.url.path or ""
-    if (
-        request.method == "POST"
-        and not os.getenv("PYTEST_CURRENT_TEST")
-        and any(path.startswith(prefix) for prefix in _RATE_LIMITED_PATHS)
-    ):
+    is_rate_path = any(path.startswith(prefix) for prefix in _RATE_LIMITED_PATHS)
+    is_public_book_get = request.method == "GET" and path.startswith("/api/public/book/")
+    if not os.getenv("PYTEST_CURRENT_TEST") and ((request.method == "POST" and is_rate_path) or is_public_book_get):
         client_ip = (request.client.host if request.client else "") or "unknown"
-        bucket_key = f"{client_ip}:{path.split('?')[0]}"
-        limit_per_min = max(10, int(os.getenv("RATE_LIMIT_AUTH_PER_MIN", "40")))
+        bucket_key = f"{request.method}:{client_ip}:{path.split('?')[0]}"
+        limit_per_min = (
+            max(30, int(os.getenv("RATE_LIMIT_PUBLIC_GET_PER_MIN", "80")))
+            if is_public_book_get
+            else max(10, int(os.getenv("RATE_LIMIT_AUTH_PER_MIN", "40")))
+        )
         now_mono = time.monotonic()
         with _RATE_LOCK:
             q = _RATE_BUCKETS.setdefault(bucket_key, deque())
@@ -926,9 +928,13 @@ app.state.record_company_log = _record
 def _scope_company_account(request: Request) -> tuple[int, dict | None]:
     raw_token = extract_bearer_token(request)
     if not raw_token:
+        if not get_settings().allow_standalone_auth:
+            raise HTTPException(status_code=401, detail="Authentication required.")
         return 0, None
     account = get_session_account(raw_token)
     if not account:
+        if not get_settings().allow_standalone_auth:
+            raise HTTPException(status_code=401, detail="Invalid or expired session.")
         return 0, None
     return int(account.get("company_id") or 0), account
 

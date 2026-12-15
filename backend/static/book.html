@@ -1251,10 +1251,10 @@
         el("book-org-tagline").textContent = orgTagline || "Verified 1-2-1 Scheduling";
         el("book-right-org-name").textContent = orgName;
         el("book-right-org-sub").textContent = orgTagline || "Official CRM Booking";
-        if (cfg.organization_website) {
+        if (cfg.organization_website && /^https?:\/\//i.test(String(cfg.organization_website).trim())) {
           const wA = el("book-org-website");
           if (wA) {
-            wA.href = cfg.organization_website;
+            wA.href = String(cfg.organization_website).trim();
             wA.hidden = false;
           }
         }
