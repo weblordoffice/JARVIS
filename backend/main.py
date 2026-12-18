@@ -33,7 +33,7 @@ from app.api.v1.crm_videos import router as crm_videos_router
 from app.api.v1.crm_voice import router as crm_voice_router
 from app.api.v1.internal_workspaces import router as internal_workspaces_router
 from app.api.v1.webhooks import router as webhooks_router
-from app.connectors.crm_client import CrmApiClient, CrmClientError
+from app.connectors.crm_client import CrmApiClient, CrmClientError, trigger_crm_outbox_dispatch
 from app.core.config import get_settings, validate_production_config
 from app.core.db import store
 from app.core.security import (
@@ -3267,6 +3267,7 @@ async def _background_reminder_polling_loop() -> None:
 
                 await run_sunday_weekly_reports_tick()
                 await run_daily_video_morning_tick()
+                await trigger_crm_outbox_dispatch(limit=25)
         except asyncio.CancelledError:
             raise
         except Exception as exc:

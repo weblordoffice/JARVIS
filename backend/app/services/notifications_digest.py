@@ -84,8 +84,38 @@ async def get_topbar_notifications(
     open_exceptions = [
         e for e in store.workflow_exceptions.find({"company_id": cid}) if e.get("status") in {"open", "retrying"}
     ]
+    auto_po_cases = [
+        c
+        for c in store.business_cases.find({"company_id": cid})
+        if c.get("auto_ingested") and c.get("status") in {"ready", "blocked", "needs_review"}
+    ]
+    auto_po_cases.sort(key=lambda c: str(c.get("updated_at") or ""), reverse=True)
 
     items: list[dict[str, Any]] = []
+    for po_case in auto_po_cases[:4]:
+        st = str(po_case.get("status") or "")
+        if st == "blocked":
+            tone, badge = "red", "PO Mismatch"
+        elif st == "ready":
+            tone, badge = "green", "WhatsApp PO Ready"
+        else:
+            tone, badge = "amber", "PO Needs Review"
+        readiness = po_case.get("readiness") if isinstance(po_case.get("readiness"), dict) else {}
+        next_steps = readiness.get("next_steps") if isinstance(readiness.get("next_steps"), list) else []
+        detail_msg = str(
+            (next_steps[0] if next_steps else "")
+            or (f"From {po_case.get('sender_name')}" if po_case.get("sender_name") else "Auto-checked via WhatsApp")
+        )
+        items.append(
+            {
+                "kind": "auto_po",
+                "tone": tone,
+                "badge": badge,
+                "title": str(po_case.get("title") or po_case.get("case_id") or "WhatsApp PO"),
+                "detail": detail_msg[:120],
+                "href": "/admin/cases",
+            }
+        )
     for exc in open_exceptions[:3]:
         items.append(
             {
@@ -123,14 +153,15 @@ async def get_topbar_notifications(
             }
         )
 
-    total_count = len(approvals) + len(open_alerts) + len(open_exceptions)
+    total_count = len(approvals) + len(open_alerts) + len(open_exceptions) + len(auto_po_cases)
     return {
         "total_count": total_count,
         "pending_approvals": len(approvals),
         "open_delays": len(open_alerts),
         "open_exceptions": len(open_exceptions),
+        "auto_po_alerts": len(auto_po_cases),
         "crm_degraded": crm_degraded,
-        "items": items[:8],
+        "items": items[:10],
     }
 
 

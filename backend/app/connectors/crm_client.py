@@ -451,3 +451,111 @@ class CrmApiClient:
             json_body={"time_min": time_min, "time_max": time_max},
             read_timeout_seconds=max(self.settings.crm_timeout_seconds, 20.0),
         )
+
+    async def download_whatsapp_media(self, media_id: str, *, max_bytes: int = 10 * 1024 * 1024) -> bytes:
+        """Download inbound WhatsApp media binary securely via CRM tenant proxy."""
+        clean_id = str(media_id or "").strip()
+        if not re.fullmatch(r"[A-Za-z0-9_-]{5,100}", clean_id):
+            raise CrmClientError(422, "Invalid WhatsApp media ID.")
+
+        urls = _candidate_crm_urls(company_id=self.company_id)
+        if not urls:
+            raise CrmClientError(503, "CRM URL is not configured.", retryable=True)
+
+        timeout = httpx.Timeout(3.0, read=max(self.settings.crm_timeout_seconds, 20.0))
+        path = f"/api/v1/messages/whatsapp-media/{clean_id}"
+        last_exc: CrmClientError | None = None
+
+        async with httpx.AsyncClient(timeout=timeout) as client:
+            for base_url in urls:
+                try:
+                    resp = await client.get(
+                        f"{base_url}{path}",
+                        headers=self._headers({"Accept": "application/pdf,application/octet-stream,*/*"}),
+                    )
+                except httpx.ConnectError as exc:
+                    last_exc = CrmClientError(503, f"CRM connection error: {exc}", retryable=True)
+                    continue
+                except httpx.HTTPError as exc:
+                    raise CrmClientError(503, f"Failed downloading WhatsApp media: {exc}", retryable=True) from exc
+
+                if resp.status_code == 200:
+                    raw = bytes(resp.content or b"")
+                    if len(raw) > max_bytes:
+                        raise CrmClientError(413, "WhatsApp PDF exceeds maximum 10 MB size limit.")
+                    if not raw:
+                        raise CrmClientError(422, "Downloaded WhatsApp media file is empty.")
+                    return raw
+
+                body = safe_json_response(resp)
+                detail = str(body.get("detail") or body.get("message") or f"CRM media error HTTP {resp.status_code}")
+                raise CrmClientError(resp.status_code, detail, retryable=resp.status_code in RETRYABLE_STATUS_CODES)
+
+        raise last_exc or CrmClientError(503, "CRM service unavailable while fetching WhatsApp media.", retryable=True)
+
+
+async def mint_service_crm_token(company_id: int) -> str | None:
+    """Request a short-lived tenant-scoped service Bearer token from CRM for background/webhook tasks."""
+    cid = int(company_id or 0)
+    if cid <= 0:
+        return None
+    settings = get_settings()
+    urls = _candidate_crm_urls(company_id=cid)
+    if not urls:
+        return None
+    timeout = httpx.Timeout(2.5, read=max(settings.crm_timeout_seconds, 8.0))
+    headers = {
+        "X-Internal-API-Key": settings.internal_service_key,
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+    }
+    async with httpx.AsyncClient(timeout=timeout) as client:
+        for base_url in urls:
+            try:
+                resp = await client.post(
+                    f"{base_url}/api/v1/integration/service-token",
+                    json={"company_id": cid},
+                    headers=headers,
+                )
+            except httpx.ConnectError:
+                continue
+            except httpx.HTTPError as exc:
+                logger.warning("mint_service_crm_token failed for company %s: %s", cid, exc)
+                return None
+            if resp.status_code == 200:
+                data = safe_json_response(resp)
+                tok = str(data.get("token") or "").strip()
+                if tok:
+                    return tok
+            return None
+    return None
+
+
+async def trigger_crm_outbox_dispatch(*, limit: int = 25) -> dict[str, Any]:
+    """Nudge CRM outbox dispatcher so any queued webhooks are delivered even after transient restarts."""
+    settings = get_settings()
+    urls = _candidate_crm_urls()
+    if not urls:
+        return {"success": False, "delivered": 0}
+    timeout = httpx.Timeout(2.5, read=8.0)
+    headers = {
+        "X-Internal-API-Key": settings.internal_service_key,
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+    }
+    async with httpx.AsyncClient(timeout=timeout) as client:
+        for base_url in urls:
+            try:
+                resp = await client.post(
+                    f"{base_url}/api/v1/integration/outbox/dispatch",
+                    json={"limit": max(1, min(50, int(limit)))},
+                    headers=headers,
+                )
+                if resp.status_code == 200:
+                    return safe_json_response(resp)
+                return {"success": False, "status_code": resp.status_code}
+            except httpx.ConnectError:
+                continue
+            except httpx.HTTPError:
+                return {"success": False}
+    return {"success": False}

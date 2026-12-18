@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
-  <link rel="stylesheet" href="/assets/css/admin.css?v=71" />
-  <link rel="stylesheet" href="/assets/css/copilot-cards.css?v=32" />
+  <link rel="stylesheet" href="/assets/css/admin.css?v=72" />
+  <link rel="stylesheet" href="/assets/css/copilot-cards.css?v=33" />
   <link rel="stylesheet" href="/assets/css/wesal-tour.css?v=1" />
 </head>
 <body>
@@ -164,6 +164,7 @@
         <img src="/assets/img/wesal-ai-logo.png" alt="Wesal.ai" class="brand-full-logo" />
         <img src="/assets/img/wesal-ai-mark.png" alt="Wesal.ai" class="brand-mini-mark" />
         <span class="brand-copy-pill">Agent</span>
+        <button type="button" id="sidebar-mobile-close" class="btn-sidebar-mobile-close" aria-label="Close Navigation" title="Close menu">&times;</button>
       </div>
 
       <div class="side-scroll">
@@ -269,8 +270,8 @@
           <button type="button" id="quick-jump-btn" class="secondary-btn myday-btn-sm" title="Quick Jump Menu (Ctrl+K)">
             <i class="fas fa-bolt"></i> Quick Jump <kbd class="ws-kbd">Ctrl+K</kbd>
           </button>
-          <button type="button" id="ws-tour-launch-btn" class="secondary-btn myday-btn-sm ws-tour-topbar-btn" title="Interactive Glowing Feature Tour">
-            <i class="fas fa-magic"></i> Tour
+          <button type="button" id="ws-tour-launch-btn" class="secondary-btn myday-btn-sm ws-tour-topbar-btn" title="Interactive Glowing Feature Tour" aria-label="Interactive Feature Tour">
+            <i class="fas fa-magic"></i> <span class="ws-tour-btn-label">Tour</span>
           </button>
         </div>
         <div class="top-right">
@@ -298,7 +299,7 @@
           </div>
           <div class="status" id="status-pill">
             <span id="dot" class="dot"></span>
-            <span>SYSTEM &middot; <span id="status-label">CHECKING</span></span>
+            <span><span class="status-prefix">SYSTEM &middot; </span><span id="status-label">CHECKING</span></span>
           </div>
           <a class="head-who" href="/admin/profile" data-screen="profile">
             <span class="avatar" id="head-mark">W</span>
@@ -647,7 +648,7 @@
 
   <!--ENV-->
   <script src="/assets/js/copilot-cards.js?v=4"></script>
-  <script src="/assets/js/admin.js?v=109"></script>
+  <script src="/assets/js/admin.js?v=110"></script>
   <script src="/assets/js/voice-assistant.js?v=10"></script>
   <script src="/assets/js/wesal-tour.js?v=1"></script>
 </body>

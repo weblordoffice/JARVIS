@@ -5,15 +5,20 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Request
 
-from app.services.webhook_receiver import ingest_crm_event, verify_webhook_signature
+from app.services.webhook_receiver import (
+    ingest_crm_event,
+    is_auto_po_candidate,
+    process_inbound_po_event,
+    verify_webhook_signature,
+)
 
 router = APIRouter(prefix="/api/v1/webhooks", tags=["CRM Webhooks"])
 
 
 @router.post("/crm-events")
-async def receive_crm_event(request: Request) -> dict[str, Any]:
+async def receive_crm_event(request: Request, background_tasks: BackgroundTasks) -> dict[str, Any]:
     raw_body = await request.body()
     verify_webhook_signature(
         raw_body,
@@ -29,4 +34,15 @@ async def receive_crm_event(request: Request) -> dict[str, Any]:
         raise HTTPException(status_code=422, detail="Webhook body must be a JSON object.")
 
     result = ingest_crm_event(payload)
+    if (
+        not result.get("deduplicated")
+        and not result.get("ignored_loop")
+        and is_auto_po_candidate(payload)
+    ):
+        background_tasks.add_task(
+            process_inbound_po_event,
+            int(payload["company_id"]),
+            payload,
+            preassigned_case_id=str(result.get("case_id") or "") or None,
+        )
     return {"status": "ok", **result}

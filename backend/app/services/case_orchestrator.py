@@ -47,15 +47,22 @@ async def ingest_and_analyze_case(
     sender_name: str = "",
     sender_handle: str = "",
     explicit_quote_id: int | None = None,
+    existing_case_id: str | None = None,
+    source_message_id: str = "",
+    auto_ingested: bool = False,
+    ingestion_error: str = "",
 ) -> dict[str, Any]:
     """
-    Create a dedicated company-scoped Business Case from an inbound message or PO PDF,
+    Create or update a dedicated company-scoped Business Case from an inbound message or PO PDF,
     link CRM candidates cleanly, compare line items with Decimal precision, and compute readiness.
     Makes zero automatic CRM writes.
     """
     cid = int(company_id)
     has_pdf = bool(pdf_bytes)
     extracted = extract_from_pdf_bytes(pdf_bytes) if has_pdf else extract_from_text(text)
+    if ingestion_error.strip():
+        extracted.readable = False
+        extracted.review_reason = ingestion_error.strip()
 
     combined_text = "\n".join(part for part in [text.strip(), "\n".join(extracted.raw_lines_preview)] if part)
     if has_pdf and extracted.readable:
@@ -73,7 +80,7 @@ async def ingest_and_analyze_case(
     else:
         parse_text = combined_text
 
-    request_type, is_supplier_po = classify_request_type(parse_text, has_pdf=has_pdf)
+    request_type, is_supplier_po = classify_request_type(parse_text, has_pdf=(has_pdf or bool(ingestion_error.strip())))
     eff_sender_name = sender_name.strip() or extracted.customer_name
     linking = await link_event_to_candidates(
         client=client,
@@ -84,7 +91,7 @@ async def ingest_and_analyze_case(
     )
 
     quotation = await _fetch_linked_quotation(client, linking.get("linked"))
-    case_id = f"case_{secrets.token_hex(6)}"
+    case_id = (existing_case_id or "").strip() or f"case_{secrets.token_hex(6)}"
     now = _utc_iso()
 
     findings = compare_document_with_quotation(
@@ -139,10 +146,16 @@ async def ingest_and_analyze_case(
         "status": readiness_info["readiness"],
         "readiness": readiness_info,
         "raw_text": text[:6000],
+        "source_message_id": str(source_message_id or ""),
+        "auto_ingested": bool(auto_ingested),
         "created_at": now,
         "updated_at": now,
     }
-    store.business_cases.insert_one(case_doc)
+    store.business_cases.update_one(
+        {"company_id": cid, "case_id": case_id},
+        {"$set": case_doc},
+        upsert=True,
+    )
 
     if pdf_bytes:
         store.case_documents.update_one(

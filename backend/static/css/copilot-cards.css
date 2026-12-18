@@ -4753,6 +4753,10 @@ button.js-appr-inbox-skip:hover:not(:disabled) {
 }
 .crm-modal-card {
     width: min(500px, 100%);
+    max-height: 92vh;
+    max-height: 92dvh;
+    display: flex;
+    flex-direction: column;
     background: #FFFFFF;
     border: 1px solid #CBD5E1;
     border-radius: 12px;
@@ -4767,12 +4771,15 @@ button.js-appr-inbox-skip:hover:not(:disabled) {
     padding: 15px 18px;
     background: #F8FAFC;
     border-bottom: 1px solid #E2E8F0;
+    flex: none;
 }
 .crm-modal-body {
     padding: 18px;
     display: flex;
     flex-direction: column;
     gap: 14px;
+    overflow-y: auto;
+    min-height: 0;
 }
 .crm-modal-footer {
     padding: 12px 18px;

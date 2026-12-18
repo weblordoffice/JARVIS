@@ -15,7 +15,7 @@ QUOTE_LABEL_RE = re.compile(
 PI_REF_RE = re.compile(r"\b(PI-\d{2,}(?:-\d+)?)\b", re.IGNORECASE)
 ORDER_REF_RE = re.compile(r"\b(ORD-\d{2,}(?:-\d+)?)\b", re.IGNORECASE)
 LEAD_REF_RE = re.compile(r"\b(LD-\d{2,}(?:-\d+)?)\b", re.IGNORECASE)
-PHONE_DIGITS_RE = re.compile(r"(\d{10,12})")
+PHONE_DIGITS_RE = re.compile(r"(?<!\d)(?:\+?\d[\d\s\-()]{8,16}\d)(?!\d)")
 EMAIL_RE = re.compile(r"\b([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})\b")
 
 
@@ -64,9 +64,12 @@ def extract_reference_signals(text: str, sender_handle: str = "") -> dict[str, A
     emails = sorted({m.lower() for m in EMAIL_RE.findall(combined)})
 
     phones: list[str] = []
-    for raw in PHONE_DIGITS_RE.findall(re.sub(r"[\s\-()+]", "", combined)):
-        tail = raw[-10:]
-        if tail not in phones:
+    handle_tail = _normalize_phone_tail(sender_handle)
+    if handle_tail:
+        phones.append(handle_tail)
+    for raw_span in PHONE_DIGITS_RE.findall(combined):
+        tail = _normalize_phone_tail(raw_span)
+        if tail and tail not in phones:
             phones.append(tail)
 
     return {
@@ -116,11 +119,13 @@ async def link_event_to_candidates(
     """
     signals = extract_reference_signals(text, sender_handle)
     sender_email = (
-        signals["emails"][0]
-        if signals["emails"]
-        else (sender_handle.strip().lower() if "@" in (sender_handle or "") else "")
+        sender_handle.strip().lower()
+        if "@" in (sender_handle or "")
+        else (signals["emails"][0] if signals["emails"] else "")
     )
-    sender_phone = signals["phones"][0] if signals["phones"] else _normalize_phone_tail(sender_handle)
+    sender_phone = _normalize_phone_tail(sender_handle) or (
+        signals["phones"][0] if signals["phones"] else ""
+    )
 
     candidates: list[dict[str, Any]] = []
     seen_keys: set[tuple[str, int]] = set()

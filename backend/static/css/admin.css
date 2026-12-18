@@ -543,12 +543,6 @@ form.stack textarea,
     flex-basis: 94px;
   }
 }
-  border-radius: 14px;
-  padding: 8px 18px;
-  box-shadow:
-    0 8px 24px rgba(15, 23, 42, 0.08),
-    0 0 22px rgba(14, 165, 233, 0.16);
-}
 
 .wb-wesal-gate-logo,
 .wb-login-brand img.wb-wesal-gate-logo {
@@ -594,6 +588,29 @@ form.stack textarea,
   color: #00388B;
   border: 1px solid #BFDBFE;
   flex-shrink: 0;
+}
+
+.btn-sidebar-mobile-close {
+  display: none;
+  margin-left: 6px;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid #CBD5E1;
+  background: #F8FAFC;
+  color: #0F172A;
+  font-size: 19px;
+  line-height: 1;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.btn-sidebar-mobile-close:hover {
+  background: #EFF6FF;
+  border-color: #93C5FD;
+  color: #00388B;
 }
 
 .app.is-sidebar-collapsed .brand {
@@ -4842,6 +4859,9 @@ body.is-voice-open .app::after {
   .app.is-mobile-nav-open .sidebar-backdrop {
     display: block;
   }
+  .btn-sidebar-mobile-close {
+    display: inline-flex;
+  }
   .top {
     padding: 0 14px;
   }
@@ -4918,6 +4938,36 @@ body.is-voice-open .app::after {
   .panel {
     padding: 14px;
   }
+  .top {
+    padding: 0 12px;
+    gap: 8px;
+  }
+  .top-left,
+  .top-right {
+    gap: 8px;
+  }
+  .ws-tour-btn-label,
+  .status .status-prefix {
+    display: none;
+  }
+  #ws-tour-launch-btn {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+  .status {
+    padding: 5px 10px;
+    font-size: 11px;
+  }
+  .top-bell-popover {
+    position: fixed;
+    top: 68px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-width: none;
+  }
   .search-wrap {
     display: none;
   }
@@ -4926,6 +4976,12 @@ body.is-voice-open .app::after {
   }
   .talk {
     padding: 8px 12px;
+  }
+  .talk form input {
+    font-size: 13px;
+  }
+  .talk form input::placeholder {
+    font-size: 12.5px;
   }
   .talk .btn-voice-live {
     padding: 7px 10px;
@@ -8199,13 +8255,19 @@ body.is-voice-open .app::after {
 
 .pitch-archive-table {
   width: 100%;
+  min-width: 960px;
+  table-layout: auto;
   border-collapse: collapse;
 }
 
+.pitch-archive-table thead th,
 .pitch-archive-table td,
 .pitch-archive-table th {
   vertical-align: top;
   white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  line-height: 1.3;
 }
 
 .pitch-archive-table tr.is-active td {
@@ -9153,10 +9215,10 @@ body.is-voice-open .app::after {
 
 .ws-global-sync-pill {
   position: fixed;
-  top: 12px;
+  top: 70px;
   left: 50%;
   transform: translate(-50%, -10px);
-  z-index: 9998;
+  z-index: 9990;
   display: inline-flex;
   align-items: center;
   gap: 9px;
@@ -9251,7 +9313,7 @@ body.is-voice-open .app::after {
 
 @media (max-width: 640px) {
   .ws-global-sync-pill {
-    top: 8px;
+    top: 66px;
     padding: 6px 12px;
     font-size: 12px;
   }

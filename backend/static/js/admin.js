@@ -7934,6 +7934,9 @@ function el(id) {
     el("sidebar-backdrop").addEventListener("click", () => {
       appShellEl.classList.remove("is-mobile-nav-open");
     });
+    el("sidebar-mobile-close")?.addEventListener("click", () => {
+      appShellEl.classList.remove("is-mobile-nav-open");
+    });
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape") appShellEl.classList.remove("is-mobile-nav-open");
     });
