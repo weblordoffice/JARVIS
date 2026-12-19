@@ -480,9 +480,9 @@ def test_voice_assistant_ui_assets_present_and_linked():
     assert "wesal-studio-w" not in layout
     assert "/assets/img/favicon.png" in layout
 
-    assert "/assets/css/admin.css?v=72" in layout
+    assert "/assets/css/admin.css?v=73" in layout
     assert "/assets/js/copilot-cards.js?v=4" in layout
-    assert "/assets/js/admin.js?v=110" in layout
+    assert "/assets/js/admin.js?v=111" in layout
     assert "/assets/js/voice-assistant.js?v=10" in layout
     assert "A Product of Wesal" in layout
     assert "Wesal CRM Process Agent" in layout

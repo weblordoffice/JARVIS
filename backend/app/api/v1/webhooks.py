@@ -9,8 +9,8 @@ from fastapi import APIRouter, BackgroundTasks, HTTPException, Request
 
 from app.services.webhook_receiver import (
     ingest_crm_event,
-    is_auto_po_candidate,
     process_inbound_po_event,
+    should_auto_ingest_po_event,
     verify_webhook_signature,
 )
 
@@ -37,7 +37,7 @@ async def receive_crm_event(request: Request, background_tasks: BackgroundTasks)
     if (
         not result.get("deduplicated")
         and not result.get("ignored_loop")
-        and is_auto_po_candidate(payload)
+        and should_auto_ingest_po_event(int(payload["company_id"]), payload)[0]
     ):
         background_tasks.add_task(
             process_inbound_po_event,

@@ -284,14 +284,35 @@ def extract_from_pdf_bytes(
             review_reason="Uploaded PDF file is empty. Routed to manual review.",
             source_kind="pdf",
         )
+    if not pdf_bytes.lstrip().startswith(b"%PDF"):
+        return ExtractedPoDocument(
+            readable=False,
+            needs_review=True,
+            review_reason="Uploaded file is not a valid PDF document (%PDF header missing). Routed to manual review.",
+            source_kind="pdf",
+        )
 
     pages: list[tuple[int, str]] = []
+    encrypted_pdf = False
     try:
         reader = PdfReader(io.BytesIO(pdf_bytes))
-        for idx, page in enumerate(reader.pages, start=1):
-            pages.append((idx, page.extract_text() or ""))
+        if getattr(reader, "is_encrypted", False):
+            encrypted_pdf = True
+        else:
+            for idx, page in enumerate(reader.pages, start=1):
+                pages.append((idx, page.extract_text() or ""))
     except Exception:
         pages = []
+
+    if encrypted_pdf:
+        return ExtractedPoDocument(
+            readable=False,
+            needs_review=True,
+            review_reason=(
+                "Uploaded PDF is password-protected / encrypted. Please unlock and re-upload or enter values manually."
+            ),
+            source_kind="pdf",
+        )
 
     combined = "".join(t for _, t in pages).strip()
     if len(re.sub(r"\s+", "", combined)) < 15 and ocr_hook is not None:

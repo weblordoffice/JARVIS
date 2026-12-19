@@ -20,6 +20,7 @@ from app.services.appointments import _bridge_client
 from app.services.case_linker import QUOTE_REF_RE, classify_request_type
 from app.services.change_impact import apply_change_impact_for_quote
 from app.services.crm_auth import _utc_now
+from app.services.po_checker_settings import get_po_checker_settings
 
 logger = logging.getLogger(__name__)
 
@@ -45,6 +46,33 @@ def is_auto_po_candidate(event: dict[str, Any]) -> bool:
     ):
         return True
     return False
+
+
+def should_auto_ingest_po_event(company_id: int, event: dict[str, Any]) -> tuple[bool, str]:
+    """Enforce company PO Checker mode (Automated vs Manual) and strict PDF preferences."""
+    if not is_auto_po_candidate(event):
+        return False, "not_po_candidate"
+
+    settings = get_po_checker_settings(int(company_id))
+    if settings.get("setup_mode") == "manual":
+        return False, "manual_mode_enabled"
+
+    event_type = str(event.get("type") or "").strip().lower()
+    payload = event.get("payload") if isinstance(event.get("payload"), dict) else {}
+    has_doc = bool(event_type == "document.received" or payload.get("has_document") or payload.get("media_id"))
+    if has_doc:
+        if not settings.get("auto_ingest_whatsapp", True):
+            return False, "auto_whatsapp_disabled"
+        if settings.get("strict_pdf_only"):
+            mime_type = str(payload.get("mime_type") or "").strip().lower()
+            filename = str(payload.get("filename") or "").strip().lower()
+            if "pdf" not in mime_type and not filename.endswith(".pdf"):
+                return False, "strict_pdf_only_skipped"
+    else:
+        if not settings.get("auto_ingest_text_po", True):
+            return False, "auto_text_po_disabled"
+
+    return True, ""
 
 
 def _utc_iso() -> str:
@@ -110,9 +138,9 @@ def _upsert_case_for_event(event: dict[str, Any], company_id: int) -> str:
     event_type = str(event.get("type") or "entity.updated")
     now = _utc_iso()
 
-    # Do not clutter Cases & PO Checker with plain non-PO chat messages
+    # Do not clutter Cases & PO Checker with plain chats or when company is in Manual mode
     if entity_type.lower() == "message" and event_type.lower() in {"message.received", "document.received"}:
-        if not is_auto_po_candidate(event):
+        if not should_auto_ingest_po_event(company_id, event)[0]:
             case_id = f"msg_{entity_id}" if entity_id else f"msg_{event_id}"
             store.case_evidence.insert_one(
                 {
@@ -306,8 +334,11 @@ async def process_inbound_po_event(
     from app.services.case_orchestrator import ingest_and_analyze_case
 
     cid = int(company_id or 0)
-    if cid <= 0 or not is_auto_po_candidate(event):
-        return {"processed": False, "skipped": True, "reason": "not_po_candidate"}
+    if cid <= 0:
+        return {"processed": False, "skipped": True, "reason": "invalid_company"}
+    allow_auto, skip_reason = should_auto_ingest_po_event(cid, event)
+    if not allow_auto:
+        return {"processed": False, "skipped": True, "reason": skip_reason}
 
     payload = event.get("payload") if isinstance(event.get("payload"), dict) else {}
     channel = str(payload.get("channel") or event.get("origin") or "whatsapp").strip().lower()

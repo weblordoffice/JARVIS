@@ -4832,14 +4832,17 @@ body.is-voice-open .app::after {
   .myday-setup-grid {
     grid-template-columns: 1fr;
   }
-  .case-doc-split {
-    grid-template-columns: 1fr;
-  }
   .dash-quick-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .lead-board {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1360px) {
+  .case-doc-split {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

@@ -4197,13 +4197,19 @@ function el(id) {
           clearTimeout(timer);
         }
         const data = await res.json().catch(() => ({}));
+        let errDetail = "";
+        if (Array.isArray(data.detail)) {
+          errDetail = data.detail.map((item) => (item && item.msg) || String(item || "")).filter(Boolean).join("; ");
+        } else if (typeof data.detail === "string") {
+          errDetail = data.detail;
+        }
         if (res.status === 401) {
           syncOk = false;
-          throw new Error(data.detail || "Your session expired. Please refresh or reconnect from CRM.");
+          throw new Error(errDetail || "Your session expired. Please refresh or reconnect from CRM.");
         }
         if (!res.ok) {
           syncOk = false;
-          throw new Error(data.detail || "Something went wrong. Please try again.");
+          throw new Error(errDetail || "Something went wrong. Please try again.");
         }
         return data;
       } finally {
@@ -4276,6 +4282,8 @@ function el(id) {
         }
         return true;
       });
+      const shownBadge = document.getElementById("cases-filtered-count-badge");
+      if (shownBadge) shownBadge.textContent = `${filtered.length} shown`;
       if (!filtered.length) {
         container.innerHTML = '<p class="empty">No matching cases found. Try changing filters or upload a new PO above.</p>';
         renderPagerInto(document.getElementById("cases-pagination"), { total: 0 });
@@ -4846,7 +4854,7 @@ function el(id) {
                 </select>
                 <button type="button" id="case-reply-tpl-apply" class="secondary-btn myday-btn-sm" data-case-id="${escapeHtml(c.case_id)}">Insert Template</button>
               </div>
-              <div style="display:grid;grid-template-columns:130px 1fr;gap:8px;margin-top:6px;">
+              <div class="po-reply-grid">
                 <select id="case-reply-channel" style="padding:6px 8px;border:1px solid #cbd5e1;border-radius:7px;font-size:12.5px;">
                   <option value="whatsapp"${defaultChannel === "whatsapp" ? " selected" : ""}>WhatsApp</option>
                   <option value="email"${defaultChannel === "email" ? " selected" : ""}>Email</option>
@@ -4973,6 +4981,8 @@ function el(id) {
 
     async function loadCrmQuotationsDropdown(queryText = "") {
       const sel = document.getElementById("case-quote-select");
+      const hintEl = document.getElementById("case-quote-load-hint");
+      const retryBtn = document.getElementById("po-quote-retry-btn");
       if (!sel || !readSavedToken()) return;
       try {
         const qParam = queryText ? `&q=${encodeURIComponent(queryText)}` : "";
@@ -4990,17 +5000,155 @@ function el(id) {
         if (document.activeElement && document.activeElement.id === "case-quote-search") {
           renderQuoteDropdown(queryText ? items : crmQuoteCatalogAll, true);
         }
-      } catch (_err) {
-        // Keep auto-detect option gracefully if quotations permission is absent
+        if (hintEl) {
+          hintEl.hidden = items.length > 0 || Boolean(queryText);
+          if (!items.length && !queryText) hintEl.textContent = "No active CRM quotations found yet — you can still enter details manually.";
+        }
+        if (retryBtn) retryBtn.hidden = true;
+      } catch (err) {
+        if (hintEl) {
+          hintEl.hidden = false;
+          hintEl.textContent = `Could not load CRM quotations (${err.message || "network error"}). Auto-detect still works.`;
+        }
+        if (retryBtn) retryBtn.hidden = false;
       }
+    }
+
+    let poCheckerSettings = {
+      setup_mode: "automated",
+      auto_ingest_whatsapp: true,
+      auto_ingest_text_po: true,
+      strict_pdf_only: false,
+      notify_on_ready: true,
+      notify_on_mismatch: true,
+    };
+    let poCanEditSettings = true;
+    let poManualDrawerOpen = false;
+    let poActiveViewMode = "automated";
+
+    function showPoFeedback(el, msg, kind = "info") {
+      if (!el) return;
+      if (!msg) {
+        el.hidden = true;
+        el.textContent = "";
+        el.className = "po-feedback-banner";
+        return;
+      }
+      el.hidden = false;
+      el.textContent = msg;
+      el.className = `po-feedback-banner ${kind === "error" ? "is-error" : (kind === "success" ? "is-success" : "")}`;
+    }
+
+    function applyPoModeUi(settingsObj = poCheckerSettings, viewModeOverride = null) {
+      if (settingsObj && typeof settingsObj === "object") {
+        poCheckerSettings = { ...poCheckerSettings, ...settingsObj };
+      }
+      const savedMode = String(poCheckerSettings.setup_mode || "automated").toLowerCase() === "manual" ? "manual" : "automated";
+      poActiveViewMode = viewModeOverride || savedMode;
+      const isManual = poActiveViewMode === "manual";
+
+      const badge = document.getElementById("po-active-mode-badge");
+      if (badge) {
+        badge.textContent = savedMode === "manual" ? "Manual Mode" : "Automated Mode";
+        badge.className = `ws-badge-soft ${savedMode === "manual" ? "is-amber" : "is-green"}`;
+      }
+      const tabAuto = document.getElementById("po-tab-automated");
+      const tabManual = document.getElementById("po-tab-manual");
+      if (tabAuto) {
+        tabAuto.classList.toggle("is-active", !isManual);
+        tabAuto.setAttribute("aria-selected", !isManual ? "true" : "false");
+      }
+      if (tabManual) {
+        tabManual.classList.toggle("is-active", isManual);
+        tabManual.setAttribute("aria-selected", isManual ? "true" : "false");
+      }
+
+      const autoPanel = document.getElementById("po-panel-automated");
+      const manualShell = document.getElementById("po-manual-check-shell");
+      const manualNote = document.getElementById("po-manual-mode-note");
+      const toggleBtn = document.getElementById("po-toggle-manual-drawer");
+      if (autoPanel) autoPanel.hidden = isManual;
+      if (manualShell) manualShell.hidden = isManual ? false : !poManualDrawerOpen;
+      if (manualNote) manualNote.hidden = savedMode !== "manual";
+      if (toggleBtn) {
+        toggleBtn.setAttribute("aria-expanded", poManualDrawerOpen ? "true" : "false");
+        toggleBtn.innerHTML = poManualDrawerOpen
+          ? '<i class="fas fa-chevron-up"></i> Hide Quick Upload'
+          : '<i class="fas fa-plus"></i> Quick Manual Check';
+      }
+
+      const setChk = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.checked = Boolean(val);
+          el.disabled = !poCanEditSettings;
+        }
+      };
+      setChk("po-opt-whatsapp", poCheckerSettings.auto_ingest_whatsapp);
+      setChk("po-opt-text", poCheckerSettings.auto_ingest_text_po);
+      setChk("po-opt-strict-pdf", poCheckerSettings.strict_pdf_only);
+      setChk("po-opt-notify-mismatch", poCheckerSettings.notify_on_mismatch);
+      setChk("po-opt-notify-ready", poCheckerSettings.notify_on_ready);
+
+      const saveBtn = document.getElementById("po-save-settings-btn");
+      if (saveBtn) saveBtn.hidden = !poCanEditSettings;
+      const autoStatusMsg = document.getElementById("po-auto-status-msg");
+      if (autoStatusMsg) {
+        autoStatusMsg.textContent = savedMode === "manual"
+          ? "Workspace is currently saved in Manual Mode. Turn Automated Setup back on and click Save Automated Setup to resume auto-checking WhatsApp PO PDFs."
+          : "Incoming customer PO PDFs on WhatsApp are automatically downloaded, matched against CRM quotations, and flagged with bell alerts.";
+      }
+    }
+
+    async function loadPoCheckerSettings() {
+      if (!readSavedToken()) return;
+      try {
+        const res = await casesApiFetch("/api/v1/crm/cases/settings", { background: true });
+        if (typeof res.can_edit === "boolean") poCanEditSettings = res.can_edit;
+        if (res.settings) applyPoModeUi(res.settings);
+        const healthPill = document.getElementById("po-webhook-health-pill");
+        if (healthPill && res.automation_health) {
+          const ok = res.automation_health.crm_base_configured && res.automation_health.internal_service_key_ready;
+          healthPill.textContent = ok ? "Webhook Ready" : "Check CRM Setup";
+          healthPill.className = `ws-badge-soft ${ok ? "is-green" : "is-amber"}`;
+        }
+      } catch (_err) {
+        // Non-fatal; default mode UI stays interactive
+      }
+    }
+
+    async function savePoCheckerMode(nextMode, feedbackEl) {
+      if (!poCanEditSettings) {
+        showPoFeedback(feedbackEl, "Switched view locally. Only Managers or Workspace Admins can change the workspace default.", "info");
+        return false;
+      }
+      const payload = {
+        setup_mode: nextMode,
+        auto_ingest_whatsapp: document.getElementById("po-opt-whatsapp")?.checked ?? true,
+        auto_ingest_text_po: document.getElementById("po-opt-text")?.checked ?? true,
+        strict_pdf_only: document.getElementById("po-opt-strict-pdf")?.checked ?? false,
+        notify_on_mismatch: document.getElementById("po-opt-notify-mismatch")?.checked ?? true,
+        notify_on_ready: document.getElementById("po-opt-notify-ready")?.checked ?? true,
+      };
+      const res = await casesApiFetch("/api/v1/crm/cases/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (res.settings) applyPoModeUi(res.settings, nextMode);
+      return true;
     }
 
     async function loadCases(reloadSelected = true) {
       if (!readSavedToken()) return;
       loadCrmQuotationsDropdown();
+      loadPoCheckerSettings();
+      const errBanner = document.getElementById("cases-list-error");
+      if (errBanner) errBanner.hidden = true;
       try {
         const res = await casesApiFetch("/api/v1/crm/cases");
         casesListData = Array.isArray(res.cases) ? res.cases : [];
+        if (res.settings) applyPoModeUi(res.settings);
         renderCasesList();
         if (!reloadSelected) return;
         const urlCaseId = new URLSearchParams(window.location.search).get("case_id");
@@ -5014,8 +5162,12 @@ function el(id) {
           await openCaseDetail(casesListData[0].case_id);
         }
       } catch (err) {
-        const listEl = document.getElementById("cases-list");
-        if (listEl) listEl.innerHTML = `<p class="hint">${escapeHtml(err.message)}</p>`;
+        if (errBanner) {
+          errBanner.hidden = false;
+          errBanner.innerHTML = `<span>${escapeHtml(err.message || "Could not load checked cases.")}</span><button type="button" id="cases-retry-load-btn" class="ws-clear-link">Retry</button>`;
+          const retryBtn = document.getElementById("cases-retry-load-btn");
+          if (retryBtn) retryBtn.addEventListener("click", () => loadCases(reloadSelected));
+        }
       }
     }
 
@@ -5166,18 +5318,201 @@ function el(id) {
       });
     }
 
-    async function openCaseDetail(caseId) {
+    async function openCaseDetail(caseId, { scrollMobile = false } = {}) {
       if (!caseId) return;
       selectedCaseId = caseId;
       renderCasesList();
       const pane = document.getElementById("case-detail-pane");
-      if (pane) pane.innerHTML = '<p class="hint">Loading case comparison...</p>';
+      if (pane) pane.innerHTML = '<div class="crm-card-body"><p class="hint">Loading case comparison...</p></div>';
       try {
         const detail = await casesApiFetch(`/api/v1/crm/cases/${encodeURIComponent(caseId)}`);
         renderCaseDetail(detail);
+        if (scrollMobile && window.innerWidth <= 1180) {
+          const detailCol = document.getElementById("cases-detail-col") || pane;
+          if (detailCol && typeof detailCol.scrollIntoView === "function") {
+            detailCol.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        }
       } catch (err) {
-        if (pane) pane.innerHTML = `<p class="hint">${escapeHtml(err.message)}</p>`;
+        if (pane) {
+          pane.innerHTML = `<div class="crm-card-body"><div class="po-feedback-banner is-error"><span>${escapeHtml(err.message || "Could not load case details.")}</span><button type="button" id="case-detail-retry-btn" class="ws-clear-link">Retry</button></div></div>`;
+          const retryEl = document.getElementById("case-detail-retry-btn");
+          if (retryEl) retryEl.addEventListener("click", () => openCaseDetail(caseId, { scrollMobile: false }));
+        }
       }
+    }
+
+    const poModeSwitcher = document.getElementById("po-mode-switcher");
+    if (poModeSwitcher) {
+      poModeSwitcher.addEventListener("click", async (event) => {
+        const btn = event.target.closest("[data-po-mode]");
+        if (!btn) return;
+        const targetMode = btn.dataset.poMode === "manual" ? "manual" : "automated";
+        const fbEl = targetMode === "manual"
+          ? document.getElementById("case-form-feedback")
+          : document.getElementById("po-settings-feedback");
+        showPoFeedback(document.getElementById("po-settings-feedback"), "");
+        showPoFeedback(document.getElementById("case-form-feedback"), "");
+        applyPoModeUi(poCheckerSettings, targetMode);
+        try {
+          const persisted = await savePoCheckerMode(targetMode, fbEl);
+          if (persisted) {
+            showPoFeedback(
+              fbEl,
+              targetMode === "manual"
+                ? "Switched to Manual Setup — automatic WhatsApp PO creation is paused."
+                : "Switched to Automated Setup — WhatsApp PO PDFs will auto-check on arrival.",
+              "success"
+            );
+          }
+        } catch (err) {
+          showPoFeedback(fbEl, err.message || "Could not save setup mode.", "error");
+        }
+      });
+    }
+
+    const poSaveBtn = document.getElementById("po-save-settings-btn");
+    if (poSaveBtn) {
+      poSaveBtn.addEventListener("click", async () => {
+        const fbEl = document.getElementById("po-settings-feedback");
+        poSaveBtn.disabled = true;
+        try {
+          const saved = await savePoCheckerMode("automated", fbEl);
+          if (saved) showPoFeedback(fbEl, "Automated WhatsApp PO Checker settings saved cleanly.", "success");
+        } catch (err) {
+          showPoFeedback(fbEl, err.message || "Failed to save automated settings.", "error");
+        } finally {
+          poSaveBtn.disabled = false;
+        }
+      });
+    }
+
+    const poSyncNowBtn = document.getElementById("po-sync-now-btn");
+    if (poSyncNowBtn) {
+      poSyncNowBtn.addEventListener("click", async () => {
+        const fbEl = document.getElementById("po-settings-feedback");
+        poSyncNowBtn.disabled = true;
+        showPoFeedback(fbEl, "Syncing recent CRM & WhatsApp events...", "info");
+        try {
+          const res = await casesApiFetch("/api/v1/crm/events/sync", { method: "POST" });
+          const n = Number(res.processed_count || res.synced_count || 0);
+          showPoFeedback(fbEl, n ? `Synced ${n} missed event(s) from CRM.` : "Already up to date with CRM.", "success");
+          await loadCases(false);
+        } catch (err) {
+          showPoFeedback(fbEl, err.message || "Could not sync events from CRM.", "error");
+        } finally {
+          poSyncNowBtn.disabled = false;
+        }
+      });
+    }
+
+    const poToggleManualBtn = document.getElementById("po-toggle-manual-drawer");
+    if (poToggleManualBtn) {
+      poToggleManualBtn.addEventListener("click", () => {
+        poManualDrawerOpen = !poManualDrawerOpen;
+        applyPoModeUi(poCheckerSettings, "automated");
+      });
+    }
+
+    const poQuoteRetryBtn = document.getElementById("po-quote-retry-btn");
+    if (poQuoteRetryBtn) {
+      poQuoteRetryBtn.addEventListener("click", () => loadCrmQuotationsDropdown(caseQuoteSearch ? caseQuoteSearch.value.trim() : ""));
+    }
+
+    const poMobileBackBtn = document.getElementById("po-mobile-back-btn");
+    if (poMobileBackBtn) {
+      poMobileBackBtn.addEventListener("click", () => {
+        const qCol = document.getElementById("cases-queue-col");
+        if (qCol && typeof qCol.scrollIntoView === "function") {
+          qCol.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    }
+
+    const casePdfInput = document.getElementById("case-pdf-file");
+    const poDropzone = document.getElementById("po-dropzone");
+    const poDropEmpty = document.getElementById("po-dropzone-empty");
+    const poDropPicked = document.getElementById("po-dropzone-picked");
+    const poFileNameEl = document.getElementById("po-file-name");
+    const poFileSizeEl = document.getElementById("po-file-size");
+    const poFileClearBtn = document.getElementById("po-file-clear-btn");
+    const caseFormFeedback = document.getElementById("case-form-feedback");
+
+    function validateSelectedPoFile(fileObj) {
+      if (!fileObj) return "";
+      const fname = String(fileObj.name || "file");
+      const size = Number(fileObj.size || 0);
+      const isPdfType = fname.toLowerCase().endsWith(".pdf") || String(fileObj.type || "").toLowerCase().includes("pdf");
+      if (!isPdfType) {
+        return `Only PDF files (.pdf) are supported. "${fname}" is not a PDF.`;
+      }
+      if (size === 0) {
+        return `The selected file "${fname}" is empty (0 bytes).`;
+      }
+      if (size > 10 * 1024 * 1024) {
+        return `PDF "${fname}" exceeds the 10 MB limit (${(size / (1024 * 1024)).toFixed(1)} MB).`;
+      }
+      return "";
+    }
+
+    function refreshPoDropzoneUi() {
+      const fileObj = casePdfInput && casePdfInput.files ? casePdfInput.files[0] : null;
+      if (poDropzone) poDropzone.classList.remove("is-error");
+      if (!fileObj) {
+        if (poDropEmpty) poDropEmpty.hidden = false;
+        if (poDropPicked) poDropPicked.hidden = true;
+        return "";
+      }
+      const errMsg = validateSelectedPoFile(fileObj);
+      if (errMsg) {
+        if (poDropzone) poDropzone.classList.add("is-error");
+        showPoFeedback(caseFormFeedback, errMsg, "error");
+        if (poDropEmpty) poDropEmpty.hidden = false;
+        if (poDropPicked) poDropPicked.hidden = true;
+        return errMsg;
+      }
+      showPoFeedback(caseFormFeedback, "");
+      if (poDropEmpty) poDropEmpty.hidden = true;
+      if (poDropPicked) poDropPicked.hidden = false;
+      if (poFileNameEl) poFileNameEl.textContent = fileObj.name;
+      if (poFileSizeEl) {
+        const kb = fileObj.size / 1024;
+        poFileSizeEl.textContent = kb >= 1024 ? `${(kb / 1024).toFixed(2)} MB` : `${Math.max(1, Math.round(kb))} KB`;
+      }
+      return "";
+    }
+
+    if (casePdfInput) {
+      casePdfInput.addEventListener("change", () => refreshPoDropzoneUi());
+    }
+    if (poDropzone) {
+      poDropzone.addEventListener("dragover", (event) => {
+        event.preventDefault();
+        poDropzone.classList.add("is-dragover");
+      });
+      poDropzone.addEventListener("dragleave", () => poDropzone.classList.remove("is-dragover"));
+      poDropzone.addEventListener("drop", (event) => {
+        event.preventDefault();
+        poDropzone.classList.remove("is-dragover");
+        const dropped = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+        if (dropped && casePdfInput) {
+          try {
+            const dt = new DataTransfer();
+            dt.items.add(dropped);
+            casePdfInput.files = dt.files;
+          } catch (_e) {}
+          refreshPoDropzoneUi();
+        }
+      });
+    }
+    if (poFileClearBtn) {
+      poFileClearBtn.addEventListener("click", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        if (casePdfInput) casePdfInput.value = "";
+        showPoFeedback(caseFormFeedback, "");
+        refreshPoDropzoneUi();
+      });
     }
 
     const caseIntakeForm = document.getElementById("case-intake-form");
@@ -5186,8 +5521,19 @@ function el(id) {
         event.preventDefault();
         const statusEl = document.getElementById("case-form-status");
         const submitBtn = document.getElementById("case-submit-btn");
+        const fileErr = refreshPoDropzoneUi();
+        if (fileErr) return;
+
+        const hasFile = Boolean(casePdfInput && casePdfInput.files && casePdfInput.files.length > 0);
+        const textVal = String(document.getElementById("case-text")?.value || "").trim();
+        if (!hasFile && !textVal) {
+          showPoFeedback(caseFormFeedback, "Please upload a Customer PO PDF or enter PO message text before checking.", "error");
+          return;
+        }
+
         if (submitBtn) submitBtn.disabled = true;
         if (statusEl) statusEl.textContent = "Checking against CRM...";
+        showPoFeedback(caseFormFeedback, "");
         try {
           const fd = new FormData(caseIntakeForm);
           const detail = await casesApiFetch("/api/v1/crm/cases/intake", {
@@ -5196,15 +5542,25 @@ function el(id) {
           });
           caseIntakeForm.reset();
           if (caseQuoteHidden) caseQuoteHidden.value = "";
+          if (caseQuoteSearch) caseQuoteSearch.value = "";
           if (caseSampleBar) caseSampleBar.hidden = true;
-          if (statusEl) statusEl.textContent = "Checked cleanly.";
+          refreshPoDropzoneUi();
+          if (statusEl) statusEl.textContent = "";
+          showPoFeedback(caseFormFeedback, "PO compared cleanly against live CRM Quotation.", "success");
           if (detail.case && detail.case.case_id) {
             selectedCaseId = detail.case.case_id;
           }
           renderCaseDetail(detail);
           await loadCases(false);
+          if (window.innerWidth <= 1180) {
+            const detailCol = document.getElementById("cases-detail-col");
+            if (detailCol && typeof detailCol.scrollIntoView === "function") {
+              detailCol.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+          }
         } catch (err) {
-          if (statusEl) statusEl.textContent = err.message;
+          if (statusEl) statusEl.textContent = "";
+          showPoFeedback(caseFormFeedback, err.message || "Could not process PO check.", "error");
           showError(err.message);
         } finally {
           if (submitBtn) submitBtn.disabled = false;
@@ -5222,7 +5578,7 @@ function el(id) {
       casesListEl.addEventListener("click", (event) => {
         const btn = event.target.closest("[data-case-id]");
         if (!btn) return;
-        openCaseDetail(btn.dataset.caseId);
+        openCaseDetail(btn.dataset.caseId, { scrollMobile: true });
       });
     }
 

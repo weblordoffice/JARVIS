@@ -232,6 +232,7 @@ async def select_case_candidate(
             break
 
     quotation: dict[str, Any] | None = None
+    crm_err: CrmClientError | None = None
     if entity_type == "quotation":
         try:
             q = (await client.get_quotation(int(entity_id))).get("data")
@@ -249,8 +250,8 @@ async def select_case_candidate(
                     "score": 100,
                     "reasons": ["Selected manually by reviewer"],
                 }
-        except CrmClientError:
-            pass
+        except CrmClientError as exc:
+            crm_err = exc
     elif entity_type == "lead":
         try:
             ld = (await client.get_lead(int(entity_id))).get("data")
@@ -267,10 +268,12 @@ async def select_case_candidate(
                     "score": 100,
                     "reasons": ["Selected manually by reviewer"],
                 }
-        except CrmClientError:
-            pass
+        except CrmClientError as exc:
+            crm_err = exc
 
     if not chosen:
+        if crm_err is not None:
+            raise crm_err
         return None
 
     extracted = ExtractedPoDocument.model_validate(case_doc.get("extracted_doc") or {})

@@ -84,10 +84,18 @@ async def get_topbar_notifications(
     open_exceptions = [
         e for e in store.workflow_exceptions.find({"company_id": cid}) if e.get("status") in {"open", "retrying"}
     ]
+    from app.services.po_checker_settings import get_po_checker_settings
+
+    po_cfg = get_po_checker_settings(cid)
     auto_po_cases = [
         c
         for c in store.business_cases.find({"company_id": cid})
-        if c.get("auto_ingested") and c.get("status") in {"ready", "blocked", "needs_review"}
+        if c.get("auto_ingested")
+        and (
+            (c.get("status") == "ready" and po_cfg.get("notify_on_ready", True))
+            or (c.get("status") == "blocked" and po_cfg.get("notify_on_mismatch", True))
+            or c.get("status") == "needs_review"
+        )
     ]
     auto_po_cases.sort(key=lambda c: str(c.get("updated_at") or ""), reverse=True)
 

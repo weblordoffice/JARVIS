@@ -9,8 +9,10 @@ from fastapi import APIRouter, File, Form, HTTPException, Request, Response, Upl
 from pydantic import BaseModel, Field
 
 from app.connectors.crm_client import CrmApiClient, CrmClientError
+from app.core.config import get_settings
 from app.core.db import store
 from app.core.security import is_emergency_stop_active, require_crm_entitled_context, resolve_crm_request_client
+from app.core.utils import role_tier
 from app.services.case_orchestrator import (
     _hydrate_case_detail,
     draft_mismatch_clarification,
@@ -23,6 +25,7 @@ from app.services.case_orchestrator import (
 from app.services.doc_extractor import build_simple_po_pdf
 from app.services.event_poller import sync_missed_events_for_company
 from app.services.exception_recovery import list_company_exceptions
+from app.services.po_checker_settings import get_po_checker_settings, upsert_po_checker_settings
 from app.services.sla_monitor import evaluate_company_slas
 from app.services.workflow_engine import create_workflow_run, execute_run_to_completion
 from app.services.workflow_orchestrator import (
@@ -82,6 +85,15 @@ class DraftMismatchReplyIn(BaseModel):
     stage_approval: bool = False
 
 
+class PoCheckerSettingsIn(BaseModel):
+    setup_mode: str = Field("automated", pattern="^(automated|manual)$")
+    auto_ingest_whatsapp: bool = True
+    auto_ingest_text_po: bool = True
+    strict_pdf_only: bool = False
+    notify_on_ready: bool = True
+    notify_on_mismatch: bool = True
+
+
 _MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 
 
@@ -99,7 +111,48 @@ def list_company_cases(request: Request) -> dict[str, Any]:
     cid = int(account["company_id"])
     rows = _strip_id(list(store.business_cases.find({"company_id": cid})))
     rows.sort(key=lambda r: str(r.get("updated_at") or ""), reverse=True)
-    return {"status": "ok", "company_id": cid, "cases": rows}
+    return {"status": "ok", "company_id": cid, "cases": rows, "settings": get_po_checker_settings(cid)}
+
+
+@router.get("/cases/settings")
+def get_po_checker_settings_endpoint(request: Request) -> dict[str, Any]:
+    """Return company PO Checker setup mode (Automated vs Manual) and integration readiness."""
+    account = require_crm_entitled_context(request, verify_live=False)
+    cid = int(account["company_id"])
+    cfg = get_po_checker_settings(cid)
+    auto_cases = [c for c in store.business_cases.find({"company_id": cid}) if c.get("auto_ingested")]
+    auto_cases.sort(key=lambda r: str(r.get("updated_at") or ""), reverse=True)
+    app_settings = get_settings()
+    return {
+        "status": "ok",
+        "company_id": cid,
+        "can_edit": role_tier(account) != "member",
+        "settings": cfg,
+        "automation_health": {
+            "crm_base_configured": bool(app_settings.crm_base_url),
+            "internal_service_key_ready": bool(app_settings.internal_service_key),
+            "auto_cases_count": len(auto_cases),
+            "last_auto_case_at": str(auto_cases[0].get("updated_at") or "") if auto_cases else "",
+        },
+    }
+
+
+@router.put("/cases/settings")
+def update_po_checker_settings_endpoint(body: PoCheckerSettingsIn, request: Request) -> dict[str, Any]:
+    """Save company PO Checker setup mode (Automated vs Manual) — Managers & Admins only."""
+    account = require_crm_entitled_context(request, verify_live=False)
+    if role_tier(account) == "member":
+        raise HTTPException(
+            status_code=403,
+            detail="Only Managers or Workspace Admins can switch PO Checker between Automated and Manual setup.",
+        )
+    cid = int(account["company_id"])
+    actor = str(account.get("name") or account.get("email") or "Workspace Admin")
+    try:
+        saved = upsert_po_checker_settings(cid, body.model_dump(), actor_name=actor)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return {"status": "ok", "settings": saved, "can_edit": True}
 
 
 @router.post("/cases/intake")
@@ -146,29 +199,45 @@ async def intake_case_or_po(
     pdf_bytes: bytes | None = None
     filename = ""
     if file is not None and file.filename:
-        filename = file.filename
+        filename = file.filename.strip()
         pdf_bytes = await file.read(_MAX_UPLOAD_BYTES + 1)
+        if len(pdf_bytes) == 0:
+            raise HTTPException(
+                status_code=422,
+                detail=f"The uploaded file '{filename}' is empty (0 bytes). Please choose a valid Customer PO PDF.",
+            )
         if len(pdf_bytes) > _MAX_UPLOAD_BYTES:
             raise HTTPException(
                 status_code=413,
                 detail="PDF file is too large (maximum 10 MB). Please upload a smaller file.",
             )
+        ctype_file = (file.content_type or "").lower()
+        has_pdf_header = pdf_bytes.lstrip().startswith(b"%PDF")
+        is_pdf_ext = filename.lower().endswith(".pdf") or ("pdf" in ctype_file)
+        if not has_pdf_header and not is_pdf_ext:
+            raise HTTPException(
+                status_code=422,
+                detail=f"Only PDF files (.pdf) are supported. '{filename}' is not a valid Customer PO PDF.",
+            )
 
     if not body_text.strip() and not pdf_bytes:
         raise HTTPException(status_code=422, detail="Please enter message text or upload a Customer PO PDF.")
 
-    detail = await ingest_and_analyze_case(
-        company_id=cid,
-        crm_user_id=uid,
-        client=client,
-        text=body_text,
-        pdf_bytes=pdf_bytes,
-        filename=filename,
-        channel=body_channel,
-        sender_name=body_sender_name,
-        sender_handle=body_sender_handle,
-        explicit_quote_id=explicit_qid,
-    )
+    try:
+        detail = await ingest_and_analyze_case(
+            company_id=cid,
+            crm_user_id=uid,
+            client=client,
+            text=body_text,
+            pdf_bytes=pdf_bytes,
+            filename=filename,
+            channel=body_channel,
+            sender_name=body_sender_name,
+            sender_handle=body_sender_handle,
+            explicit_quote_id=explicit_qid,
+        )
+    except CrmClientError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
     return {"status": "ok", **detail}
 
 
@@ -270,15 +339,18 @@ async def draft_case_mismatch_reply(
         if is_emergency_stop_active(request, cid):
             raise HTTPException(status_code=403, detail="Emergency stop is active. Outbound messages paused.")
         _, client = _crm_client_from_request(request)
-        appr = await stage_case_customer_reply(
-            company_id=cid,
-            client=client,
-            case_id=case_id,
-            channel=channel,
-            recipient=recipient,
-            body_text=res["draft"],
-            subject=res["subject"],
-        )
+        try:
+            appr = await stage_case_customer_reply(
+                company_id=cid,
+                client=client,
+                case_id=case_id,
+                channel=channel,
+                recipient=recipient,
+                body_text=res["draft"],
+                subject=res["subject"],
+            )
+        except CrmClientError as exc:
+            raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
         res["staged"] = True
         res["approval"] = appr
 
@@ -331,13 +403,16 @@ async def select_candidate_for_case(
 ) -> dict[str, Any]:
     account, client = _crm_client_from_request(request)
     cid = int(account["company_id"])
-    updated = await select_case_candidate(
-        company_id=cid,
-        case_id=case_id,
-        client=client,
-        entity_type=body.entity_type,
-        entity_id=body.entity_id,
-    )
+    try:
+        updated = await select_case_candidate(
+            company_id=cid,
+            case_id=case_id,
+            client=client,
+            entity_type=body.entity_type,
+            entity_id=body.entity_id,
+        )
+    except CrmClientError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
     if not updated:
         raise HTTPException(status_code=404, detail="Case or candidate not found.")
     return {"status": "ok", **updated}
@@ -352,13 +427,16 @@ async def update_case_finding(
 ) -> dict[str, Any]:
     account, client = _crm_client_from_request(request)
     cid = int(account["company_id"])
-    updated = await override_case_finding(
-        company_id=cid,
-        case_id=case_id,
-        finding_id=finding_id,
-        corrected_value=body.corrected_value,
-        client=client,
-    )
+    try:
+        updated = await override_case_finding(
+            company_id=cid,
+            case_id=case_id,
+            finding_id=finding_id,
+            corrected_value=body.corrected_value,
+            client=client,
+        )
+    except CrmClientError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
     if not updated:
         raise HTTPException(status_code=404, detail="Case or finding not found.")
     return {"status": "ok", **updated}
@@ -368,7 +446,10 @@ async def update_case_finding(
 async def recheck_case_readiness(case_id: str, request: Request) -> dict[str, Any]:
     account, client = _crm_client_from_request(request)
     cid = int(account["company_id"])
-    updated = await recheck_case(company_id=cid, case_id=case_id, client=client)
+    try:
+        updated = await recheck_case(company_id=cid, case_id=case_id, client=client)
+    except CrmClientError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
     if not updated:
         raise HTTPException(status_code=404, detail="Case not found.")
     return {"status": "ok", **updated}
@@ -509,7 +590,10 @@ async def start_workflow_for_case(case_id: str, request: Request) -> dict[str, A
     if is_emergency_stop_active(request, cid):
         raise HTTPException(status_code=403, detail="Emergency stop is active. Processing paused.")
     uid = int(account.get("crm_user_id") or 0)
-    res = await start_case_workflow(company_id=cid, crm_user_id=uid, client=client, case_id=case_id)
+    try:
+        res = await start_case_workflow(company_id=cid, crm_user_id=uid, client=client, case_id=case_id)
+    except CrmClientError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
     return {"status": "ok", **res, **_hydrate_case_detail(cid, case_id)}
 
 
@@ -520,7 +604,10 @@ async def resume_workflow_for_case(case_id: str, request: Request) -> dict[str, 
     if is_emergency_stop_active(request, cid):
         raise HTTPException(status_code=403, detail="Emergency stop is active. Processing paused.")
     uid = int(account.get("crm_user_id") or 0)
-    res = await resume_case_workflow(company_id=cid, crm_user_id=uid, client=client, case_id=case_id)
+    try:
+        res = await resume_case_workflow(company_id=cid, crm_user_id=uid, client=client, case_id=case_id)
+    except CrmClientError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
     return {"status": "ok", **res, **_hydrate_case_detail(cid, case_id)}
 
 
@@ -535,14 +622,17 @@ async def clarify_and_resume_case(
     if is_emergency_stop_active(request, cid):
         raise HTTPException(status_code=403, detail="Emergency stop is active. Processing paused.")
     uid = int(account.get("crm_user_id") or 0)
-    res = await submit_clarification_reply(
-        company_id=cid,
-        crm_user_id=uid,
-        client=client,
-        case_id=case_id,
-        clarification_text=body.text,
-        sender_handle=body.sender_handle,
-    )
+    try:
+        res = await submit_clarification_reply(
+            company_id=cid,
+            crm_user_id=uid,
+            client=client,
+            case_id=case_id,
+            clarification_text=body.text,
+            sender_handle=body.sender_handle,
+        )
+    except CrmClientError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
     return {"status": "ok", **res, **_hydrate_case_detail(cid, case_id)}
 
 
@@ -552,15 +642,18 @@ async def stage_reply_for_case(case_id: str, body: CaseReplyIn, request: Request
     cid = int(account["company_id"])
     if is_emergency_stop_active(request, cid):
         raise HTTPException(status_code=403, detail="Emergency stop is active. Outbound messages paused.")
-    appr = await stage_case_customer_reply(
-        company_id=cid,
-        client=client,
-        case_id=case_id,
-        channel=body.channel,
-        recipient=body.recipient,
-        body_text=body.body,
-        subject=body.subject,
-    )
+    try:
+        appr = await stage_case_customer_reply(
+            company_id=cid,
+            client=client,
+            case_id=case_id,
+            channel=body.channel,
+            recipient=body.recipient,
+            body_text=body.body,
+            subject=body.subject,
+        )
+    except CrmClientError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
     return {"status": "ok", "approval": appr}
 
 
@@ -594,15 +687,18 @@ async def decide_crm_approval(
     if (get_company_policy(cid).get("permission_guards") or {}).get("require_live_crm_check", True):
         account, client = _crm_client_from_request(request, verify_live=True)
     uid = int(account.get("crm_user_id") or 0)
-    res = await decide_and_execute_approval(
-        company_id=cid,
-        crm_user_id=uid,
-        client=client,
-        approval_id=approval_id,
-        decision=body.decision,
-        reason=body.reason,
-        role_name=str(account.get("role_name") or ""),
-    )
+    try:
+        res = await decide_and_execute_approval(
+            company_id=cid,
+            crm_user_id=uid,
+            client=client,
+            approval_id=approval_id,
+            decision=body.decision,
+            reason=body.reason,
+            role_name=str(account.get("role_name") or ""),
+        )
+    except CrmClientError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
     return {"status": "ok", **res}
 
 
@@ -617,11 +713,14 @@ async def update_case_handoff_status(
     cid = int(account["company_id"])
     if is_emergency_stop_active(request, cid):
         raise HTTPException(status_code=403, detail="Emergency stop is active. Task updates paused.")
-    res = await advance_handoff_task_status(
-        company_id=cid,
-        client=client,
-        case_id=case_id,
-        task_id=task_id,
-        new_status=body.status,
-    )
+    try:
+        res = await advance_handoff_task_status(
+            company_id=cid,
+            client=client,
+            case_id=case_id,
+            task_id=task_id,
+            new_status=body.status,
+        )
+    except CrmClientError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
     return {"status": "ok", **res, **_hydrate_case_detail(cid, case_id)}

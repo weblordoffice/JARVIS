@@ -1,161 +1,243 @@
 <section class="panel extra" id="cases">
-          <div class="page-breadcrumb" style="margin-bottom: 14px;">
-            <div>
-              <h1 class="page-title">Cases &amp; PO Checker</h1>
-              <p class="hint" style="margin: 0;">Verify customer enquiries and Purchase Order PDFs against your live CRM quotations before creating orders.</p>
+          <div class="page-breadcrumb po-header-bar">
+            <div class="po-header-copy">
+              <div class="po-title-row">
+                <h1 class="page-title" style="margin:0;">Cases &amp; PO Checker</h1>
+                <span class="ws-badge-soft is-green" id="po-active-mode-badge">Automated Mode</span>
+              </div>
+              <p class="hint" style="margin: 3px 0 0;">Verify customer Purchase Orders against live CRM quotations — choose Automated WhatsApp monitoring or Manual upload.</p>
             </div>
-            <div class="breadcrumb-trail">
-              <span>Process Agent</span>
-              <span>/</span>
-              <strong>Cases &amp; PO Checker (<span id="cases-count">0</span>)</strong>
+            <div class="po-header-actions">
+              <div class="po-mode-switcher" id="po-mode-switcher" role="tablist" aria-label="PO Checker Setup Mode">
+                <button type="button" class="po-mode-tab is-active" id="po-tab-automated" data-po-mode="automated" role="tab" aria-selected="true">
+                  <i class="fas fa-bolt"></i> Automated Setup
+                </button>
+                <button type="button" class="po-mode-tab" id="po-tab-manual" data-po-mode="manual" role="tab" aria-selected="false">
+                  <i class="fas fa-file-upload"></i> Manual Setup
+                </button>
+              </div>
+              <button type="button" id="cases-refresh-btn" class="secondary-btn po-refresh-btn" title="Reload cases and setup">
+                <i class="fas fa-sync-alt"></i> <span>Refresh</span>
+              </button>
             </div>
           </div>
 
-          <div class="dash-cards" style="margin-bottom: 14px;">
+          <div class="org-kpi-strip po-compact-kpis">
             <article class="kpi-card card-blue">
               <div class="kpi-header">
                 <span class="kpi-title">Total Cases</span>
                 <div class="kpi-icon-box">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                 </div>
               </div>
               <div class="kpi-value" id="cases-kpi-total">0</div>
-              <div class="kpi-footer">
-                <span>Checked requests</span>
-                <span class="kpi-pill">Workspace</span>
-              </div>
+              <div class="kpi-footer"><span>Total checked (<span id="cases-count">0</span>)</span><span class="kpi-pill">Workspace</span></div>
             </article>
 
             <article class="kpi-card card-green">
               <div class="kpi-header">
                 <span class="kpi-title">Ready</span>
                 <div class="kpi-icon-box">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
                 </div>
               </div>
               <div class="kpi-value" id="cases-kpi-ready">0</div>
-              <div class="kpi-footer">
-                <span>Matched CRM quotes</span>
-                <span class="kpi-pill">Safe</span>
-              </div>
+              <div class="kpi-footer"><span>Matched CRM quotes</span><span class="kpi-pill">Safe</span></div>
             </article>
 
             <article class="kpi-card card-amber">
               <div class="kpi-header">
                 <span class="kpi-title">Blocked / Missing</span>
                 <div class="kpi-icon-box">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
                 </div>
               </div>
               <div class="kpi-value" id="cases-kpi-blocked">0</div>
-              <div class="kpi-footer">
-                <span>Price or info gaps</span>
-                <span class="kpi-pill">Action needed</span>
-              </div>
+              <div class="kpi-footer"><span>Price or info gaps</span><span class="kpi-pill">Action needed</span></div>
             </article>
 
             <article class="kpi-card card-purple">
               <div class="kpi-header">
                 <span class="kpi-title">Needs Review</span>
                 <div class="kpi-icon-box">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                 </div>
               </div>
               <div class="kpi-value" id="cases-kpi-review">0</div>
-              <div class="kpi-footer">
-                <span>Confirm customer/unit</span>
-                <span class="kpi-pill">Human check</span>
-              </div>
+              <div class="kpi-footer"><span>Confirm customer/unit</span><span class="kpi-pill">Human check</span></div>
             </article>
           </div>
 
-          <details class="page-guide-box" open>
+          <details class="page-guide-box">
             <summary>
-              <span>How Cases &amp; PO Checker Keeps Your Orders Error-Free</span>
+              <span>How Cases &amp; PO Checker Works (Automated vs Manual)</span>
               <span class="page-guide-pill">Guide</span>
             </summary>
             <div class="page-guide-body">
-              <p>Upload a Customer PO PDF or paste a message from WhatsApp or Email. Wesal.ai compares prices, quantities, units, and dates against your own company's CRM quotations and clearly highlights anything wrong &mdash; without changing CRM records automatically.</p>
+              <p>Wesal.ai compares Customer PO PDFs and messages against your live CRM quotations without changing CRM records until you approve.</p>
               <div class="page-guide-steps">
-                <span class="page-guide-step"><strong>1. Pick Quotation or Upload PO:</strong> Choose a CRM quotation from your list or let Wesal.ai find it automatically.</span>
-                <span class="page-guide-step"><strong>2. Review Color Result:</strong> <strong>Ready</strong> = All matched, <strong>Blocked</strong> = Price/Qty mismatch, <strong>Needs Review</strong> = Confirm customer or unclear unit/scan.</span>
-                <span class="page-guide-step"><strong>3. Download Sample PO PDF:</strong> Pick any quotation below to download a sample PDF matched to your CRM data for instant testing.</span>
+                <span class="page-guide-step"><strong>Automated Setup:</strong> Incoming WhatsApp PO PDFs are auto-downloaded, compared against CRM quotes, and flagged with bell alerts.</span>
+                <span class="page-guide-step"><strong>Manual Setup:</strong> Pauses auto-webhook PO creation so your team manually selects a quotation and uploads PO PDFs on demand.</span>
+                <span class="page-guide-step"><strong>Sample Testing:</strong> Select any CRM quotation in Manual Setup to download a Ready or Mismatch sample PO PDF.</span>
               </div>
             </div>
           </details>
 
-          <div class="cases-split">
-            <div class="cases-left-col">
-              <div class="crm-card">
-                <div class="crm-card-header">
-                  <div>
-                    <h2 class="crm-card-title">Step 1: Check Customer Message or PO</h2>
-                    <p class="hint" style="margin: 2px 0 0 0;">All checks stay safely inside Wesal.ai until you approve.</p>
+          <div class="crm-card po-setup-card" id="po-setup-card">
+            <div id="po-panel-automated" class="po-auto-panel">
+              <div class="po-auto-main">
+                <div class="po-auto-intro">
+                  <div class="po-auto-title-row">
+                    <h2 class="crm-card-title">Automated WhatsApp PO Checker</h2>
+                    <span class="ws-badge-soft is-green" id="po-webhook-health-pill">Webhook Ready</span>
                   </div>
+                  <p class="hint" id="po-auto-status-msg" style="margin:4px 0 0;">Incoming customer PO PDFs on WhatsApp are automatically fetched, checked against live CRM quotations, and highlighted below.</p>
                 </div>
-                <div class="crm-card-body">
-                  <form id="case-intake-form" class="cases-intake-form">
+                <div class="po-auto-actions">
+                  <button type="button" id="po-save-settings-btn" class="primary-btn">
+                    <i class="fas fa-check"></i> Save Automated Setup
+                  </button>
+                  <button type="button" id="po-sync-now-btn" class="secondary-btn">
+                    <i class="fas fa-cloud-download-alt"></i> Sync WhatsApp Now
+                  </button>
+                  <button type="button" id="po-toggle-manual-drawer" class="secondary-btn" aria-expanded="false">
+                    <i class="fas fa-plus"></i> Quick Manual Check
+                  </button>
+                </div>
+              </div>
+              <div class="po-auto-toggles">
+                <label class="po-toggle-pill">
+                  <input type="checkbox" id="po-opt-whatsapp" checked />
+                  <span>Auto-check incoming WhatsApp PO PDFs</span>
+                </label>
+                <label class="po-toggle-pill">
+                  <input type="checkbox" id="po-opt-text" checked />
+                  <span>Detect text POs mentioning quote refs (QT-...)</span>
+                </label>
+                <label class="po-toggle-pill">
+                  <input type="checkbox" id="po-opt-strict-pdf" />
+                  <span>Strict PDF only (skip image/non-PDF files)</span>
+                </label>
+                <label class="po-toggle-pill">
+                  <input type="checkbox" id="po-opt-notify-mismatch" checked />
+                  <span>Alert on PO Mismatches</span>
+                </label>
+                <label class="po-toggle-pill">
+                  <input type="checkbox" id="po-opt-notify-ready" checked />
+                  <span>Alert when PO is Ready</span>
+                </label>
+              </div>
+              <div id="po-settings-feedback" class="po-feedback-banner" hidden></div>
+            </div>
+
+            <div id="po-manual-check-shell" class="po-manual-panel" hidden>
+              <div class="po-manual-head">
+                <div>
+                  <h2 class="crm-card-title" id="po-manual-heading">Manual PO Check &amp; Quote Comparison</h2>
+                  <p class="hint" id="po-manual-sub" style="margin:3px 0 0;">Pick a CRM quotation (or let Wesal.ai auto-detect) and drop a Customer PO PDF to verify prices &amp; quantities.</p>
+                </div>
+                <div class="po-manual-head-actions">
+                  <span class="ws-badge-soft is-slate" id="po-manual-mode-note" hidden>Auto-webhook PO creation is paused in Manual Mode</span>
+                </div>
+              </div>
+
+              <form id="case-intake-form" class="cases-intake-form po-manual-form" novalidate>
+                <div class="po-manual-grid">
+                  <div class="po-manual-col">
                     <div class="cases-form-field">
-                      <label for="case-channel">Source Channel</label>
-                      <select id="case-channel" name="channel">
-                        <option value="whatsapp">WhatsApp</option>
-                        <option value="gmail">Email / Gmail</option>
-                        <option value="manual_upload">Manual PO Upload</option>
-                      </select>
-                    </div>
-                    <div class="cases-form-field">
-                      <label for="case-quote-select">Compare With Your CRM Quotation</label>
+                      <div class="po-field-label-row">
+                        <label for="case-quote-search">Compare With Your CRM Quotation</label>
+                        <button type="button" id="po-quote-retry-btn" class="ws-clear-link" style="padding:2px 8px;font-size:11px;" hidden>Retry Quotes</button>
+                      </div>
                       <div class="cases-quote-search-wrap">
-                        <input id="case-quote-search" type="search" autocomplete="off" placeholder="Search quote no (e.g. QT-QA-31), customer, or company..." aria-label="Search CRM Quotation" />
+                        <input id="case-quote-search" type="search" autocomplete="off" placeholder="Search quote no (e.g. QT-101), customer, or company..." aria-label="Search CRM Quotation" />
                         <div id="case-quote-dropdown" class="cases-quote-dropdown" hidden></div>
                       </div>
-                      <select id="case-quote-select" aria-label="Select CRM Quotation">
+                      <select id="case-quote-select" class="po-compact-quote-select" aria-label="Select CRM Quotation">
                         <option value="">Auto-detect from message or PDF...</option>
                       </select>
                       <input id="case-quote-id" name="quote_id" type="hidden" value="" />
+                      <div id="case-quote-load-hint" class="hint" style="margin-top:4px;" hidden></div>
                     </div>
 
                     <div id="case-sample-bar" class="cases-sample-bar" hidden>
-                      <div class="hint" style="margin: 0 0 6px 0;">Need a sample PDF for <strong id="case-sample-quote-label">selected quote</strong>?</div>
-                      <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-                        <button type="button" id="case-dl-mismatch" class="secondary-btn" style="font-size: 11.5px; padding: 5px 9px;">Download Mismatch PO PDF</button>
-                        <button type="button" id="case-dl-ready" class="secondary-btn" style="font-size: 11.5px; padding: 5px 9px;">Download Ready PO PDF</button>
+                      <div class="hint" style="margin: 0 0 6px 0;">Test with a sample PO PDF for <strong id="case-sample-quote-label">selected quote</strong>:</div>
+                      <div class="po-sample-btns">
+                        <button type="button" id="case-dl-mismatch" class="secondary-btn" style="font-size: 11.5px; padding: 5px 10px;"><i class="fas fa-file-pdf"></i> Download Mismatch PO</button>
+                        <button type="button" id="case-dl-ready" class="secondary-btn" style="font-size: 11.5px; padding: 5px 10px;"><i class="fas fa-check-circle"></i> Download Ready PO</button>
                       </div>
                     </div>
 
                     <div class="cases-form-row">
                       <div>
+                        <label for="case-channel">Source Channel</label>
+                        <select id="case-channel" name="channel">
+                          <option value="manual_upload">Manual PO Upload</option>
+                          <option value="whatsapp">WhatsApp</option>
+                          <option value="gmail">Email / Gmail</option>
+                        </select>
+                      </div>
+                      <div>
                         <label for="case-sender-name">Customer Name</label>
                         <input id="case-sender-name" name="sender_name" type="text" placeholder="Optional if Quote picked" />
                       </div>
-                      <div>
-                        <label for="case-sender-handle">Phone or Email</label>
-                        <input id="case-sender-handle" name="sender_handle" type="text" placeholder="+91... or email" />
+                    </div>
+
+                    <div class="cases-form-field">
+                      <label for="case-sender-handle">Customer Phone or Email</label>
+                      <input id="case-sender-handle" name="sender_handle" type="text" placeholder="+91... or email@company.com" />
+                    </div>
+                  </div>
+
+                  <div class="po-manual-col">
+                    <div class="cases-form-field">
+                      <label for="case-pdf-file">Upload Customer PO PDF</label>
+                      <div class="po-dropzone" id="po-dropzone">
+                        <input id="case-pdf-file" name="file" type="file" accept=".pdf,application/pdf" class="po-file-input" />
+                        <div class="po-dropzone-empty" id="po-dropzone-empty">
+                          <i class="fas fa-file-pdf po-drop-icon"></i>
+                          <div>
+                            <strong>Click to browse or drag &amp; drop PO PDF</strong>
+                            <div class="hint" style="margin:2px 0 0;">Valid .pdf document up to 10 MB</div>
+                          </div>
+                        </div>
+                        <div class="po-dropzone-picked" id="po-dropzone-picked" hidden>
+                          <div class="po-file-meta">
+                            <i class="fas fa-file-pdf" style="color:#dc2626;font-size:16px;"></i>
+                            <div style="min-width:0;">
+                              <strong id="po-file-name" class="po-file-name">PO.pdf</strong>
+                              <div id="po-file-size" class="hint" style="margin:0;">0 KB</div>
+                            </div>
+                          </div>
+                          <button type="button" id="po-file-clear-btn" class="ws-clear-link" style="padding:4px 9px;font-size:11.5px;">Remove</button>
+                        </div>
                       </div>
                     </div>
 
-                    <div>
-                      <label for="case-text">Customer Message or PO Summary</label>
-                      <textarea id="case-text" name="text" rows="3" placeholder="Paste customer WhatsApp/Email note (e.g. Please process PO against our quotation)..."></textarea>
+                    <div class="cases-form-field">
+                      <label for="case-text">Customer Message or PO Notes (Optional if PDF attached)</label>
+                      <textarea id="case-text" name="text" rows="3" placeholder="Paste customer WhatsApp/Email note or PO text (e.g. Please process PO against QT-101)..."></textarea>
                     </div>
 
-                    <div>
-                      <label for="case-pdf-file">Attach Customer PO PDF (Optional)</label>
-                      <input id="case-pdf-file" name="file" type="file" accept=".pdf,application/pdf" />
-                    </div>
-
-                    <div class="cases-form-actions">
-                      <button type="submit" id="case-submit-btn" class="primary-btn">Check &amp; Compare Now</button>
+                    <div class="cases-form-actions po-submit-row">
+                      <button type="submit" id="case-submit-btn" class="primary-btn">
+                        <i class="fas fa-balance-scale"></i> Check &amp; Compare Now
+                      </button>
                       <span id="case-form-status" class="hint"></span>
                     </div>
-                  </form>
+                    <div id="case-form-feedback" class="po-feedback-banner" hidden></div>
+                  </div>
                 </div>
-              </div>
+              </form>
+            </div>
+          </div>
 
+          <div class="cases-split cases-workspace-grid">
+            <div class="cases-left-col" id="cases-queue-col">
               <div class="crm-card">
                 <div class="crm-card-header">
-                  <h2 class="crm-card-title">Checked Cases</h2>
-                  <button type="button" id="cases-refresh-btn" class="secondary-btn" style="padding: 5px 10px; font-size: 12px;">Refresh</button>
+                  <h2 class="crm-card-title">Checked Cases Queue</h2>
+                  <span class="ws-badge-soft is-slate" id="cases-filtered-count-badge">0 shown</span>
                 </div>
                 <div class="crm-card-body">
                   <div class="cases-filter-bar">
@@ -172,7 +254,7 @@
                         <option value="gmail">Email / Gmail</option>
                         <option value="manual_upload">Manual PO Upload</option>
                       </select>
-                      <select id="cases-stage-filter" class="ws-select-sm" aria-label="Filter cases by workflow step" style="flex:1;min-width:130px;">
+                      <select id="cases-stage-filter" class="ws-select-sm" aria-label="Filter cases by workflow step" style="flex:1;min-width:120px;">
                         <option value="all">All Steps</option>
                         <option value="check_only">PO Check Only</option>
                         <option value="waiting_approval">Waiting Approval</option>
@@ -182,18 +264,24 @@
                     </div>
                     <input id="cases-search" type="search" placeholder="Search PO, customer, quote..." />
                   </div>
+                  <div id="cases-list-error" class="po-feedback-banner is-error" hidden></div>
                   <div id="cases-list" class="cases-list">
-                    <p class="empty">No business cases checked yet. Select a quotation or upload a PO above to begin.</p>
+                    <p class="empty">No business cases checked yet. Switch to Manual Setup to upload a PO or wait for incoming WhatsApp POs in Automated Setup.</p>
                   </div>
                   <div id="cases-pagination" class="alog-pagination" hidden></div>
                 </div>
               </div>
             </div>
 
-            <div class="cases-right-col">
+            <div class="cases-right-col" id="cases-detail-col">
+              <div class="po-mobile-back-bar" id="po-mobile-back-bar">
+                <button type="button" id="po-mobile-back-btn" class="secondary-btn" style="padding:5px 10px;font-size:12px;">
+                  <i class="fas fa-arrow-left"></i> Back to Checked Cases
+                </button>
+              </div>
               <div class="crm-card" id="case-detail-pane">
                 <div class="crm-card-body">
-                  <p class="empty">Step 2: Click any checked case on the left (or submit a new Customer PO) to see the live CRM quotation comparison, blockers, and readiness report here.</p>
+                  <p class="empty">Select any checked case on the left (or submit a new Customer PO) to inspect the live CRM quotation comparison, blockers, and readiness report.</p>
                 </div>
               </div>
             </div>

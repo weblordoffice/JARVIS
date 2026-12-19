@@ -35,6 +35,7 @@ DAY7_COLLECTIONS = (
 DAY11_12_COLLECTIONS = (
     "case_documents",
     "message_templates",
+    "po_checker_settings",
 )
 
 FEATURE2_COLLECTIONS = (
@@ -238,6 +239,7 @@ _MEM_UNIQUE_MAP: dict[str, tuple[tuple[str, ...], ...]] = {
     "workflow_exceptions": (("company_id", "exception_id"),),
     "case_documents": (("company_id", "case_id"),),
     "message_templates": (("company_id", "template_key"),),
+    "po_checker_settings": (("company_id",),),
     "followup_entries": (("company_id", "followup_key"),),
     "followup_settings": (("company_id",),),
     "appointments": (("company_id", "appointment_id"),),
@@ -343,6 +345,7 @@ class WorkspaceStore:
                 db["message_templates"].create_index(
                     [("company_id", ASCENDING), ("template_key", ASCENDING)], unique=True
                 )
+                db["po_checker_settings"].create_index([("company_id", ASCENDING)], unique=True)
                 db["followup_entries"].create_index(
                     [("company_id", ASCENDING), ("followup_key", ASCENDING)], unique=True
                 )
@@ -466,6 +469,10 @@ class WorkspaceStore:
     @property
     def message_templates(self) -> Any:
         return self._col("message_templates")
+
+    @property
+    def po_checker_settings(self) -> Any:
+        return self._col("po_checker_settings")
 
     @property
     def followup_entries(self) -> Any:
