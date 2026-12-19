@@ -5710,7 +5710,8 @@
                             <div class="ent-kpi-sub">Incl. ${escapeHtml(data.tax_type || 'GST')} ${escapeHtml(data.tax_rate || '')}</div>
                         </div>
                     </div>
-                    <table class="ent-table ent-table-fixed">
+                    <div class="ent-table-wrap">
+                      <table class="ent-table ent-table-fixed">
                         <thead>
                             <tr>
                                 <th style="width: 52%;">Product, HSN &amp; Rate</th>
@@ -5719,7 +5720,8 @@
                             </tr>
                         </thead>
                         <tbody>${rowsHtml}</tbody>
-                    </table>
+                      </table>
+                    </div>
                     <div class="ent-card-foot">
                         <span>Subtotal: <strong>${escapeHtml(data.subtotal_exact || '₹0')}</strong> &middot; GST (${escapeHtml(data.tax_rate || '0%')}): <strong>${escapeHtml(data.tax_exact || '₹0')}</strong> &middot; Final: <strong>${escapeHtml(data.grand_total_exact || '₹0')}</strong></span>
                         <a href="${escapeHtml(data.edit_url)}" target="_blank" class="ent-btn-sm is-subtle">

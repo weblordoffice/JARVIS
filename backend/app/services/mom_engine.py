@@ -164,7 +164,6 @@ async def extract_transcript_from_upload(
         res = await transcribe_voice_audio(
             audio_bytes=content_bytes,
             filename=filename or f"meeting{ext}",
-            content_type=content_type or "audio/webm",
         )
         txt = str(res.get("text") or "").strip()[:MAX_TRANSCRIPT_CHARS]
         if not txt:

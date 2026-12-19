@@ -493,7 +493,7 @@ async def render_daily_video_mp4(
             ap = audio_paths[i]
             if ap is not None:
                 words_cnt = len(scenes[i]["speech"].split())
-                dur = _probe_audio_duration(ffprobe_bin, ffmpeg_bin, ap, words_cnt) + 0.45
+                dur = await asyncio.to_thread(_probe_audio_duration, ffprobe_bin, ffmpeg_bin, ap, words_cnt) + 0.45
                 durations.append(max(3.5, round(dur, 2)))
             else:
                 durations.append(fallback_each)

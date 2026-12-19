@@ -1402,8 +1402,12 @@ async def run_daily_video_morning_tick() -> int:
             generated += 1
 
             if not bool(ws.get("emergency_stop")):
+                from app.connectors.crm_client import mint_service_crm_token
                 from app.services.inbox_delivery import stream_appointment_share_delivery
 
+                sched_crm_tok = await mint_service_crm_token(cid_int) or ""
+                if not sched_crm_tok:
+                    continue
                 subj, body_txt = format_video_share_message(entry, org_name)
                 if cfg.get("auto_send_whatsapp") and cfg.get("recipient_phone"):
                     async for _ev in stream_appointment_share_delivery(
@@ -1415,7 +1419,7 @@ async def run_daily_video_morning_tick() -> int:
                         appointment_id=f"vid_{entry['video_id']}",
                         mode="invite",
                         emergency_stop=False,
-                        crm_token="",
+                        crm_token=sched_crm_tok,
                     ):
                         pass
                 if cfg.get("auto_send_email") and cfg.get("recipient_email"):
@@ -1428,7 +1432,7 @@ async def run_daily_video_morning_tick() -> int:
                         appointment_id=f"vid_{entry['video_id']}",
                         mode="invite",
                         emergency_stop=False,
-                        crm_token="",
+                        crm_token=sched_crm_tok,
                     ):
                         pass
         except Exception as exc:

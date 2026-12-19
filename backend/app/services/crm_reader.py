@@ -99,8 +99,9 @@ async def try_answer_crm_read_query(query_text: str, raw_bearer_token: str) -> d
     crm_token = get_crm_token_for_session(raw_bearer_token)
     if not crm_token:
         return None
-
-    client = CrmApiClient(crm_token=crm_token)
+    account = get_session_account(raw_bearer_token) or {}
+    cid = int(account.get("company_id") or 0)
+    client = CrmApiClient(crm_token=crm_token, company_id=cid or None)
     lower = query_text.lower()
     term = _extract_search_term(query_text)
     pending_filter = "pending" if "pending" in lower else ""
@@ -220,7 +221,7 @@ async def try_answer_crm_copilot_query(query_text: str, raw_bearer_token: str) -
     company_id = int(account["company_id"])
     crm_user_id = int(account["crm_user_id"])
     session_id = copilot_store.get_latest_crm_session_id(company_id=company_id, crm_user_id=crm_user_id)
-    client = CrmApiClient(crm_token=crm_token)
+    client = CrmApiClient(crm_token=crm_token, company_id=company_id)
 
     try:
         res = await client.copilot_ask(query_text, session_id=session_id)

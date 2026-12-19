@@ -319,9 +319,10 @@ async def share_sunday_report_stream_endpoint(report_id: str, body: ReportShareI
         except Exception as exc:
             err_ev = build_delivery_error(
                 error_code="unexpected_stream_error",
+                title="Report Share Failed",
                 step="dispatch",
                 message=str(exc) or "Failed to share Sunday summary.",
-                hint="Check your connected channel settings and retry.",
+                detail="Check your connected channel settings and retry.",
             )
             yield f"data: {json.dumps(err_ev)}\n\n"
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import secrets
+import threading
 from datetime import UTC, datetime
 from typing import Any
 
@@ -12,6 +13,8 @@ from app.core.db import store
 from app.repositories.connections import connection_repo
 from app.services.sla_monitor import is_within_business_hours
 from app.services.workflow_engine import record_usage
+
+_USAGE_RUN_LOCK = threading.Lock()
 
 SAFE_AUTO_STEPS: tuple[str, ...] = (
     "link_matched_case",
@@ -348,35 +351,36 @@ def consume_company_ai_run(
     plan_limit = override_val if override_val > 0 else int(conn.get("monthly_run_limit") or 500)
     now = _utc_now()
     period = now.strftime("%Y-%m")
-    entries = list(store.usage_ledger.find({"company_id": cid, "period": period}))
-    used_month = sum(int(e.get("units") or 1) for e in entries)
+    with _USAGE_RUN_LOCK:
+        entries = list(store.usage_ledger.find({"company_id": cid, "period": period}))
+        used_month = sum(int(e.get("units") or 1) for e in entries)
 
-    if plan_limit > 0 and (used_month + units_int) > plan_limit:
-        crm_base = str(conn.get("crm_base_url") or "").rstrip("/")
-        slug = str(conn.get("slug") or company_slug or "").strip("/")
-        upgrade_hint = f" Upgrade your plan at {crm_base}/{slug}/subscription" if (crm_base and slug) else ""
-        raise HTTPException(
-            status_code=402,
-            detail=(
-                f"Monthly AI run allowance reached ({used_month} / {plan_limit} runs used this month)."
-                f"{upgrade_hint}"
-            ),
+        if plan_limit > 0 and (used_month + units_int) > plan_limit:
+            crm_base = str(conn.get("crm_base_url") or "").rstrip("/")
+            slug = str(conn.get("slug") or company_slug or "").strip("/")
+            upgrade_hint = f" Upgrade your plan at {crm_base}/{slug}/subscription" if (crm_base and slug) else ""
+            raise HTTPException(
+                status_code=402,
+                detail=(
+                    f"Monthly AI run allowance reached ({used_month} / {plan_limit} runs used this month)."
+                    f"{upgrade_hint}"
+                ),
+            )
+
+        store.usage_ledger.insert_one(
+            {
+                "ledger_id": f"use_{secrets.token_hex(6)}",
+                "company_id": cid,
+                "period": period,
+                "run_id": f"ai_{action}",
+                "step_id": str(user_id or ""),
+                "action": action,
+                "units": units_int,
+                "metadata": metadata or {},
+                "created_at": now.isoformat(),
+            }
         )
-
-    store.usage_ledger.insert_one(
-        {
-            "ledger_id": f"use_{secrets.token_hex(6)}",
-            "company_id": cid,
-            "period": period,
-            "run_id": f"ai_{action}",
-            "step_id": str(user_id or ""),
-            "action": action,
-            "units": units_int,
-            "metadata": metadata or {},
-            "created_at": now.isoformat(),
-        }
-    )
-    new_used = used_month + units_int
+        new_used = used_month + units_int
     return {
         "allowed": True,
         "used_month": new_used,

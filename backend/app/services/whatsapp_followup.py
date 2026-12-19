@@ -8,7 +8,7 @@ import io
 import logging
 import os
 import re
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 from app.connectors.crm_client import CrmApiClient
@@ -108,10 +108,12 @@ def _parse_iso_dt(raw: Any) -> datetime | None:
         return None
     try:
         dt = datetime.fromisoformat(s.replace("Z", "+00:00"))
-        return dt.replace(tzinfo=None)
+        if dt.tzinfo is None:
+            return dt.replace(tzinfo=UTC)
+        return dt.astimezone(UTC)
     except ValueError:
         d = _parse_iso_date(s)
-        return datetime.combine(d, datetime.min.time()) if d else None
+        return datetime.combine(d, datetime.min.time(), tzinfo=UTC) if d else None
 
 
 def get_followup_settings(company_id: int) -> dict[str, Any]:
@@ -315,9 +317,9 @@ async def build_today_followup_sheet(
         p_norm = _norm_phone(str(msg.get("handle") or ""))
         if not p_norm:
             continue
-        m_dt = _parse_iso_dt(msg.get("time")) or datetime.min
+        m_dt = _parse_iso_dt(msg.get("time")) or datetime.min.replace(tzinfo=UTC)
         prev = inbound_wa_by_phone.get(p_norm)
-        if prev is None or m_dt > (prev.get("_dt") or datetime.min):
+        if prev is None or m_dt > (prev.get("_dt") or datetime.min.replace(tzinfo=UTC)):
             inbound_wa_by_phone[p_norm] = {
                 "_dt": m_dt,
                 "body": str(msg.get("body") or ""),
@@ -361,7 +363,7 @@ async def build_today_followup_sheet(
         if doc.get("followup_key")
     }
 
-    now_dt = datetime.now()
+    now_dt = datetime.now(UTC)
     rows: list[dict[str, Any]] = []
     seen_keys: set[str] = set()
 

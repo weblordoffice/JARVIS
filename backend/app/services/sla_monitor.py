@@ -112,12 +112,18 @@ def upsert_sla_policy(company_id: int, updates: dict[str, Any]) -> dict[str, Any
         for k, v in (raw_labels.items() if isinstance(raw_labels, dict) else [])
         if str(k).strip() in hol_set and str(v).strip()
     }
+    work_start = str(updates.get("work_start_hhmm") or cur.get("work_start_hhmm") or "09:30").strip()
+    work_end = str(updates.get("work_end_hhmm") or cur.get("work_end_hhmm") or "18:30").strip()
+    s_t = _parse_hhmm(work_start, time(9, 30))
+    e_t = _parse_hhmm(work_end, time(18, 30))
+    if e_t <= s_t:
+        raise ValueError("Working hours end time must be later than start time.")
     policy = {
         "company_id": cid,
         "timezone": str(updates.get("timezone") or cur.get("timezone") or "UTC").strip(),
         "working_days": working_days,
-        "work_start_hhmm": str(updates.get("work_start_hhmm") or cur.get("work_start_hhmm") or "09:30").strip(),
-        "work_end_hhmm": str(updates.get("work_end_hhmm") or cur.get("work_end_hhmm") or "18:30").strip(),
+        "work_start_hhmm": f"{s_t.hour:02d}:{s_t.minute:02d}",
+        "work_end_hhmm": f"{e_t.hour:02d}:{e_t.minute:02d}",
         "holidays": sorted(hol_set),
         "holiday_labels": holiday_labels,
         "internal_warn_minutes": max(1, int(updates.get("internal_warn_minutes") or cur["internal_warn_minutes"])),

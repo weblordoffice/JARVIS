@@ -422,9 +422,10 @@ async def share_daily_video_stream_endpoint(video_id: str, body: VideoShareIn, r
         except Exception as exc:
             err_ev = build_delivery_error(
                 error_code="unexpected_stream_error",
+                title="Video Share Failed",
                 step="dispatch",
                 message=str(exc) or "Failed to send daily video script.",
-                hint="Check your connected WhatsApp/Email settings and retry.",
+                detail="Check your connected WhatsApp/Email settings and retry.",
             )
             yield f"data: {json.dumps(err_ev)}\n\n"
 

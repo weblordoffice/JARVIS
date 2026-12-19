@@ -389,7 +389,10 @@
             const btn = document.createElement("button");
             btn.type = "button";
             btn.className = "wesal-cap-link-btn";
-            btn.innerHTML = '<i class="fas fa-external-link-alt"></i> ' + lk.label;
+            const icon = document.createElement("i");
+            icon.className = "fas fa-external-link-alt";
+            btn.appendChild(icon);
+            btn.appendChild(document.createTextNode(" " + String(lk.label || "Open")));
             btn.addEventListener("click", (e) => {
               e.stopPropagation();
               if (typeof sync.openScreen === "function") {

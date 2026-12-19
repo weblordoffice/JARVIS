@@ -21,7 +21,7 @@ try:
 except ImportError:  # pragma: no cover
     AsyncOpenAI = None  # type: ignore[assignment]
 
-from app.connectors.crm_client import CrmApiClient, CrmClientError
+from app.connectors.crm_client import CrmApiClient, CrmClientError, mint_service_crm_token
 from app.core.db import store
 from app.services.sla_monitor import get_sla_policy
 
@@ -165,7 +165,11 @@ def sync_inbox_referrals_to_tracker(
         partner_name = str(referrer.get("name") or item.get("sender") or "Referral Partner").strip()[:100]
         partner_handle = str(referrer.get("email") or item.get("handle") or "").strip()[:120]
         group_tag = str(referrer.get("group_tag") or "Partner Referral").strip()[:50]
-        prospects = ref_meta.get("prospects") if isinstance(ref_meta.get("prospects"), list) else []
+        prospects = (
+            ref_meta.get("referred_prospects")
+            if isinstance(ref_meta.get("referred_prospects"), list)
+            else (ref_meta.get("prospects") if isinstance(ref_meta.get("prospects"), list) else [])
+        )
 
         if not prospects:
             prospects = [{"name": str(item.get("sender") or "Referred Prospect"), "company": ""}]
@@ -393,14 +397,20 @@ async def _fetch_crm_revenue_summary(company_id: int, crm_token: str | None) -> 
     if crm_token:
         try:
             client = CrmApiClient(crm_token=crm_token, company_id=cid)
-            res = await client.get_dashboard_summary()
-            data = res.get("data") if isinstance(res.get("data"), dict) else res
-            kpis = data.get("kpis") if isinstance(data.get("kpis"), dict) else data
-            if isinstance(kpis, dict):
-                live_leads = int(kpis.get("leads_total") or kpis.get("total_leads") or 0)
-                live_quotes = int(kpis.get("quotations_total") or kpis.get("total_quotations") or 0)
-                live_orders = int(kpis.get("orders_total") or kpis.get("sales_orders_total") or 0)
-                live_revenue = float(kpis.get("revenue_total") or kpis.get("confirmed_revenue") or 0.0)
+            l_res = await client.list_leads(limit=200)
+            q_res = await client.list_quotations(limit=200)
+            o_res = await client.list_orders(limit=200)
+            leads_items = (l_res.get("data") or {}).get("items") or []
+            quotes_items = (q_res.get("data") or {}).get("items") or []
+            orders_items = (o_res.get("data") or {}).get("items") or []
+            live_leads = len(leads_items)
+            live_quotes = len(quotes_items)
+            live_orders = len(orders_items)
+            for row in orders_items:
+                try:
+                    live_revenue += float(row.get("grand_total") or row.get("total_amount") or 0.0)
+                except (TypeError, ValueError):
+                    pass
         except CrmClientError:
             pass
         except Exception as exc:
@@ -628,14 +638,19 @@ async def compute_weekly_tracking_sheet(
     )
     if crm_token:
         try:
-            from app.services.whatsapp_followup import build_followup_today_sheet
+            from app.services.whatsapp_followup import build_today_followup_sheet
 
-            fu_sheet = await build_followup_today_sheet(company_id=cid, crm_token=crm_token)
+            fu_client = CrmApiClient(crm_token=crm_token, company_id=cid)
+            fu_sheet = await build_today_followup_sheet(
+                company_id=cid,
+                client=fu_client,
+                organization_name=organization_name,
+            )
             fu_cnts = fu_sheet.get("counts") if isinstance(fu_sheet.get("counts"), dict) else {}
             if fu_cnts:
-                fu_pending = max(fu_pending, int(fu_cnts.get("due_today") or 0))
-                fu_sent = max(fu_sent, int(fu_cnts.get("sent_today") or 0))
-                fu_replied = max(fu_replied, int(fu_cnts.get("replied_today") or 0))
+                fu_pending = max(fu_pending, int(fu_cnts.get("due") or fu_cnts.get("due_today") or 0))
+                fu_sent = max(fu_sent, int(fu_cnts.get("sent") or fu_cnts.get("sent_today") or 0))
+                fu_replied = max(fu_replied, int(fu_cnts.get("replied") or fu_cnts.get("replied_today") or 0))
         except Exception as exc:
             _LOG.debug("Live follow-up counts fallback used: %s", exc)
 
@@ -970,7 +985,10 @@ async def export_tracking_workbook_xlsx(
     return out.getvalue()
 
 
-async def run_sunday_weekly_reports_tick() -> int:
+async def run_sunday_weekly_reports_tick(
+    *,
+    inbox_getter: Callable[[int], list[dict[str, Any]]] | None = None,
+) -> int:
     """24x7 background job: automatically compile Sunday weekly reports per tenant on Sunday >= configured hour."""
     generated = 0
     for ws in list(store.workspaces.find({})):
@@ -1001,7 +1019,7 @@ async def run_sunday_weekly_reports_tick() -> int:
             continue
 
         org_name = str(ws.get("company_name") or f"Org {cid_int}")
-        inb = ws.get("inbox") if isinstance(ws.get("inbox"), list) else None
+        inb = inbox_getter(cid_int) if callable(inbox_getter) else (ws.get("inbox") if isinstance(ws.get("inbox"), list) else None)
         try:
             rep = await generate_sunday_weekly_report(
                 company_id=cid_int,
@@ -1013,9 +1031,13 @@ async def run_sunday_weekly_reports_tick() -> int:
             if not bool(ws.get("emergency_stop")):
                 from app.services.inbox_delivery import stream_appointment_share_delivery
 
+                sched_crm_tok = await mint_service_crm_token(cid_int) or ""
+                if not sched_crm_tok:
+                    continue
                 sent_channels: list[str] = []
                 if cfg.get("auto_send_manager_whatsapp") and cfg.get("manager_phone"):
-                    async for _ev in stream_appointment_share_delivery(
+                    wa_done = False
+                    async for ev in stream_appointment_share_delivery(
                         channel="whatsapp",
                         recipient=str(cfg["manager_phone"]),
                         recipient_name=str(cfg.get("manager_name") or "Manager"),
@@ -1024,12 +1046,15 @@ async def run_sunday_weekly_reports_tick() -> int:
                         appointment_id=f"wrep_{rep['report_id']}",
                         mode="invite",
                         emergency_stop=False,
-                        crm_token="",
+                        crm_token=sched_crm_tok,
                     ):
-                        pass
-                    sent_channels.append("whatsapp")
+                        if isinstance(ev, dict) and ev.get("type") == "done":
+                            wa_done = True
+                    if wa_done:
+                        sent_channels.append("whatsapp")
                 if cfg.get("auto_send_manager_email") and cfg.get("manager_email"):
-                    async for _ev in stream_appointment_share_delivery(
+                    em_done = False
+                    async for ev in stream_appointment_share_delivery(
                         channel="email",
                         recipient=str(cfg["manager_email"]),
                         recipient_name=str(cfg.get("manager_name") or "Manager"),
@@ -1038,10 +1063,12 @@ async def run_sunday_weekly_reports_tick() -> int:
                         appointment_id=f"wrep_{rep['report_id']}",
                         mode="invite",
                         emergency_stop=False,
-                        crm_token="",
+                        crm_token=sched_crm_tok,
                     ):
-                        pass
-                    sent_channels.append("email")
+                        if isinstance(ev, dict) and ev.get("type") == "done":
+                            em_done = True
+                    if em_done:
+                        sent_channels.append("email")
                 if sent_channels:
                     d_status = "sent_both" if len(sent_channels) == 2 else f"sent_{sent_channels[0]}"
                     store.weekly_reports.update_one(

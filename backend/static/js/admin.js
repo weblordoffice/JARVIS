@@ -137,11 +137,13 @@ function el(id) {
     }
 
     function escapeHtml(value) {
+      if (value === null || value === undefined) return "";
       return String(value)
         .replaceAll("&", "&amp;")
         .replaceAll("<", "&lt;")
         .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;");
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
     }
 
     function safeUrl(raw) {
@@ -2408,6 +2410,8 @@ function el(id) {
           if (countEl) countEl.textContent = `${deskCopilotAllTurns.length} turn${deskCopilotAllTurns.length === 1 ? "" : "s"}`;
         }
         scrollDeskChatToLatest(pendingWrap, true);
+      } else if (data && data.reply) {
+        showSaved(data.reply);
       }
       await refresh();
     }
@@ -7024,7 +7028,8 @@ function el(id) {
             await loadExceptionsQueue();
           } catch (err) {
             showError(err.message);
-            await loadExceptionsQueue();
+          } finally {
+            retBtn.disabled = false;
           }
           return;
         }
@@ -9257,7 +9262,7 @@ function el(id) {
 
     async function loadBrainScreen() {
       const totalLogs = (auditAllItems && auditAllItems.length) || messages.length || 0;
-      const draftsCount = inbox.filter((i) => i.draft || i.status === "pending").length + (audit ? audit.length : 0);
+      const draftsCount = inbox.filter((i) => i.draft || i.status === "pending").length + (Array.isArray(auditAllItems) ? auditAllItems.length : 0);
       setNodeText("brain-kpi-turns", totalLogs);
       setNodeText("brain-kpi-drafts", draftsCount);
       await loadCompanyTemplates();
@@ -15418,6 +15423,7 @@ function el(id) {
       document.getElementById("rep-rf-cancel")?.addEventListener("click", () => { document.getElementById("rep-ref-modal").hidden = true; });
       document.getElementById("rep-ref-form")?.addEventListener("submit", async (e) => {
         e.preventDefault();
+        const saveBtn = document.getElementById("rep-rf-save");
         const editId = document.getElementById("rep-rf-id")?.value.trim() || "";
         const payload = {
           direction: document.getElementById("rep-rf-dir").value,
@@ -15431,18 +15437,20 @@ function el(id) {
           lead_code: document.getElementById("rep-rf-lead").value.trim(),
           notes: document.getElementById("rep-rf-notes").value.trim(),
         };
-        try {
-          if (editId) {
-            await repApi(`/referrals/${encodeURIComponent(editId)}`, { method: "PATCH", body: JSON.stringify(payload) });
-          } else {
-            await repApi("/referrals", { method: "POST", body: JSON.stringify(payload) });
+        await withBusyBtn(saveBtn, "Saving...", async () => {
+          try {
+            if (editId) {
+              await repApi(`/referrals/${encodeURIComponent(editId)}`, { method: "PATCH", body: JSON.stringify(payload) });
+            } else {
+              await repApi("/referrals", { method: "POST", body: JSON.stringify(payload) });
+            }
+            document.getElementById("rep-ref-modal").hidden = true;
+            document.getElementById("rep-ref-form").reset();
+            await loadReferralReportingWorkspace();
+          } catch (err) {
+            showError(err.message);
           }
-          document.getElementById("rep-ref-modal").hidden = true;
-          document.getElementById("rep-ref-form").reset();
-          await loadReferralReportingWorkspace();
-        } catch (err) {
-          showError(err.message);
-        }
+        });
       });
 
       document.getElementById("rep-log-trn-btn")?.addEventListener("click", () => openTrainingModal(null, ""));
@@ -15456,6 +15464,7 @@ function el(id) {
       });
       document.getElementById("rep-trn-form")?.addEventListener("submit", async (e) => {
         e.preventDefault();
+        const saveBtn = document.getElementById("rep-tr-save");
         const editId = document.getElementById("rep-tr-id")?.value.trim() || "";
         const payload = {
           title: document.getElementById("rep-tr-title").value.trim(),
@@ -15466,18 +15475,20 @@ function el(id) {
           duration_mins: Number(document.getElementById("rep-tr-mins").value || 60),
           notes: document.getElementById("rep-tr-notes").value.trim(),
         };
-        try {
-          if (editId) {
-            await repApi(`/trainings/${encodeURIComponent(editId)}`, { method: "PATCH", body: JSON.stringify(payload) });
-          } else {
-            await repApi("/trainings", { method: "POST", body: JSON.stringify(payload) });
+        await withBusyBtn(saveBtn, "Saving...", async () => {
+          try {
+            if (editId) {
+              await repApi(`/trainings/${encodeURIComponent(editId)}`, { method: "PATCH", body: JSON.stringify(payload) });
+            } else {
+              await repApi("/trainings", { method: "POST", body: JSON.stringify(payload) });
+            }
+            document.getElementById("rep-trn-modal").hidden = true;
+            document.getElementById("rep-trn-form").reset();
+            await loadReferralReportingWorkspace();
+          } catch (err) {
+            showError(err.message);
           }
-          document.getElementById("rep-trn-modal").hidden = true;
-          document.getElementById("rep-trn-form").reset();
-          await loadReferralReportingWorkspace();
-        } catch (err) {
-          showError(err.message);
-        }
+        });
       });
 
       document.getElementById("rep-settings-btn")?.addEventListener("click", () => {
@@ -15496,6 +15507,7 @@ function el(id) {
       document.getElementById("rep-st-cancel")?.addEventListener("click", () => { document.getElementById("rep-set-modal").hidden = true; });
       document.getElementById("rep-set-form")?.addEventListener("submit", async (e) => {
         e.preventDefault();
+        const saveBtn = document.getElementById("rep-st-save");
         const autoWa = Boolean(document.getElementById("rep-st-auto-wa")?.checked);
         const autoEm = Boolean(document.getElementById("rep-st-auto-em")?.checked);
         const mgrPhone = document.getElementById("rep-st-mgr-phone").value.trim();
@@ -15508,25 +15520,27 @@ function el(id) {
           showError("Please enter Manager Email address to enable automatic Email delivery.");
           return;
         }
-        try {
-          await repApi("/settings", {
-            method: "POST",
-            body: JSON.stringify({
-              sunday_auto_enabled: document.getElementById("rep-st-enabled").checked,
-              sunday_hour_local: Number(document.getElementById("rep-st-hour").value || 20),
-              inactivity_days_threshold: Number(document.getElementById("rep-st-days").value || 14),
-              manager_name: document.getElementById("rep-st-mgr-name").value.trim(),
-              manager_phone: mgrPhone,
-              manager_email: mgrEmail,
-              auto_send_manager_whatsapp: autoWa,
-              auto_send_manager_email: autoEm,
-            }),
-          });
-          document.getElementById("rep-set-modal").hidden = true;
-          await loadReferralReportingWorkspace();
-        } catch (err) {
-          showError(err.message);
-        }
+        await withBusyBtn(saveBtn, "Saving...", async () => {
+          try {
+            await repApi("/settings", {
+              method: "POST",
+              body: JSON.stringify({
+                sunday_auto_enabled: document.getElementById("rep-st-enabled").checked,
+                sunday_hour_local: Number(document.getElementById("rep-st-hour").value || 20),
+                inactivity_days_threshold: Number(document.getElementById("rep-st-days").value || 14),
+                manager_name: document.getElementById("rep-st-mgr-name").value.trim(),
+                manager_phone: mgrPhone,
+                manager_email: mgrEmail,
+                auto_send_manager_whatsapp: autoWa,
+                auto_send_manager_email: autoEm,
+              }),
+            });
+            document.getElementById("rep-set-modal").hidden = true;
+            await loadReferralReportingWorkspace();
+          } catch (err) {
+            showError(err.message);
+          }
+        });
       });
 
       document.querySelectorAll("#rep-ref-view-switcher [data-ref-view]").forEach((btn) => {
@@ -15992,7 +16006,8 @@ function el(id) {
           for (const frame of frames) {
             const line = frame.split("\n").find((l) => l.startsWith("data:"));
             if (!line) continue;
-            const ev = JSON.parse(line.slice(5).trim());
+            let ev;
+            try { ev = JSON.parse(line.slice(5).trim()); } catch (_e) { continue; }
             if (ev.type === "error") throw new Error(ev.message || "MP4 render failed.");
             const p = Math.max(12, Math.min(100, Number(ev.progress || 25)));
             if (fill) fill.style.width = `${p}%`;
@@ -16400,7 +16415,8 @@ function el(id) {
           for (const frame of frames) {
             const line = frame.split("\n").find((l) => l.startsWith("data:"));
             if (!line) continue;
-            const ev = JSON.parse(line.slice(5).trim());
+            let ev;
+            try { ev = JSON.parse(line.slice(5).trim()); } catch (_e) { continue; }
             if (ev.type === "error") throw new Error(ev.message || "Script generation failed.");
             updateVidProgressCard(ev);
             if (ev.type === "done" && ev.video) {
@@ -16754,6 +16770,10 @@ function el(id) {
               body: document.getElementById("vid-sh-body").value.trim(),
             }),
           });
+          if (!res.ok || !res.body) {
+            const errBody = await res.json().catch(() => ({}));
+            throw new Error(errBody.detail || "Could not share video script right now.");
+          }
           const reader = res.body.getReader();
           const dec = new TextDecoder();
           let buf = "";
@@ -16766,7 +16786,8 @@ function el(id) {
             for (const frame of frames) {
               const line = frame.split("\n").find((l) => l.startsWith("data:"));
               if (!line) continue;
-              const ev = JSON.parse(line.slice(5).trim());
+              let ev;
+              try { ev = JSON.parse(line.slice(5).trim()); } catch (_e) { continue; }
               if (ev.type === "error") throw new Error(ev.message || "Delivery failed.");
               if (fill) fill.style.width = `${Number(ev.progress || 50)}%`;
               if (pct) pct.textContent = `${Number(ev.progress || 50)}%`;

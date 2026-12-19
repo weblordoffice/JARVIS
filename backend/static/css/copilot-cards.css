@@ -2635,6 +2635,9 @@
 }
 .ent-quote-items-box {
     padding: 10px 14px 12px;
+    overflow-x: auto;
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
 }
 .ent-quote-subtable {
     width: 100%;
@@ -2676,6 +2679,7 @@
 .ent-q-col-meta { width: 24%; }
 .ent-q-col-actions { width: 30%; }
 @media (max-width: 640px) {
+    .ent-quote-subtable { min-width: 440px; }
     .ent-q-col-client { width: 58% !important; }
     .ent-q-col-actions { width: 42% !important; }
     .ent-chip-row {

@@ -222,6 +222,10 @@ async def _security_headers_and_rate_limit(request: Request, call_next: Callable
         )
         now_mono = time.monotonic()
         with _RATE_LOCK:
+            if len(_RATE_BUCKETS) > 2000:
+                stale_keys = [k for k, dq in _RATE_BUCKETS.items() if not dq or (now_mono - dq[-1]) > 60.0]
+                for k in stale_keys:
+                    del _RATE_BUCKETS[k]
             q = _RATE_BUCKETS.setdefault(bucket_key, deque())
             while q and (now_mono - q[0]) > 60.0:
                 q.popleft()
@@ -452,12 +456,25 @@ def _apply_saved(saved: dict) -> None:
     _account = dict(saved_account) if isinstance(saved_account, dict) else None
 
 
+class _MemoryStateCol:
+    def __init__(self) -> None:
+        self._doc: dict[str, Any] | None = None
+
+    def find_one(self, _filt: dict[str, Any]) -> dict[str, Any] | None:
+        return dict(self._doc) if isinstance(self._doc, dict) else None
+
+    def replace_one(self, _filt: dict[str, Any], doc: dict[str, Any], upsert: bool = False) -> None:
+        self._doc = dict(doc)
+
+
 def _connect_mongo():
     client = MongoClient(MONGODB_URI, serverSelectionTimeoutMS=3000)
     try:
         client.admin.command("ping")
     except PyMongoError as exc:
-        raise SystemExit(f"MongoDB is not reachable at {_mongo_host()}. Start MongoDB, or set MONGODB_URI.") from exc
+        if get_settings().require_mongodb:
+            raise SystemExit(f"MongoDB is not reachable at {_mongo_host()}. Start MongoDB, or set MONGODB_URI.") from exc
+        return _MemoryStateCol()
     return client[MONGODB_DB]["state"]
 
 
@@ -1537,13 +1554,16 @@ LEGACY_PAGE_REDIRECTS = {
 
 
 def _public_base_url(request: Request) -> str:
-    env_url = str(get_settings().wesal_public_url or "").strip().rstrip("/")
+    cfg = get_settings()
+    env_url = str(cfg.wesal_public_url or "").strip().rstrip("/")
     if env_url:
         return env_url
     fwd_host = str(request.headers.get("x-forwarded-host") or "").split(",")[0].strip()
-    if fwd_host:
-        fwd_proto = str(request.headers.get("x-forwarded-proto") or "https").split(",")[0].strip()
-        return f"{fwd_proto}://{fwd_host}".rstrip("/")
+    trusted = {h.strip().lower() for h in (cfg.trusted_hosts or "").split(",") if h.strip()}
+    if fwd_host and fwd_host.split(":", 1)[0].lower() in trusted:
+        fwd_proto = str(request.headers.get("x-forwarded-proto") or "https").split(",")[0].strip().lower()
+        proto = "https" if fwd_proto == "https" else "http"
+        return f"{proto}://{fwd_host}".rstrip("/")
     return str(request.base_url).rstrip("/")
 
 
@@ -1745,10 +1765,8 @@ def clear_audit(request: Request):
     return {"cleared": True}
 
 
-@app.post("/api/contacts")
-def add_contact(body: ContactIn, request: Request, _cid_override: int | None = None):
+def _upsert_contact_for_company(body: ContactIn, cid: int) -> dict:
     global _next_contact_id
-    cid = int(_cid_override) if _cid_override is not None else _scope_company_account(request)[0]
     channel = _clean_channel(body.channel)
     role = _clean_role(body.role)
     name = body.name.strip()
@@ -1793,6 +1811,12 @@ def add_contact(body: ContactIn, request: Request, _cid_override: int | None = N
         _contacts.append(contact)
         _save_state()
         return dict(contact)
+
+
+@app.post("/api/contacts")
+def add_contact(body: ContactIn, request: Request):
+    cid = _scope_company_account(request)[0]
+    return _upsert_contact_for_company(body, cid)
 
 
 @app.delete("/api/contacts/{contact_id}")
@@ -1912,12 +1936,12 @@ async def ingest_message(body: InboxIn, request: Request):
                 _remember(item)
         _inbox.appendleft(item)
         _save_state()
-        if cid > 0 and channel == "whatsapp":
-            mark_followup_replied_by_phone(cid, handle, text)
         result = dict(item)
         result["speak"] = _speak_for(item, contact)
         result["send_reply"] = item.get("draft") or "" if _phone_can_send(item, contact) else ""
-        return result
+    if cid > 0 and channel == "whatsapp":
+        mark_followup_replied_by_phone(cid, handle, text)
+    return result
 
 
 class EmailSyncIn(BaseModel):
@@ -3265,7 +3289,7 @@ async def _background_reminder_polling_loop() -> None:
                 from app.services.daily_video_engine import run_daily_video_morning_tick
                 from app.services.referral_reporting import run_sunday_weekly_reports_tick
 
-                await run_sunday_weekly_reports_tick()
+                await run_sunday_weekly_reports_tick(inbox_getter=_get_company_inbox_rows)
                 await run_daily_video_morning_tick()
                 await trigger_crm_outbox_dispatch(limit=25)
         except asyncio.CancelledError:
@@ -3437,7 +3461,7 @@ async def send_inbox_reply_stream(item_id: int, request: Request):
         crm_ch = str(delivery_info.get("crm_channel") or "whatsapp")
         ch_lbl = "WhatsApp" if crm_ch == "whatsapp" else "Gmail / Email"
         with _lock:
-            live_item = _inbox_item(item_id)
+            live_item = _inbox_item(item_id, company_id=cid, strict_bearer=has_bearer)
             c_snap = list(_contacts)
             if live_item is not None:
                 sent_body = str(delivery_info.get("draft") or live_item.get("draft") or "")
@@ -3527,7 +3551,7 @@ def allow_sender(item_id: int, body: AllowIn, request: Request):
             raise HTTPException(status_code=404, detail="Message not found.")
         snapshot = dict(item)
     item_cid = int(snapshot.get("company_id") or cid or 0)
-    contact = add_contact(
+    contact = _upsert_contact_for_company(
         ContactIn(
             name=snapshot["sender"],
             handle=snapshot["handle"],
@@ -3535,8 +3559,7 @@ def allow_sender(item_id: int, body: AllowIn, request: Request):
             role=role,
             auto_reply=body.auto_reply,
         ),
-        request,
-        _cid_override=item_cid,
+        item_cid,
     )
     draft, source = ("", "local")
     if contact["role"] == "business":
@@ -3566,8 +3589,12 @@ def allow_sender(item_id: int, body: AllowIn, request: Request):
 def _session_user_ctx(request: Request) -> tuple[int, str | None, str, str]:
     raw_token = extract_bearer_token(request)
     if not raw_token:
+        if not get_settings().allow_standalone_auth:
+            raise HTTPException(status_code=401, detail="Authentication required.")
         return 0, None, "", ""
     account = get_session_account(raw_token) or {}
+    if not account and not get_settings().allow_standalone_auth:
+        raise HTTPException(status_code=401, detail="Invalid or expired session.")
     cid = int(account.get("company_id") or 0)
     crm_token = get_crm_token_for_session(raw_token) if cid > 0 else None
     user_name = str(account.get("name") or "").strip()
@@ -3691,13 +3718,13 @@ async def get_inbox_item_context(item_id: int, request: Request):
     crm_msgs: list[dict] = []
     if cid > 0 and crm_token:
         try:
-            m_res = await CrmApiClient(crm_token=crm_token).list_messages(limit=30)
+            m_res = await CrmApiClient(crm_token=crm_token, company_id=cid).list_messages(limit=30)
             crm_msgs = list((m_res.get("data") or {}).get("items") or [])
         except Exception:
             crm_msgs = []
     timeline = _build_conversation_timeline(thread=thread, crm_messages=crm_msgs, handle_key=handle_key)
     with _lock:
-        live_item = _inbox_item(item_id)
+        live_item = _inbox_item(item_id, company_id=cid, strict_bearer=has_bearer)
         if live_item is not None and identity.get("source") == "crm_lead":
             live_item["crm_identity"] = identity
             _save_state()
@@ -3738,7 +3765,7 @@ async def generate_realtime_inbox_draft(item_id: int, body: DraftGenerateIn, req
         company_id=item_cid,
     )
     if body.allow_sender and (not contact or contact.get("role") != "business"):
-        contact = add_contact(
+        contact = _upsert_contact_for_company(
             ContactIn(
                 name=str(snapshot.get("sender") or "Customer"),
                 handle=str(snapshot.get("handle") or snapshot.get("sender") or ""),
@@ -3746,8 +3773,7 @@ async def generate_realtime_inbox_draft(item_id: int, body: DraftGenerateIn, req
                 role="business",
                 auto_reply=False,
             ),
-            request,
-            _cid_override=item_cid,
+            item_cid,
         )
         with _lock:
             contacts_snap = _scoped_rows(_contacts, item_cid)
@@ -3788,7 +3814,7 @@ async def generate_realtime_inbox_draft(item_id: int, body: DraftGenerateIn, req
             yield f"data: {json.dumps(ev)}\n\n"
 
         with _lock:
-            live_item = _inbox_item(item_id)
+            live_item = _inbox_item(item_id, company_id=cid, strict_bearer=has_bearer)
             if live_item is not None and final_draft:
                 live_item["draft"] = final_draft
                 live_item["draft_source"] = final_source
@@ -3841,7 +3867,8 @@ def set_lead(item_id: int, body: LeadIn, request: Request):
         if status == "followup":
             item["followup"] = _followup_draft(item.get("sender") or "")
         _save_state()
-        return _with_explain(item)
+        contacts_snap = _scoped_rows(_contacts, cid)
+        return _with_explain(item, contacts_list=contacts_snap, company_id=cid)
 
 
 @app.post("/api/emergency-stop")
@@ -4246,6 +4273,14 @@ def delete_account_page():
 
 @app.post("/api/account/delete", response_class=HTMLResponse)
 async def delete_account(request: Request):
+    if not get_settings().allow_standalone_auth:
+        raise HTTPException(
+            status_code=403,
+            detail="Global instance wipe is disabled. Manage your workspace through Wesal CRM.",
+        )
+    raw_token = extract_bearer_token(request)
+    if _account is not None and (not raw_token or not get_session_account(raw_token)):
+        raise HTTPException(status_code=401, detail="Sign in as workspace owner to delete workspace data.")
     raw = (await request.body()).decode()
     confirm = parse_qs(raw).get("confirm", [""])[0]
     if confirm.strip().upper() != "DELETE":

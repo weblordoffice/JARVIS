@@ -69,7 +69,10 @@ def update_company_sla_policy(body: SlaPolicyIn, request: Request) -> dict[str, 
     if not is_admin_or_manager(account.get("role_name")):
         raise HTTPException(status_code=403, detail="Only Admin or Manager can modify company working-hours policy.")
     cid = int(account["company_id"])
-    policy = upsert_sla_policy(cid, body.model_dump())
+    try:
+        policy = upsert_sla_policy(cid, body.model_dump())
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     return {"status": "ok", "policy": policy}
 
 

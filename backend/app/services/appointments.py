@@ -14,6 +14,7 @@ import os
 import re
 import secrets
 import socket
+import threading
 import time as _time
 from collections.abc import Callable
 from datetime import UTC, date, datetime, time, timedelta
@@ -34,6 +35,17 @@ except ImportError:  # pragma: no cover
     AsyncOpenAI = None
 
 _LOG = logging.getLogger(__name__)
+_APPT_COMPANY_LOCKS: dict[int, threading.Lock] = {}
+_APPT_LOCKS_GUARD = threading.Lock()
+
+
+def _company_appt_lock(cid: int) -> threading.Lock:
+    with _APPT_LOCKS_GUARD:
+        lock = _APPT_COMPANY_LOCKS.get(cid)
+        if lock is None:
+            lock = threading.Lock()
+            _APPT_COMPANY_LOCKS[cid] = lock
+        return lock
 
 _ACTIVE_STATUSES = {"confirmed", "rescheduled"}
 _ALL_APPT_STATUSES = {"confirmed", "completed", "rescheduled", "no_show", "cancelled"}
@@ -1566,16 +1578,17 @@ async def create_or_update_appointment(
 
     if prevent_overlap and not existing:
         buf_mins = max(0, int(cfg.get("buffer_mins") or 0))
-        for other in store.appointments.find({"company_id": cid}):
-            if str(other.get("status") or "confirmed").lower() not in _ACTIVE_STATUSES:
-                continue
-            o_start = _parse_iso_dt(other.get("start_utc"))
-            o_end = _parse_iso_dt(other.get("end_utc"))
-            if o_start and o_end:
-                if start_dt < (o_end + timedelta(minutes=buf_mins)) and end_dt > (
-                    o_start - timedelta(minutes=buf_mins)
-                ):
-                    raise ValueError("That time slot was just booked. Please select another slot.")
+        with _company_appt_lock(cid):
+            for other in store.appointments.find({"company_id": cid}):
+                if str(other.get("status") or "confirmed").lower() not in _ACTIVE_STATUSES:
+                    continue
+                o_start = _parse_iso_dt(other.get("start_utc"))
+                o_end = _parse_iso_dt(other.get("end_utc"))
+                if o_start and o_end:
+                    if start_dt < (o_end + timedelta(minutes=buf_mins)) and end_dt > (
+                        o_start - timedelta(minutes=buf_mins)
+                    ):
+                        raise ValueError("That time slot was just booked. Please select another slot.")
 
     appt_id = (
         str(existing["appointment_id"])
@@ -2144,7 +2157,7 @@ async def sync_external_calendars(
 
     ics_url = str(cfg.get("google_ics_url") or "").strip()
     if ics_url:
-        if not _is_safe_external_url(ics_url, resolve_dns=True):
+        if not await asyncio.to_thread(_is_safe_external_url, ics_url, resolve_dns=True):
             notes.append("Google ICS blocked: external URL failed SSRF validation")
             ics_url = ""
     if ics_url:
@@ -3509,6 +3522,9 @@ async def generate_ai_appointment_reminder(
         if not isinstance(parsed, dict) or not str(parsed.get("body") or "").strip():
             return {"subject": subject_line, "body": fallback_body, "source": "local"}
         ai_subj = str(parsed.get("subject") or subject_line).strip()[:180]
+        if offset_mins <= 0 and not ai_subj.lower().startswith("reminder:"):
+            cleaned_sub = re.sub(r"^(?:friendly|appointment)\s+reminder\s*:\s*", "", ai_subj, flags=re.IGNORECASE).strip()
+            ai_subj = f"Reminder: {cleaned_sub or ai_subj}"[:180]
         ai_body = str(parsed["body"]).strip()[:1800]
         if meet_url and meet_url not in ai_body:
             ai_body = f"{ai_body}\nJoin Link: {meet_url}"

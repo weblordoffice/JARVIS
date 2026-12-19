@@ -140,13 +140,24 @@ def is_emergency_stop_active(request: Request, company_id: int | None = None) ->
     per_company = getattr(request.app.state, "company_emergency_stops", None)
     if cid > 0 and isinstance(per_company, dict) and cid in per_company:
         return bool(per_company[cid])
+    if cid > 0:
+        from app.core.db import store
+
+        ws = store.workspaces.find_one({"company_id": cid})
+        if isinstance(ws, dict) and "emergency_stop" in ws:
+            return bool(ws.get("emergency_stop"))
     return bool(getattr(request.app.state, "emergency_stop", False))
 
 
 def set_company_emergency_stop(request: Request, company_id: int, enabled: bool) -> None:
-    """Persist isolated per-company emergency stop toggle on app state."""
+    """Persist isolated per-company emergency stop toggle on app state and workspace store."""
+    cid = int(company_id)
     stops = getattr(request.app.state, "company_emergency_stops", None)
     if not isinstance(stops, dict):
         stops = {}
         request.app.state.company_emergency_stops = stops
-    stops[int(company_id)] = bool(enabled)
+    stops[cid] = bool(enabled)
+    if cid > 0:
+        from app.core.db import store
+
+        store.workspaces.update_one({"company_id": cid}, {"$set": {"emergency_stop": bool(enabled)}})
